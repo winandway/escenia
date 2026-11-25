@@ -11,6 +11,7 @@
 
 ## 👤 Esperando por Richard
 
+- 👤 Microdramas verticales (novelas por capítulos tipo DramaWave) para Caprichoso TV: leer la investigación de Laboratorio AI (Laboratorio-AI/investigaciones/2026-11-24-microdramas-verticales-ia.md) y decir si se hace el piloto → si dice que sí, se construye en Escenia lo de su sección 9: modo Serie con personajes fijos, guion por capítulos, diálogo con varias voces, tope de gasto por capítulo y salida a series de Shorts.
 - 👤 Docker Desktop de la Mac pide la contraseña de administrador para terminar de arrancar (14 nov 2026): escríbela una vez en la ventanita de Docker → con eso se vuelve a publicar el taller en la nube y se mide su primera prueba real (una sesión lo hace sola).
 
 - ✅ Podcast IA: la clave de Agents ya está guardada y el agente creado (7 nov 2026). Las historias ahora son de ficción (las escribimos nosotros), así que ya no hace falta conseguir una historia real; el episodio 1 es la entrevista a «Luna IA».
