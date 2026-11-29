@@ -2,6 +2,23 @@
 
 > Lo escribe la sesión que se cierra por tamaño; lo lee primero la sesión nueva.
 
+## 29 nov 2026, noche — ENCARGO QUE ESPERA: cuatro videos para conseguir CLIENTES en Ciudad Guayana (orden de Richard por Gerencia)
+
+La sesión anterior pasó el tope de tamaño y no lo tomó. El video de Yuswaldo quedó CERRADO (a Richard le gustó).
+
+- **Plan completo (leerlo entero):** Documentos → Entregas → Divoox → Videos de Divoox → «4 - Clientes Ciudad
+  Guayana» → «Plan de videos para clientes.md».
+- Cuatro videos verticales de 15 a 20 s para pautar en Facebook e Instagram, con pantallas reales de la app de
+  clientes y fotos reales con licencia (nunca IA para lugares reales, C-LUGAR-REAL). Las fotos de Puerto Ordaz y
+  San Félix ya están, con su licencia, en publicidad/divoox/yuswaldo/graficos/fotos/. El momento `lento` mueve una
+  foto despacio dentro del teléfono.
+- Cada uno lleva su versión de WhatsApp (720×1280, crf 26) y sus textos para Facebook e Instagram.
+- Solo se mencionan las promociones que ya existen: nada de «cada 10 carreras» ni de referidos.
+- Se revisan las cifras y las fechas con el transcriptor («doce de diciembre», «cinco dólares»; C-VOZ-CIFRAS).
+- Se guardan en esa misma carpeta. El reporte a Gerencia lleva la duración, el peso y el costo de cada uno.
+- Base para copiar: plan publicidad/divoox/yuswaldo/plan-equipo-v2.json (diseño «pizarra», voz «venezolano»).
+  Marca vetada C-MARCA-1 siempre.
+
 ## 29 nov 2026, noche — HECHO: fotos reales de Ciudad Guayana en el video de Yuswaldo (orden de Richard por Gerencia)
 
 - El encargo del mapa de OpenStreetMap quedó reemplazado: Yuswaldo pidió los íconos reales de la ciudad.
