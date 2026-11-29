@@ -1,0 +1,50 @@
+# Relevo de Motor Escenia
+
+> Lo escribe la sesión que se cierra por tamaño; lo lee primero la sesión nueva.
+
+## 29 nov 2026 — relevo de la sesión larga de Divoox (redes, tutorial y marca vetada)
+
+La sesión pasó el tope de tamaño. No tomó el encargo nuevo; queda para la sesión limpia.
+
+### Encargo que espera (orden de Gerencia, 29 nov)
+
+Retirar el comercial de socios para líneas y hacer el comercial «Buscamos al Gerente de Zona de Divoox».
+
+- El encargo completo está en Documentos → Entregas → Divoox → Videos de Divoox → «3 - Gerente de Zona» →
+  «Encargo para Escenia - comercial Gerente de Zona.md»: antes y ahora, guion toma por toma, voz y especificaciones.
+- Tres piezas en español y en inglés: la principal de 45 s, la corta de 15 s y el caso real en formato Presentador,
+  que espera su grabación.
+- Tope de 1 USD en total; las imágenes no pueden pasar de 0,05 USD cada una.
+- La marca vetada sigue prohibida (C-MARCA-1 en docs/CANDADOS.md).
+- Lo viejo no se borra:
+  - el comercial de socios se marca RETIRADO en PENDIENTES.md;
+  - se cancela el rehacer de video-lineas;
+  - se revisa «Así arrancamos» por menciones de líneas.
+- Al terminar, reporte de dos líneas a Gerencia. Gerencia revisa antes de publicar.
+
+### Lo que dejó hecho esta sesión (22–24 nov)
+
+- **Tutorial en bloques «Cómo crear tu cuenta en Divoox Driver»:** publicado en YouTube (Divoox), Facebook, Instagram y
+  TikTok. Instagram quedó sin texto: Business Suite no deja editarlo, y Richard tiene que pegarlo desde la app.
+- **Marca vetada (C-MARCA-1):**
+  - la lista vive en compartido/marcas-vetadas.ts y tiene su prueba;
+  - el motor tiene una herramienta para cambiar un renglón de una captura (estacion/herramientas/cambiar-renglon.py);
+  - los tres comerciales de El Vigía se rehicieron con «Moto: Roja».
+- **Publicaciones de El Vigía:**
+  - el de Jehová Jireh se reprogramó con la versión corregida;
+  - «Así arrancamos» (24 nov) recibió su texto, que faltaba.
+- **Next.js** pasó a 16.4.6 por cuatro avisos de seguridad.
+- Todo está publicado y en verde.
+
+### Lo que espera a Richard (también en PENDIENTES.md)
+
+- Decidir si se cambian los dos comerciales de El Vigía que ya estaban publicados con la marca. Las versiones
+  corregidas y sus textos están listos en la LISTA PARA SUBIR.
+- Pegar el texto del tutorial en Instagram.
+- Decidir el piloto de microdramas: Laboratorio AI dejó su investigación del 24 nov.
+
+### Reglas nuevas que la sesión nueva tiene que saber
+
+- Cada video de Divoox va a YouTube, Facebook e Instagram y TikTok. TikTok es la cuenta de Caprichoso TV, que ya
+  estaba abierta en Chrome.
+- Antes de dar por publicada una pieza, se comprueba que salió con su texto.
