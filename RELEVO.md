@@ -2,7 +2,21 @@
 
 > Lo escribe la sesión que se cierra por tamaño; lo lee primero la sesión nueva.
 
-## 29 nov 2026, noche — ENCARGO QUE ESPERA: cuatro videos para conseguir CLIENTES en Ciudad Guayana (orden de Richard por Gerencia)
+## 29 nov 2026, noche — HECHO: cuatro videos para conseguir CLIENTES en Ciudad Guayana
+
+- Entregados en Entregas → Divoox → Videos de Divoox → «4 - Clientes Ciudad Guayana», cada uno con su versión de
+  WhatsApp y los textos de Facebook e Instagram («Textos para Facebook e Instagram.md»):
+  1 «Tu primer viaje va por nosotros» 16,9 s (voz Daniel), 2 «Se acabó el regateo» 16,8 s (voz venezolana),
+  3 «Viaja tranquilo» 17,6 s (Daniel), 4 «¿Se te quedó algo?» 17,0 s (venezolana). Costo: unos 2,5 ¢ de voz cada uno.
+- Planes en publicidad/divoox/clientes-guayana/plan-*.json (diseño «pizarra» sin persona). Los cuatro dicen los 5 $
+  de bienvenida. La tarjeta del regalo es un gráfico propio (graficos/regalo.html): no hay captura real del saldo de
+  5 $ en la app; la vieja «primer viaje gratis» NO se usa. Se evitaron las capturas con el dibujo de vespa.
+- **Solo Google Play en el cierre:** la app de clientes NO está en App Store (búsqueda de Apple vacía el 29 nov).
+- Transcriptor (Scribe) leyó «5 dólares» y «12 de diciembre» en los cuatro (C-VOZ-CIFRAS).
+- Pendiente de fuera: cuando la app de clientes salga en App Store, se agrega su insignia y se rearma gratis
+  (`--paso armar`). Una captura real de la pantalla del saldo de 5 $ mejoraría el video 1.
+
+## 29 nov 2026, noche — (YA HECHO, ver arriba) cuatro videos para conseguir CLIENTES en Ciudad Guayana (orden de Richard por Gerencia)
 
 La sesión anterior pasó el tope de tamaño y no lo tomó. El video de Yuswaldo quedó CERRADO (a Richard le gustó).
 
