@@ -11,6 +11,7 @@ export const DESCRIPCION_VOZ: Record<Voz, string> = {
   venezolana: "Chica joven de Caracas, alegre: ideal para anuncios.",
   neutra: "Mujer joven sin acento de ningún país: sirve para anuncios en varios países.",
   paisa: "Mujer joven de Medellín, cálida y alegre: anuncios con acento colombiano.",
+  venezolano: "Hombre venezolano maduro, cálido y serio: presentadores y anuncios de confianza.",
 };
 
 export const muestraDeVoz = (voz: Voz) => `/datos/archivos/voces/${voz}.mp3`;

@@ -50,6 +50,7 @@ async function grabarParte(
     venezolana: config.ELEVENLABS_VOICE_ID_VENEZOLANA,
     neutra: config.ELEVENLABS_VOICE_ID_NEUTRA,
     paisa: config.ELEVENLABS_VOICE_ID_PAISA,
+    venezolano: config.ELEVENLABS_VOICE_ID_VENEZOLANO,
   });
   const texto = plan.partes[i]?.texto ?? "";
   const cuerpo = {

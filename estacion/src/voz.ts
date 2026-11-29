@@ -56,6 +56,7 @@ export async function generarVoz(
         venezolana: config.ELEVENLABS_VOICE_ID_VENEZOLANA,
         neutra: config.ELEVENLABS_VOICE_ID_NEUTRA,
         paisa: config.ELEVENLABS_VOICE_ID_PAISA,
+        venezolano: config.ELEVENLABS_VOICE_ID_VENEZOLANO,
       })
     : "";
   // Cada voz con su modelo: la venezolana se lee con Eleven v3 (con el rápido pierde el acento).

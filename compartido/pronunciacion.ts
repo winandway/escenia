@@ -61,12 +61,22 @@ function quitarH(palabra: string): string {
     .replace(H_ENTRE_VOCALES, "$1$2");
 }
 
+/**
+ * Marcas que la voz lee mal tal como se escriben: se le manda la forma fonética y los subtítulos
+ * conservan la marca (Divoox se dice «dívuks», manual de marca; C-VOZ-DIVOOX, 29 nov 2026).
+ */
+const FONETICA: Record<string, string> = { divoox: "Dívuks" };
+
 /** Texto para la voz: misma cantidad de palabras que el original (los subtítulos dependen de eso). */
 export function paraLaVoz(texto: string): string {
   return texto
     .split(/(\s+)/)
     .map((trozo) => {
-      if (/^\s+$/.test(trozo) || !/[hH]/.test(trozo)) return trozo;
+      if (/^\s+$/.test(trozo)) return trozo;
+      const marca = trozo.match(/^([¿¡"«(]*)([^\s.,;:!?»")]+)([.,;:!?»")]*)$/u);
+      const fonetica = marca ? FONETICA[marca[2]!.toLowerCase()] : undefined;
+      if (marca && fonetica) return marca[1] + fonetica + marca[3];
+      if (!/[hH]/.test(trozo)) return trozo;
       const limpia = trozo.replace(/^[¿¡"«(]+|[.,;:!?»")]+$/gu, "").toLowerCase();
       if (CON_H_ASPIRADA.has(limpia)) return trozo;
       if (/^[¿¡"«(]*[hH][aeiouáéíóúAEIOUÁÉÍÓÚ]/u.test(trozo) || /[aeiouáéíóú]h[aeiouáéíóú]/iu.test(trozo)) {

@@ -10,6 +10,7 @@ export type IdsDeVoz = {
   venezolana?: string;
   neutra?: string;
   paisa?: string;
+  venezolano?: string;
 };
 
 export const VARIABLE_DE_VOZ: Record<Voz, string> = {
@@ -18,6 +19,7 @@ export const VARIABLE_DE_VOZ: Record<Voz, string> = {
   venezolana: "ELEVENLABS_VOICE_ID_VENEZOLANA",
   neutra: "ELEVENLABS_VOICE_ID_NEUTRA",
   paisa: "ELEVENLABS_VOICE_ID_PAISA",
+  venezolano: "ELEVENLABS_VOICE_ID_VENEZOLANO",
 };
 
 /**
@@ -29,6 +31,7 @@ const MODELO_PROPIO: Partial<Record<Voz, ModeloVoz>> = {
   venezolana: "eleven_v3",
   neutra: "eleven_v3",
   paisa: "eleven_v3",
+  venezolano: "eleven_v3",
 };
 
 export function modeloDeVoz(narrador: Voz, deSiempre: string): string {

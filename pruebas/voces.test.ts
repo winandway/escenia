@@ -67,3 +67,15 @@ describe("la voz paisa (comerciales con acento colombiano, 6 nov 2026)", () => {
     expect(modeloDeVoz("paisa", "eleven_flash_v2_5")).toBe("eleven_v3");
   });
 });
+
+describe("la voz de hombre venezolano (presentadores de Divoox, 29 nov 2026)", () => {
+  it("está en el banco, sale de su variable y se lee con Eleven v3", () => {
+    expect(VOCES).toContain("venezolano");
+    expect(elegirIdDeVoz("venezolano", { venezolano: "vo1" })).toBe("vo1");
+    expect(() => elegirIdDeVoz("venezolano", { venezolana: "ve1" })).toThrow(
+      /ELEVENLABS_VOICE_ID_VENEZOLANO/,
+    );
+    expect(VARIABLE_DE_VOZ.venezolano).toBe("ELEVENLABS_VOICE_ID_VENEZOLANO");
+    expect(modeloDeVoz("venezolano", "eleven_flash_v2_5")).toBe("eleven_v3");
+  });
+});

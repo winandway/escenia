@@ -20,6 +20,8 @@ export const TEXTO_MUESTRA: Record<Voz, string> = {
     "Hola, soy la voz neutra del banco. Sin acento de ningún país, así sueno en un comercial que corre en toda Latinoamérica.",
   paisa:
     "¡Hola, pues! Soy la voz paisa del banco, de Medellín. Así sueno vendiendo tu producto: cálida, alegre y con mucho sabor.",
+  venezolano:
+    "¡Hola! Soy la voz venezolana del banco. Así sueno presentando un anuncio: cálido, serio y de confianza.",
 };
 
 async function principal() {
