@@ -169,6 +169,30 @@ export const esquemaPlanPublicidad = z
           oscurecer: z.boolean().optional(),
           entrada: z.enum(["golpe", "barrido"]).optional(),
           /**
+           * Diseño «pizarra»: lo importante de la captura se señala (Richard, 29 nov 2026: «flechas o
+           * resaltado que señalan lo importante»). La zona va en fracciones de la captura (0 a 1); cada
+           * señal entra una detrás de otra con una flecha que late y un marco del color de la marca.
+           */
+          senales: z
+            .array(
+              z.object({
+                x: z.number().min(0).max(1),
+                y: z.number().min(0).max(1),
+                ancho: z.number().min(0.02).max(1),
+                alto: z.number().min(0.02).max(1),
+                /** Una etiqueta corta junto a la flecha («Origen», «Destino»). */
+                texto: z.string().max(18).optional(),
+              }),
+            )
+            .max(3)
+            .optional(),
+          /**
+           * Diseño «pizarra»: en la pantalla del teléfono, un mapa dibujado donde una moto genérica recorre la
+           * calle hasta el pin del cliente (Richard, 29 nov 2026: «una moto o un carro que recorre una
+           * carretera hacia el pin cuando se habla de que la carrera llega cerca»). Va en vez de la captura.
+           */
+          recorrido: z.boolean().optional(),
+          /**
            * Un video real de fondo (diseño «pantalla»): el archivo, desde qué segundo y a qué velocidad
            * (1,5 = más rápido, para quitar tiempos muertos). Gira solo si el teléfono lo grabó acostado.
            * `sonido`: el sonido real del video (el chorro del agua), de 0 a 1; 0 = mudo.
@@ -647,4 +671,19 @@ export function desfaseQueCuadra(viejo: Int16Array, nuevo: Int16Array): number |
   for (let i = ultimoHasta + 1; i < nuevo.length - PUNTA_VECINA; i++)
     if (Math.abs(viejo[i + dAnterior] ?? 0) > UMBRAL_VOZ) return null;
   return d0;
+}
+
+/**
+ * Una parte de voz guardada se reusa solo si se hizo con la misma voz, el mismo modelo y el mismo texto
+ * para la voz (`firma`). Las viejas, sin firma, se rehacen: así un cambio de voz del banco o de una regla de
+ * pronunciación nunca deja audio viejo en un anuncio nuevo (C-VOZ-FIRMA, 29 nov 2026).
+ */
+export function parteGuardadaVale(json: string | null, firma: string): boolean {
+  if (!json) return false;
+  try {
+    return (JSON.parse(json) as { firma?: string }).firma === firma;
+  } catch {
+    // Un parte.json roto no sirve: se rehace (no se monta una voz que no se sabe cómo se hizo).
+    return false;
+  }
 }

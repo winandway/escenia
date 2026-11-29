@@ -32,6 +32,27 @@ export type ResultadoVoz = {
   costoUsd: number;
 };
 
+/**
+ * Lo que de verdad decide cómo suena una parte: el id de la voz, su modelo y el texto que se le manda
+ * (ya con las cifras en letras y la pronunciación). Las partes guardadas se reusan solo si su firma es la
+ * misma: si cambia el id de una voz del banco o una regla de pronunciación («hoy» decía «oyi»), se rehacen
+ * (C-VOZ-FIRMA, 29 nov 2026).
+ */
+export function firmaDeVoz(texto: string, narrador: Voz, idioma: "es" | "en" = "es"): string {
+  const id = config.ELEVENLABS_API_KEY
+    ? elegirIdDeVoz(narrador, {
+        richard: config.ELEVENLABS_VOICE_ID,
+        femenina: config.ELEVENLABS_VOICE_ID_FEMENINA,
+        venezolana: config.ELEVENLABS_VOICE_ID_VENEZOLANA,
+        neutra: config.ELEVENLABS_VOICE_ID_NEUTRA,
+        paisa: config.ELEVENLABS_VOICE_ID_PAISA,
+        venezolano: config.ELEVENLABS_VOICE_ID_VENEZOLANO,
+      })
+    : "sistema";
+  const modelo = modeloDeVoz(narrador, config.ELEVENLABS_MODELO);
+  return `${id}|${modelo}|${textoParaLaVoz(texto, idioma, numerosEnLetras).voz}`;
+}
+
 /** Una escena a narrar; sin texto y con `silencioSeg` es un interludio (solo música). */
 export type PiezaVoz = { texto: string; silencioSeg?: number };
 

@@ -404,6 +404,242 @@ const PersonaEnPantalla: React.FC<{
   );
 };
 
+/** Cuándo entra la primera señal de un momento y cuánto espera cada una de las siguientes (cuadros). */
+const SENAL_PRIMERA = 8;
+const SENAL_ENTRE = 20;
+
+/**
+ * Lo importante de una captura, señalado (Richard, 29 nov 2026): un marco del color de la marca que entra
+ * con un golpe, la primera oscurece un poco lo demás, y una flecha que late encima (o debajo, si la zona
+ * está muy arriba) con su etiqueta. La captura se sigue viendo entera.
+ */
+const SenalEnCaptura: React.FC<{
+  zona: { left: number; top: number; ancho: number; alto: number };
+  texto: string | null;
+  cuadros: number;
+  foco: boolean;
+  acento: string;
+}> = ({ zona, texto, cuadros, foco, acento }) => {
+  const { fps } = useVideoConfig();
+  if (cuadros < 0) return null;
+  const s = spring({ frame: cuadros, fps, config: { damping: 11, stiffness: 170 } });
+  const late = Math.sin((cuadros / fps) * Math.PI * 2.4);
+  const abajo = zona.top < 170;
+  const flechaX = zona.left + zona.ancho / 2;
+  const pad = 8;
+  return (
+    <>
+      <div
+        style={{
+          position: "absolute",
+          left: zona.left - pad,
+          top: zona.top - pad,
+          width: zona.ancho + 2 * pad,
+          height: zona.alto + 2 * pad,
+          borderRadius: 16,
+          border: `6px solid ${acento}`,
+          boxShadow: foco
+            ? `0 0 0 2000px rgba(0,0,0,${0.32 * s}), 0 0 ${24 + late * 8}px ${acento}`
+            : `0 0 ${24 + late * 8}px ${acento}`,
+          transform: `scale(${0.6 + 0.4 * s})`,
+          opacity: Math.min(1, s * 1.4),
+          boxSizing: "border-box",
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: flechaX - 60,
+          top: abajo ? zona.top + zona.alto + pad + 6 : undefined,
+          bottom: abajo ? undefined : `calc(100% - ${zona.top - pad - 6}px)`,
+          width: 120,
+          display: "flex",
+          flexDirection: abajo ? "column-reverse" : "column",
+          alignItems: "center",
+          gap: 4,
+          opacity: Math.min(1, s * 1.4),
+          transform: `translateY(${(abajo ? 1 : -1) * (Math.abs(late) * 14 + (1 - s) * 40)}px)`,
+        }}
+      >
+        {texto && (
+          <div
+            style={{
+              background: acento,
+              color: "#fff",
+              fontFamily: "Helvetica, Arial, sans-serif",
+              fontWeight: 900,
+              fontSize: 30,
+              padding: "6px 16px",
+              borderRadius: 12,
+              whiteSpace: "nowrap",
+              boxShadow: "0 6px 16px rgba(0,0,0,0.35)",
+            }}
+          >
+            {texto}
+          </div>
+        )}
+        <svg
+          width={70}
+          height={64}
+          viewBox="0 0 70 64"
+          style={{ transform: abajo ? "rotate(180deg)" : undefined }}
+        >
+          <path
+            d="M24 0 H46 V30 H66 L35 62 L4 30 H24 Z"
+            fill={acento}
+            stroke="#fff"
+            strokeWidth={4}
+            strokeLinejoin="round"
+          />
+        </svg>
+      </div>
+    </>
+  );
+};
+
+/** La ruta del recorrido (en fracciones de la pantalla): siempre hacia la derecha o hacia arriba. */
+const RUTA_RECORRIDO: [number, number][] = [
+  [0.1, 0.86],
+  [0.42, 0.86],
+  [0.42, 0.58],
+  [0.78, 0.58],
+  [0.78, 0.3],
+];
+
+/**
+ * El mapa dibujado del recorrido: calles claras, la ruta en el color de la marca que se va pintando y una
+ * moto genérica (sin marca, roja, de calle, C-MARCA-1) en su globito que avanza hasta el pin del cliente;
+ * al llegar, el pin rebota y aparece «¡Cliente cerca!».
+ */
+const RecorridoEnMapa: React.FC<{ ancho: number; alto: number; cuadros: number; acento: string }> = ({
+  ancho,
+  alto,
+  cuadros,
+  acento,
+}) => {
+  const { fps } = useVideoConfig();
+  const pts = RUTA_RECORRIDO.map(([x, y]) => [x * ancho, y * alto] as [number, number]);
+  const largos = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i]![0], p[1] - pts[i]![1]));
+  const total = largos.reduce((a, b) => a + b, 0);
+  const avance = interpolate(cuadros, [6, 6 + 2.3 * fps], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.inOut(Easing.quad),
+  });
+  let resta = avance * total;
+  let moto = pts[0]!;
+  const hecho: [number, number][] = [pts[0]!];
+  for (let i = 0; i < largos.length; i++) {
+    const l = largos[i]!;
+    const a = pts[i]!;
+    const b = pts[i + 1]!;
+    if (resta >= l) {
+      hecho.push(b);
+      moto = b;
+      resta -= l;
+      continue;
+    }
+    const t = resta / l;
+    moto = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    hecho.push(moto);
+    break;
+  }
+  const llego = avance >= 1;
+  const cuadrosLlegada = cuadros - (6 + 2.3 * fps);
+  const rebote = llego ? spring({ frame: cuadrosLlegada, fps, config: { damping: 8, stiffness: 200 } }) : 0;
+  const onda = ((cuadros % 30) / 30) * 1;
+  const fin = pts[pts.length - 1]!;
+  const linea = (l: [number, number][]) => l.map((p) => p.join(",")).join(" ");
+  const calles = [0.18, 0.42, 0.58, 0.78, 0.86, 0.3];
+  return (
+    <svg
+      width={ancho}
+      height={alto}
+      viewBox={`0 0 ${ancho} ${alto}`}
+      style={{ position: "absolute", left: 0, top: 0 }}
+    >
+      <rect width={ancho} height={alto} fill="#eceff3" />
+      {/* Manzanas */}
+      {Array.from({ length: 6 }).map((_, r) =>
+        Array.from({ length: 4 }).map((__, k) => (
+          <rect
+            key={`${r}-${k}`}
+            x={k * (ancho / 4) + 18}
+            y={r * (alto / 6) + 18}
+            width={ancho / 4 - 36}
+            height={alto / 6 - 36}
+            rx={14}
+            fill={(r + k) % 5 === 0 ? "#d6ecd2" : "#dde2e8"}
+          />
+        )),
+      )}
+      {/* Calles */}
+      {calles.map((y, i) => (
+        <line key={`h${i}`} x1={0} x2={ancho} y1={y * alto} y2={y * alto} stroke="#fff" strokeWidth={26} />
+      ))}
+      {[0.1, 0.42, 0.78].map((x, i) => (
+        <line key={`v${i}`} y1={0} y2={alto} x1={x * ancho} x2={x * ancho} stroke="#fff" strokeWidth={26} />
+      ))}
+      {/* La ruta por recorrer (gris) y la recorrida (color de la marca) */}
+      <polyline
+        points={linea(pts)}
+        fill="none"
+        stroke="#9aa3ad"
+        strokeWidth={10}
+        strokeDasharray="4 18"
+        strokeLinecap="round"
+      />
+      <polyline
+        points={linea(hecho)}
+        fill="none"
+        stroke={acento}
+        strokeWidth={14}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* El pin del cliente */}
+      <g transform={`translate(${fin[0]}, ${fin[1]})`}>
+        <circle r={30 + onda * 60} fill={acento} opacity={0.35 * (1 - onda)} />
+        <g transform={`translate(0, ${-rebote * 18}) scale(${1 + rebote * 0.15})`}>
+          <path
+            d="M0 0 C -30 -40, -38 -60, -38 -78 A 38 38 0 1 1 38 -78 C 38 -60, 30 -40, 0 0 Z"
+            fill={acento}
+            stroke="#fff"
+            strokeWidth={5}
+          />
+          <circle cy={-78} r={15} fill="#fff" />
+        </g>
+      </g>
+      {/* La moto en su globito: de calle, roja y sin marca; mira hacia adelante (a la derecha). */}
+      <g transform={`translate(${moto[0]}, ${moto[1]})`}>
+        <circle r={46} fill="#fff" stroke={acento} strokeWidth={6} />
+        <g transform="translate(-30,-20) scale(0.6)" fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx={18} cy={50} r={16} stroke="#111" strokeWidth={8} />
+          <circle cx={82} cy={50} r={16} stroke="#111" strokeWidth={8} />
+          <path d="M18 50 L40 22 H62 L82 50" stroke="#d61a1a" strokeWidth={9} />
+          <path d="M36 22 L30 12 H46" stroke="#111" strokeWidth={7} />
+          <path d="M62 22 L70 6 H80" stroke="#111" strokeWidth={7} />
+          <path d="M40 30 H64 L58 42 H46 Z" fill="#d61a1a" stroke="#d61a1a" strokeWidth={4} />
+        </g>
+      </g>
+      {/* Arriba: la carrera nueva; al llegar, «¡Cliente cerca!» */}
+      <g transform={`translate(${ancho / 2}, 70)`}>
+        <rect x={-210} y={-40} width={420} height={80} rx={40} fill="#101010" />
+        <text
+          textAnchor="middle"
+          y={14}
+          fontFamily="Helvetica, Arial, sans-serif"
+          fontWeight={900}
+          fontSize={38}
+          fill="#fff"
+        >
+          {llego ? "¡Cliente cerca!" : "Nueva carrera"}
+        </text>
+      </g>
+    </svg>
+  );
+};
+
 /**
  * El teléfono del diseño «pizarra»: dibujado (marco oscuro, la isla y la hora arriba) con la captura
  * entera y centrada en su pantalla. Cada captura nueva entra subiendo un poco, como al cambiar de
@@ -414,8 +650,10 @@ const TelefonoPizarra: React.FC<{
   tramo: Tramo | null;
   /** Cuadros desde que entró esta captura (null: sin animación, como en el primer cuadro). */
   cuadros: number | null;
+  /** Cuadros desde que empezó el momento (las señales y el recorrido van con el momento, no con la captura). */
+  cuadrosMomento: number;
   acento: string;
-}> = ({ x, tramo, cuadros, acento }) => {
+}> = ({ x, tramo, cuadros, cuadrosMomento, acento }) => {
   const T = Z.pizarra.telefono;
   const c = contenidoDelTelefono();
   const v = tramo?.imagen ? capturaEnTelefono({ ancho: tramo.imagenAncho, alto: tramo.imagenAlto }) : null;
@@ -493,7 +731,20 @@ const TelefonoPizarra: React.FC<{
             <div style={{ width: "78%", height: "100%", borderRadius: 2, background: "#111" }} />
           </div>
         </div>
-        {v && tramo?.imagen && (
+        {tramo?.recorrido && (
+          <div
+            style={{
+              position: "absolute",
+              left: c.x - T.bisel,
+              top: c.y - T.bisel,
+              width: c.ancho,
+              height: c.alto,
+            }}
+          >
+            <RecorridoEnMapa ancho={c.ancho} alto={c.alto} cuadros={cuadrosMomento} acento={acento} />
+          </div>
+        )}
+        {v && tramo?.imagen && !tramo.recorrido && (
           <div
             style={{
               position: "absolute",
@@ -517,6 +768,21 @@ const TelefonoPizarra: React.FC<{
                 boxShadow: "0 8px 22px rgba(0,0,0,0.14)",
               }}
             />
+            {tramo.senales.map((z, i) => (
+              <SenalEnCaptura
+                key={i}
+                zona={{
+                  left: v.left + z.x * v.width,
+                  top: v.top + z.y * v.height,
+                  ancho: z.ancho * v.width,
+                  alto: z.alto * v.height,
+                }}
+                texto={z.texto}
+                cuadros={cuadrosMomento - SENAL_PRIMERA - i * SENAL_ENTRE}
+                foco={i === 0}
+                acento={acento}
+              />
+            ))}
           </div>
         )}
       </div>
@@ -1398,6 +1664,10 @@ export const Publicidad: React.FC<PropsPublicidad> = (p) => {
               const i = imagenes.indexOf(actual);
               const previa = imagenes[i - 1];
               return previa?.imagen === actual.imagen ? null : frame - f(actual.inicioMs);
+            })()}
+            cuadrosMomento={(() => {
+              const m = [...p.tramos].reverse().find((t) => t.inicioMs <= ms);
+              return m && m === actual ? frame - f(m.inicioMs) : actual ? frame - f(actual.inicioMs) : 0;
             })()}
             acento={p.acento}
           />

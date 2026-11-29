@@ -21,7 +21,7 @@ export const TEXTO_MUESTRA: Record<Voz, string> = {
   paisa:
     "¡Hola, pues! Soy la voz paisa del banco, de Medellín. Así sueno vendiendo tu producto: cálida, alegre y con mucho sabor.",
   venezolano:
-    "¡Hola! Soy la voz venezolana del banco. Así sueno presentando un anuncio: cálido, serio y de confianza.",
+    "¡Epa, qué tal! Soy la voz venezolana del banco. Así sueno presentando un anuncio: cercano, con energía y de confianza. ¡Escríbenos hoy!",
 };
 
 async function principal() {

@@ -2406,3 +2406,34 @@ pruebas/podcast-estudio.test.tsx pruebas/podcast-avatares.test.ts`. Comprobado e
   se leen: los ocho dieron `https://divoox.com/join/EQUIPOYBH`, y esa página responde 200.
 - **Cómo comprobar:** `ffmpeg -sseof -1.5 -i <video> -frames:v 1 q.png` y luego
   `swift estacion/herramientas/leer-qr.swift q.png`. Sale con error si no encuentra ningún QR.
+
+## C-VOZ-HOY — «hoy» no se dice «oyi» (29 nov 2026)
+
+- **Qué se rompió:** en el video del equipo de Yuswaldo el locutor decía «escríbele oyi». Richard lo oyó.
+- **Causa real:** la regla de la H muda (C-VOZ-3) le mandaba «oy» a la voz, y el modelo v3 lo leía en inglés.
+  Pasaba con todos los monosílabos de vocal más «y»: «hoy», «hay», «huy».
+- **Qué se hizo:** esos monosílabos conservan la H (`compartido/pronunciacion.ts`, `MONOSILABO_CON_Y`). Se
+  comprobó con tres voces venezolanas y el transcriptor: con la H, dicen «hoy».
+- **Prueba:** `pruebas/pronunciacion.test.ts`, «"hoy" no se dice "oyi"». Se comprobó en rojo quitando el arreglo.
+- **Qué NO tocar:** no quitarle la H a «hoy» ni a «hay» para la voz.
+
+## C-VOZ-FIRMA — Una parte de voz guardada solo se reusa si se hizo con la misma voz y el mismo texto (29 nov 2026)
+
+- **Qué se rompió:** las partes de voz de un anuncio se guardaban con el NOMBRE de la voz («venezolano») y
+  el texto del plan. Si cambiaba el id de esa voz en el banco, o una regla de pronunciación, el motor
+  reusaba el audio viejo sin avisar: el anuncio salía con la voz o la palabra de antes.
+- **Qué se hizo:** cada `parte.json` guarda su `firma` (id de la voz, modelo y el texto que de verdad se le
+  mandó). Si no coincide, o si no tiene firma, la parte se rehace (`parteGuardadaVale`, `firmaDeVoz`).
+- **Prueba:** `pruebas/publicidad.test.ts`, «las partes de voz guardadas llevan firma». Se comprobó en rojo.
+- **Ojo:** rehacer un plan viejo vuelve a pagar su voz una vez (unos 4 centavos): es lo correcto.
+
+## C-PIZARRA-2 — Señales sobre la captura y la moto que llega al pin (29 nov 2026)
+
+- **Pedido de Richard (video de Yuswaldo):** el hueco vacío junto a las pantallas se llena con el presentador
+  señalando, la pantalla más grande, y más movimiento: flechas o resaltados en lo importante y una moto que
+  recorre la calle hasta el pin.
+- **Qué se hizo:** en el diseño «pizarra», cada momento admite `senales` (hasta tres zonas de la captura, en
+  fracciones, con marco que late, flecha y etiqueta) y `recorrido` (un mapa dibujado donde una moto
+  genérica, roja y sin marca, avanza hasta el pin del cliente; C-MARCA-1 intacto).
+- **Prueba:** `pruebas/publicidad.test.ts`, «la pizarra admite señales…».
+- **Qué NO tocar:** la captura sigue entera (C-PUBLICIDAD-ENTERA): las señales van encima, nunca acercan.

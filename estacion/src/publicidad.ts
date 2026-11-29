@@ -29,6 +29,7 @@ import {
   recorteDeEncuadre,
   textoDeParte,
   textoDelPlan,
+  parteGuardadaVale,
   tiemposDeFrases,
   tramoConVoz,
   vaVolteada,
@@ -163,7 +164,7 @@ export async function pasoVoz(
     const ya = JSON.parse(await readFile(archivo, "utf8")) as VozGuardada;
     if (ya.texto === texto && ya.voz === plan.voz && existsSync(ya.rutaMp3)) return { ...ya, nueva: false };
   }
-  const { generarVoz } = await import("./voz");
+  const { generarVoz, firmaDeVoz } = await import("./voz");
   const aviso = async (paso: string) => {
     await avisar(paso);
   };
@@ -198,7 +199,8 @@ export async function pasoVoz(
         `${k + 1}-${huella(`${plan.voz}|${plan.idioma}|${parte}${plan.letras_por_segundo ? `|${plan.letras_por_segundo}` : ""}`)}`,
       );
       const json = path.join(carpetaParte, "parte.json");
-      if (!existsSync(json)) {
+      const firma = firmaDeVoz(parte, plan.voz, plan.idioma);
+      if (!parteGuardadaVale(existsSync(json) ? await readFile(json, "utf8") : null, firma)) {
         await avisar(`voz: parte ${k + 1} de ${plan.partes.length}`);
         const r = await generarVoz(
           [{ texto: parte }],
@@ -226,7 +228,13 @@ export async function pasoVoz(
         await writeFile(
           json,
           JSON.stringify(
-            { wav, palabras: r.palabras, duracionMs: await duracionAudioMs(wav), costoUsd: r.costoUsd },
+            {
+              wav,
+              palabras: r.palabras,
+              duracionMs: await duracionAudioMs(wav),
+              costoUsd: r.costoUsd,
+              firma,
+            },
             null,
             2,
           ),
@@ -997,6 +1005,8 @@ export async function pasoArmar(
         : null,
       oscurecer: Boolean(m.oscurecer),
       entrada: m.entrada ?? "golpe",
+      senales: (m.senales ?? []).map((x) => ({ ...x, texto: x.texto ?? null })),
+      recorrido: Boolean(m.recorrido),
       vistaPersona: m.vista_persona ?? null,
       video:
         vid && m.video

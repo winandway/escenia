@@ -140,6 +140,20 @@ export const esquemaPublicidad = z.object({
       oscurecer: z.boolean().default(false),
       /** Cómo entra la tarjeta: con un golpe de zoom o barriendo de lado. */
       entrada: z.enum(["golpe", "barrido"]).default("golpe"),
+      /** Diseño «pizarra»: zonas de la captura (fracciones) que se señalan con flecha y marco. */
+      senales: z
+        .array(
+          z.object({
+            x: z.number(),
+            y: z.number(),
+            ancho: z.number(),
+            alto: z.number(),
+            texto: z.string().nullable().default(null),
+          }),
+        )
+        .default([]),
+      /** Diseño «pizarra»: la pantalla muestra el mapa dibujado con la moto que llega al pin. */
+      recorrido: z.boolean().default(false),
       /**
        * Una ficha con datos y su ícono en la franja del texto grande (en vez de etiquetas sueltas): «Datacenters
        * en EE. UU. · Cifrado AES-256» sobre la presentadora de cuerpo entero (Kipuu, video 2, 7 nov 2026).

@@ -8,6 +8,7 @@ import {
   gananciaDeVoz,
   iniciosDePartes,
   planParaArmar,
+  parteGuardadaVale,
   puntaDelDedo,
   recorteDeEncuadre,
   textoDelPlan,
@@ -53,6 +54,22 @@ describe("publicidad en Short: el plan, los tiempos y el costo (prototipo, 17 oc
     expect(p.acento).toBe("#ff2a2a");
     expect(SEGUNDOS_MAXIMOS).toBe(45);
     expect(() => esquemaPlanPublicidad.parse({ ...base, momentos: base.momentos.slice(0, 2) })).toThrow();
+  });
+  it("la pizarra admite señales sobre la captura y el recorrido de la moto (C-PIZARRA-2, 29 nov 2026)", () => {
+    const senal = { x: 0.04, y: 0.83, ancho: 0.92, alto: 0.06, texto: "Tú decides" };
+    const p = esquemaPlanPublicidad.parse({
+      ...base,
+      momentos: [{ ...base.momentos[0], senales: [senal], recorrido: true }, ...base.momentos.slice(1)],
+    });
+    expect(p.momentos[0]?.senales).toEqual([senal]);
+    expect(p.momentos[0]?.recorrido).toBe(true);
+    // Una zona fuera de la captura o más de tres señales en un momento no pasan: se taparía la captura.
+    const con = (senales: unknown[]) => ({
+      ...base,
+      momentos: [{ ...base.momentos[0], senales }, ...base.momentos.slice(1)],
+    });
+    expect(() => esquemaPlanPublicidad.parse(con([{ ...senal, x: 1.2 }]))).toThrow();
+    expect(() => esquemaPlanPublicidad.parse(con([senal, senal, senal, senal]))).toThrow();
   });
   it("cada frase entra cuando la voz la dice, en orden, sin tildes ni signos de por medio", () => {
     const palabras = [
@@ -1098,5 +1115,24 @@ describe("Kipuu, 7 nov 2026: la presentadora entra ya completa (sin verse cortad
     expect(fuente).toContain("entradaDePersona(frame, entra ? modo : null, a.encuadre)");
     const armado = readFileSync(new URL("../estacion/src/publicidad.ts", import.meta.url), "utf8");
     expect(armado).toContain("entradaPersona: plan.entrada_persona");
+  });
+});
+
+describe("las partes de voz guardadas llevan firma (C-VOZ-FIRMA, 29 nov 2026)", () => {
+  it("se reusa solo la parte hecha con la misma voz y el mismo texto para la voz", () => {
+    const firma = "idDaniel|eleven_v3|Escríbele hoy";
+    expect(parteGuardadaVale(JSON.stringify({ wav: "a.wav", firma }), firma)).toBe(true);
+    // Cambió el id de la voz del banco: no se monta el audio de la voz vieja.
+    expect(
+      parteGuardadaVale(JSON.stringify({ wav: "a.wav", firma: "idPaul|eleven_v3|Escríbele hoy" }), firma),
+    ).toBe(false);
+    // Cambió la pronunciación («oy» → «hoy»): se rehace.
+    expect(
+      parteGuardadaVale(JSON.stringify({ wav: "a.wav", firma: "idDaniel|eleven_v3|Escríbele oy" }), firma),
+    ).toBe(false);
+    // Las viejas sin firma, las que no existen y las rotas se rehacen.
+    expect(parteGuardadaVale(JSON.stringify({ wav: "a.wav" }), firma)).toBe(false);
+    expect(parteGuardadaVale(null, firma)).toBe(false);
+    expect(parteGuardadaVale("{roto", firma)).toBe(false);
   });
 });

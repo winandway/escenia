@@ -47,6 +47,13 @@ const CON_H_ASPIRADA = new Set([
   "https",
 ]);
 
+/**
+ * Monosílabos de vocal + «y» («hoy», «hay», «huy»): sin la H, la voz v3 los lee como en inglés y
+ * «hoy» sonaba «oyi» (video del equipo de Yuswaldo, 29 nov 2026). Con la H escrita los dice bien:
+ * se comprobó con tres voces venezolanas (C-VOZ-HOY).
+ */
+const MONOSILABO_CON_Y = /^h[aeiou]y$/u;
+
 const VOCAL = "[aeiouáéíóúAEIOUÁÉÍÓÚ]";
 const H_INICIAL = new RegExp(`^([¿¡"«(]*)([hH])(${VOCAL})`, "u");
 const H_ENTRE_VOCALES = /([aeiouáéíóú])h([aeiouáéíóú])/giu;
@@ -78,7 +85,7 @@ export function paraLaVoz(texto: string): string {
       if (marca && fonetica) return marca[1] + fonetica + marca[3];
       if (!/[hH]/.test(trozo)) return trozo;
       const limpia = trozo.replace(/^[¿¡"«(]+|[.,;:!?»")]+$/gu, "").toLowerCase();
-      if (CON_H_ASPIRADA.has(limpia)) return trozo;
+      if (CON_H_ASPIRADA.has(limpia) || MONOSILABO_CON_Y.test(limpia)) return trozo;
       if (/^[¿¡"«(]*[hH][aeiouáéíóúAEIOUÁÉÍÓÚ]/u.test(trozo) || /[aeiouáéíóú]h[aeiouáéíóú]/iu.test(trozo)) {
         return quitarH(trozo);
       }

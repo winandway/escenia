@@ -86,7 +86,7 @@ Caracas, diseñada en ElevenLabs el 17 oct 2026; se lee con el modelo v3), la **
 acento de ningún país, diseñada el 5 nov 2026 con Voice Design v3 y leída con v3; `ELEVENLABS_VOICE_ID_NEUTRA`),
 que Richard eligió para los comerciales que corren en varios países, y la **paisa** (mujer joven de Medellín,
 la «paisa 1» que le gustó el 5 nov; creada en la cuenta el 6 nov a partir de su vista previa con
-`POST /v1/text-to-voice` y leída con v3; `ELEVENLABS_VOICE_ID_PAISA`). Desde el 29 nov 2026 hay una sexta voz, la primera de hombre: **venezolano** (hombre maduro, cálido y serio; «Paul» de la biblioteca de ElevenLabs que ya estaba en la cuenta, leída con v3; `ELEVENLABS_VOICE_ID_VENEZOLANO`). La usa el presentador del video del equipo de Yuswaldo (Divoox Guayana, `publicidad/divoox/yuswaldo/plan-equipo.json`). La clave de la Estación ya no tiene el permiso de diseñar voces (`voice_generation`), por eso se usó una voz de la biblioteca. El banco sale en Publicidad,
+`POST /v1/text-to-voice` y leída con v3; `ELEVENLABS_VOICE_ID_PAISA`). Desde el 29 nov 2026 hay una sexta voz, la primera de hombre: **venezolano**. Desde el mismo 29 nov es «Daniel» de la biblioteca de ElevenLabs (caraqueño de mediana edad, cálido y con energía, leído con v3; `ELEVENLABS_VOICE_ID_VENEZOLANO`). Richard pidió un acento venezolano real: «Paul», la primera, no sonaba venezolana. Se probaron Daniel, «Juan, presentador de pódcast» y «Rudy», y se quedó Daniel, la única descrita para anuncios con acento de Caracas. La usa el presentador del video del equipo de Yuswaldo (Divoox Guayana, `publicidad/divoox/yuswaldo/plan-equipo.json`). La clave de la Estación ya no tiene el permiso de diseñar voces (`voice_generation`), por eso se usó una voz de la biblioteca. El banco sale en Publicidad,
 Comerciales y Nuevo video. Las muestras viven en el almacén del panel (`voces/<voz>.mp3`) y se rehacen
 con `npx tsx src/muestras-voces.ts` desde `estacion/` (unos 2 centavos por voz).
 
@@ -224,6 +224,14 @@ pizarra».
 - **Paso `cuadros`**: `npx tsx src/publicidad.ts <plan> --paso cuadros --en 0,300,900` deja cuadros
   sueltos (sin armar el video) en la carpeta de trabajo. Con todas las personas marcadas `quieta` en una
   copia del plan, se revisa la composición entera antes de pagar el avatar.
+
+- **momento `senales`** (29 nov 2026, C-PIZARRA-2): hasta tres zonas de la captura, en fracciones de 0 a 1
+  (`x`, `y`, `ancho`, `alto` y una `texto` corta), que se marcan una tras otra con un marco que late, una flecha y
+  su etiqueta; la primera oscurece un poco lo demás. **momento `recorrido`**: la pantalla muestra un mapa dibujado
+  donde una moto genérica avanza hasta el pin del cliente. Las usa el video del equipo de Yuswaldo
+  (`publicidad/divoox/yuswaldo/plan-equipo-v2.json`), con el presentador señalando (`avatar/senala-1.png`).
+- **Ojo con `--paso cuadros`:** el 29 nov devolvió cuadros repetidos (varios PNG iguales). Para revisar la
+  composición sin pagar, se arma el video entero con las personas `quieta` y se sacan cuadros con ffmpeg.
 
 Plan `publicidad/qrbott/plan-tarjeta.json`, pantallas y recortes en `publicidad/qrbott/tarjeta/pantallas/`,
 poses en `publicidad/qrbott/avatar/tarjeta-*.png` (cuatro con Seedream, 12 ¢). Candado C-PIZARRA-1.
