@@ -22,7 +22,21 @@ Retirar el comercial de socios para líneas y hacer el comercial «Buscamos al G
   - se revisa «Así arrancamos» por menciones de líneas.
 - Al terminar, reporte de dos líneas a Gerencia. Gerencia revisa antes de publicar.
 
-### Ajustes al guion que se aplican (respuesta a Richard, 29 nov)
+### ALTO: Richard quiere discutir el guion antes de producir (29 nov, mandan sobre todo lo de abajo)
+
+- **No se produce nada** (ni voz, ni imágenes, ni render) hasta que Richard apruebe el guion punto por punto en la
+  sesión nueva.
+- **Sin montos ni porcentajes en el comercial.** Se dice «ganas un porcentaje de cada venta de saldo y un porcentaje
+  de lo que genera tu equipo», sin el diez ni el quince. Esto cambia el encargo de Gerencia, que decía «se dice tal
+  cual».
+- **El cierre es un formulario serio de postulación, no WhatsApp.** La persona llena los datos que Divoox necesita
+  saber; por ejemplo, si tiene oficina propia. El formulario vive en la página de Divoox y lo construye la sesión de
+  Divoox. Las preguntas del formulario y su dirección se acuerdan con Richard. El comercial muestra esa dirección
+  cuando esté publicada.
+- Los ajustes de abajo siguen en discusión, no aprobados. El punto del quince por ciento y el del WhatsApp ya no
+  aplican.
+
+### Ajustes al guion propuestos (respuesta a Richard, 29 nov)
 
 El cargo se queda como «Gerente de Zona» (en inglés, «Zone Manager»). Richard preguntó si era mejor «Gerente de
 Operaciones»: no, porque suena a empleo con sueldo y atrae a quien busca trabajo, no a un empresario.
