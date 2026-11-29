@@ -13,6 +13,17 @@ export const LETRAS_POR_SEGUNDO_OBJETIVO = 11.6;
 export const FACTOR_MINIMO = 0.85;
 export const FACTOR_MAXIMO = 1.25;
 
+/**
+ * Una pieza que dice un número se acelera poco: apretada un 20 %, «doce» sonaba «dos» y Richard oyó «el 2 de
+ * diciembre» en el video del equipo de Yuswaldo (29 nov 2026). Un número no puede perder sílabas: cambia la
+ * fecha, el precio o el teléfono (C-VOZ-CIFRAS).
+ */
+export const FACTOR_MAXIMO_CON_NUMEROS = 1.08;
+const DICE_UN_NUMERO = new RegExp(
+  "(^|[^\\p{L}])(\\d|cero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieci\\p{L}+|veint\\p{L}+|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien|ciento|\\p{L}*cientos|\\p{L}*cientas|quinientos|mil|millón|millones)(?![\\p{L}])",
+  "iu",
+);
+
 /** Letras que se pronuncian: sin espacios ni puntuación. */
 export function letrasHabladas(texto: string): number {
   return texto.replace(/[\s\p{P}\p{S}]/gu, "").length;
@@ -27,7 +38,8 @@ export function factorDeRitmo(
   const letras = letrasHabladas(texto);
   if (letras < 20 || duracionSeg <= 0.5) return 1;
   const factor = objetivo / (letras / duracionSeg);
-  return Math.round(Math.min(FACTOR_MAXIMO, Math.max(FACTOR_MINIMO, factor)) * 1000) / 1000;
+  const tope = DICE_UN_NUMERO.test(texto) ? FACTOR_MAXIMO_CON_NUMEROS : FACTOR_MAXIMO;
+  return Math.round(Math.min(tope, Math.max(FACTOR_MINIMO, factor)) * 1000) / 1000;
 }
 
 /** Al acelerar por `factor`, cada tiempo de la alineación se divide por él. */

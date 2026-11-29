@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   escalarAlineacion,
   FACTOR_MAXIMO,
+  FACTOR_MAXIMO_CON_NUMEROS,
   FACTOR_MINIMO,
   factorDeRitmo,
   LETRAS_POR_SEGUNDO_OBJETIVO,
@@ -10,7 +11,7 @@ import {
 
 describe("ritmo de lectura parejo (C-VOZ-4)", () => {
   const texto =
-    "Celia Caridad Cruz y Alfonso nació el veintiuno de octubre de mil novecientos veinticinco, en el barrio de Santos Suárez.";
+    "Celia Caridad Cruz y Alfonso nació en La Habana, en el barrio de Santos Suárez, y cantó para todo el mundo.";
 
   it("cuenta solo letras pronunciadas", () => {
     expect(letrasHabladas("Hola, mundo.")).toBe(9);
@@ -35,5 +36,23 @@ describe("ritmo de lectura parejo (C-VOZ-4)", () => {
       1.25,
     );
     expect(a.character_end_times_seconds).toEqual([0.8, 1.6]);
+  });
+});
+
+describe("un número no pierde sílabas al acelerar (C-VOZ-CIFRAS, 29 nov 2026)", () => {
+  it("la pieza que dice un número se acelera poco: «doce» no puede sonar «dos»", () => {
+    const fecha = "¡Ola, Guayana! El doce de diciembre llega Dívuks a Puerto Ordaz y San Félix.";
+    const lenta = letrasHabladas(fecha) / 8; // leía lento: sin el tope se aceleraría un 25 %
+    expect(factorDeRitmo(fecha, lenta)).toBe(FACTOR_MAXIMO_CON_NUMEROS);
+    expect(
+      factorDeRitmo("Llámanos al cuatro uno dos, ochocientos diecisiete, seis seis nueve hoy mismo.", 20),
+    ).toBe(FACTOR_MAXIMO_CON_NUMEROS);
+    expect(
+      factorDeRitmo("Nació en mil novecientos veinticinco en una casa grande de Santos Suárez.", 20),
+    ).toBe(FACTOR_MAXIMO_CON_NUMEROS);
+    // Sin números, el tope de siempre (y «once» no se confunde con «doncella» ni «dos» con «dosis»).
+    expect(factorDeRitmo("La doncella pidió paciencia y dosis de calma a todo el pueblo entero.", 20)).toBe(
+      FACTOR_MAXIMO,
+    );
   });
 });

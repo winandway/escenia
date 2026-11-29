@@ -61,3 +61,24 @@ describe("números en letras (C-VOZ-2)", () => {
     expect(emparejarConLetras(["Hola", "mundo"], ["Hola", "tierra"])).toBeNull();
   });
 });
+
+describe("la fecha no pierde cifras (C-VOZ-CIFRAS, 29 nov 2026)", () => {
+  it("«12» va a la voz como «doce» y el subtítulo vuelve a mostrar «12»", async () => {
+    const { numerosEnLetras: enLetras, emparejarConLetras: emparejar } = await import("@compartido/numeros");
+    const escrito = "El 12 de diciembre llega Divoox, llama al 0412 1817 669.";
+    const voz = enLetras(escrito);
+    expect(voz).toContain("doce de diciembre");
+    expect(voz).not.toMatch(/\bdos de diciembre/);
+    for (const [n, palabra] of [
+      ["2", "dos"],
+      ["12", "doce"],
+      ["21", "veintiuno"],
+      ["2026", "dos mil veintiséis"],
+    ] as const)
+      expect(enLetras(`el ${n} de mayo`)).toBe(`el ${palabra} de mayo`);
+    const originales = escrito.split(/\s+/);
+    const grupos = emparejar(originales, voz.split(/\s+/));
+    expect(grupos).not.toBeNull();
+    expect(originales[1]).toBe("12");
+  });
+});

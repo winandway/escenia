@@ -2437,3 +2437,16 @@ pruebas/podcast-estudio.test.tsx pruebas/podcast-avatares.test.ts`. Comprobado e
   genérica, roja y sin marca, avanza hasta el pin del cliente; C-MARCA-1 intacto).
 - **Prueba:** `pruebas/publicidad.test.ts`, «la pizarra admite señales…».
 - **Qué NO tocar:** la captura sigue entera (C-PUBLICIDAD-ENTERA): las señales van encima, nunca acercan.
+
+## C-VOZ-CIFRAS — Un número no pierde sílabas al acelerar la voz (29 nov 2026)
+
+- **Qué se rompió:** en el video del equipo de Yuswaldo Richard oyó «el 2 de diciembre» en vez del 12.
+- **Causa real:** el motor sí mandaba «doce» a la voz (no se comía ninguna cifra), pero la primera frase salió
+  lenta y el ritmo parejo (C-VOZ-4) la aceleró un 21 %: «doce» quedó en un cuarto de segundo y sonaba «dos».
+- **Qué se hizo:** una pieza que dice un número (en cifras o en palabras) se acelera como mucho un 8 %
+  (`FACTOR_MAXIMO_CON_NUMEROS` en `compartido/ritmo.ts`). En el guion la fecha va en cifras («12»): la voz la
+  dice en palabras y el subtítulo muestra «12».
+- **Pruebas:** `pruebas/ritmo.test.ts` («un número no pierde sílabas al acelerar», comprobada en rojo) y
+  `pruebas/numeros.test.ts` («la fecha no pierde cifras»).
+- **Qué NO tocar:** no subir ese tope para «ganar ritmo»: una fecha, un precio o un teléfono mal dichos valen más
+  que medio segundo.
