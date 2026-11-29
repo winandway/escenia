@@ -230,6 +230,15 @@ pizarra».
   su etiqueta; la primera oscurece un poco lo demás. **momento `recorrido`**: la pantalla muestra un mapa dibujado
   donde una moto genérica avanza hasta el pin del cliente. Las usa el video del equipo de Yuswaldo
   (`publicidad/divoox/yuswaldo/plan-equipo-v2.json`), con el presentador señalando (`avatar/senala-1.png`).
+- **momento `lento`** (29 nov 2026): la pantalla del teléfono se acerca despacio (de 1 a 1,08 en cuatro
+  segundos), como una cámara sobre una foto real. Si varios momentos seguidos repiten la imagen, el movimiento
+  sigue sin saltar. Las señales se acercan con la foto y no se desalinean. Solo para fotos: una captura de la
+  app no lo lleva (C-PUBLICIDAD-ENTERA).
+- **Lugares reales = fotos reales con licencia** (29 nov 2026, orden de Richard por Yuswaldo): una ciudad se
+  muestra con fotos reales de Wikimedia Commons (u otra fuente con permiso de uso comercial), nunca con una
+  imagen o un mapa hechos por IA, que inventan edificios y calles. El autor y la licencia van escritos en
+  pequeño sobre la foto y en un `LICENCIAS.md` junto a las fotos. Ejemplo: Puerto Ordaz y San Félix en
+  `publicidad/divoox/yuswaldo/graficos/fotos/`.
 - **Ojo con `--paso cuadros`:** el 29 nov devolvió cuadros repetidos (varios PNG iguales). Para revisar la
   composición sin pagar, se arma el video entero con las personas `quieta` y se sacan cuadros con ffmpeg.
 

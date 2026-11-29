@@ -155,6 +155,8 @@ export const esquemaPublicidad = z.object({
         .default([]),
       /** Diseño «pizarra»: la pantalla muestra el mapa dibujado con la moto que llega al pin. */
       recorrido: z.boolean().default(false),
+      /** Diseño «pizarra»: la foto del teléfono se acerca despacio (movimiento lento de cámara). */
+      lento: z.boolean().default(false),
       /**
        * Una ficha con datos y su ícono en la franja del texto grande (en vez de etiquetas sueltas): «Datacenters
        * en EE. UU. · Cifrado AES-256» sobre la presentadora de cuerpo entero (Kipuu, video 2, 7 nov 2026).
@@ -544,6 +546,31 @@ export function videoEnTarjeta<V>(
   video: V | null | undefined,
 ): V | null {
   return video && (diseno === "pantalla" || diseno === "telefono") ? video : null;
+}
+
+/**
+ * Diseño «pizarra», momentos con `lento`: cuánto se acerca la pantalla del teléfono, de 1 a 1,08 en
+ * cuatro segundos y quieta después. Se cuenta desde que entró la foto (si varios momentos seguidos
+ * repiten la imagen, no salta). Sin `lento`, 1: la captura nunca se acerca ni se sale del borde.
+ */
+export function acercamientoLento(cuadros: number, fps: number, lento: boolean): number {
+  if (!lento) return 1;
+  const t = Math.min(1, Math.max(0, cuadros / (fps * 4)));
+  return 1 + 0.08 * t;
+}
+
+/**
+ * Desde qué milisegundo se ve la imagen del tramo actual: el inicio del primero de los tramos seguidos
+ * que repiten esa misma imagen.
+ */
+export function inicioDeLaImagen(
+  imagenes: readonly { inicioMs: number; imagen: string | null }[],
+  actual: { inicioMs: number; imagen: string | null },
+): number {
+  let i = imagenes.indexOf(actual);
+  if (i < 0) return actual.inicioMs;
+  while (i > 0 && imagenes[i - 1]?.imagen === actual.imagen) i--;
+  return imagenes[i]?.inicioMs ?? actual.inicioMs;
 }
 
 /** El acercamiento lento de la foto de fondo en cada cuadro: de 1,04 a 1,16 a lo largo del anuncio. */

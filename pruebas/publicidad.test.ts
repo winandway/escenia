@@ -1136,3 +1136,48 @@ describe("las partes de voz guardadas llevan firma (C-VOZ-FIRMA, 29 nov 2026)", 
     expect(parteGuardadaVale("{roto", firma)).toBe(false);
   });
 });
+
+describe("fotos reales con movimiento lento en el teléfono (Ciudad Guayana, 29 nov 2026)", () => {
+  it("con `lento` la foto se acerca despacio hasta 1,08 y sin `lento` la captura no se mueve", async () => {
+    const { acercamientoLento } = await import("../estacion/src/remotion/publicidad-diseno");
+    expect(acercamientoLento(0, 30, true)).toBe(1);
+    expect(acercamientoLento(60, 30, true)).toBeCloseTo(1.04);
+    expect(acercamientoLento(120, 30, true)).toBeCloseTo(1.08);
+    expect(acercamientoLento(400, 30, true)).toBeCloseTo(1.08);
+    // Una captura de la app nunca se acerca (C-PUBLICIDAD-ENTERA).
+    expect(acercamientoLento(90, 30, false)).toBe(1);
+  });
+
+  it("si varios momentos seguidos repiten la foto, el movimiento cuenta desde la primera (no salta)", async () => {
+    const { inicioDeLaImagen } = await import("../estacion/src/remotion/publicidad-diseno");
+    const t = [
+      { inicioMs: 0, imagen: "a.png" },
+      { inicioMs: 1900, imagen: "a.png" },
+      { inicioMs: 3000, imagen: "a.png" },
+      { inicioMs: 3900, imagen: "b.png" },
+      { inicioMs: 4900, imagen: "a.png" },
+    ];
+    expect(inicioDeLaImagen(t, t[2]!)).toBe(0);
+    expect(inicioDeLaImagen(t, t[3]!)).toBe(3900);
+    expect(inicioDeLaImagen(t, t[4]!)).toBe(4900);
+  });
+
+  it("el plan acepta `lento` en un momento y llega a las props", async () => {
+    const { esquemaPlanPublicidad } = await import("../estacion/src/publicidad-plan");
+    const m = esquemaPlanPublicidad.shape.momentos.element.parse({ frase: "Puerto Ordaz", lento: true });
+    expect(m.lento).toBe(true);
+  });
+});
+
+describe("C-IMAGEN-FRESCA: una imagen cambiada con el mismo nombre no sale vieja en el video (29 nov 2026)", () => {
+  it("la copia se rehace si falta, si la original es más nueva o si cambió de tamaño", async () => {
+    const { copiaVencida } = await import("../estacion/src/publicidad-plan");
+    const original = { tamano: 659_319, modificadoMs: 2_000 };
+    expect(copiaVencida(original, null)).toBe(true);
+    // El mapa viejo copiado antes, con el mismo nombre: la foto nueva es más nueva y pesa otra cosa.
+    expect(copiaVencida(original, { tamano: 262_568, modificadoMs: 1_000 })).toBe(true);
+    expect(copiaVencida(original, { tamano: 659_319, modificadoMs: 1_000 })).toBe(true);
+    // La misma imagen ya copiada: no se vuelve a copiar.
+    expect(copiaVencida(original, { tamano: 659_319, modificadoMs: 3_000 })).toBe(false);
+  });
+});

@@ -2450,3 +2450,16 @@ pruebas/podcast-estudio.test.tsx pruebas/podcast-avatares.test.ts`. Comprobado e
   `pruebas/numeros.test.ts` («la fecha no pierde cifras»).
 - **Qué NO tocar:** no subir ese tope para «ganar ritmo»: una fecha, un precio o un teléfono mal dichos valen más
   que medio segundo.
+
+## C-LUGAR-REAL — Un lugar real se muestra con fotos reales con licencia, nunca con IA (29 nov 2026)
+
+- **Qué se rompió:** el video del equipo de Yuswaldo mostraba un mapa de Ciudad Guayana hecho por IA, con
+  edificios, puentes y calles inventados. Yuswaldo pidió que salgan los íconos reales de la ciudad.
+- **Causa real:** una IA de imagen dibuja lo que parece una ciudad, no la ciudad.
+- **Qué se hizo:** las pantallas «¡Llegamos a Guayana!» llevan fotos reales de Wikimedia Commons (Puerto Ordaz
+  desde el aire y el Orinoco frente a San Félix), con el rótulo de cada ciudad, el autor y la licencia en
+  pequeño, y un `LICENCIAS.md` junto a las fotos. La foto se mueve despacio con el momento `lento` nuevo.
+- **Prueba:** `pruebas/publicidad.test.ts`, «fotos reales con movimiento lento en el teléfono» (comprobada en
+  rojo).
+- **Qué NO tocar:** no volver a pedirle a una IA un mapa, una calle o un edificio de un lugar real. Si no hay
+  foto real con licencia de un sitio, se usa el mapa real de OpenStreetMap con «© OpenStreetMap».

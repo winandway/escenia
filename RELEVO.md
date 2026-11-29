@@ -2,7 +2,23 @@
 
 > Lo escribe la sesión que se cierra por tamaño; lo lee primero la sesión nueva.
 
-## 29 nov 2026, noche — ENCARGO QUE ESPERA: mapa REAL de Ciudad Guayana en el video de Yuswaldo (orden de Richard)
+## 29 nov 2026, noche — HECHO: fotos reales de Ciudad Guayana en el video de Yuswaldo (orden de Richard por Gerencia)
+
+- El encargo del mapa de OpenStreetMap quedó reemplazado: Yuswaldo pidió los íconos reales de la ciudad.
+- **Fotos reales de Wikimedia Commons, ninguna de IA** (licencias en publicidad/divoox/yuswaldo/graficos/fotos/LICENCIAS.md
+  y en Entregas → «video para Yuswaldo» → «fotos y licencias»):
+  - Puerto Ordaz: «Panorámica aérea de ciudad Guayana», de Heribert Dezeo, CC BY-SA 3.0 (vista desde arriba).
+  - San Félix: atardecer frente al terminal de chalanas de San Félix, de Josexplosivo, CC BY-SA 3.0. No hay en
+    Commons una foto aérea de San Félix con licencia; el Orinokia, Alta Vista, el puente y La Llovizna no se usaron
+    porque o no hay foto libre o no se pudo confirmar de qué lado del Caroní quedan.
+- Dos tomas con movimiento lento (momento `lento` nuevo del diseño «pizarra») y el rótulo de cada ciudad en su
+  foto, con el crédito del autor en pequeño. Pantallas graficos/llegamos.html y san-felix.html.
+- Los cuatro archivos reemplazados: principal 30,5 s, corto 15,7 s y sus versiones de WhatsApp. QR leído en los
+  cuatro. Costo nuevo: cero. El mapa hecho por IA se mandó a la papelera.
+- Arreglo del motor (C-IMAGEN-FRESCA): una imagen cambiada con el mismo nombre ya no sale vieja en el video.
+  Candado C-LUGAR-REAL: un lugar real se muestra con fotos reales con licencia, nunca con IA.
+
+## 29 nov 2026, noche — REEMPLAZADO (ver arriba): mapa REAL de Ciudad Guayana en el video de Yuswaldo (orden de Richard)
 
 La sesión anterior pasó el tope y no lo tomó. Lo reclaman los dueños.
 

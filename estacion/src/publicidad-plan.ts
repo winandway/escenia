@@ -195,6 +195,12 @@ export const esquemaPlanPublicidad = z
            */
           recorrido: z.boolean().optional(),
           /**
+           * Diseño «pizarra»: la pantalla del teléfono se acerca despacio mientras se ve (un movimiento lento
+           * de cámara sobre una foto real; Richard, 29 nov 2026: fotos de la ciudad «con movimiento lento»).
+           * Si varios momentos seguidos llevan la misma imagen, el movimiento sigue sin saltar.
+           */
+          lento: z.boolean().optional(),
+          /**
            * Un video real de fondo (diseño «pantalla»): el archivo, desde qué segundo y a qué velocidad
            * (1,5 = más rápido, para quitar tiempos muertos). Gira solo si el teléfono lo grabó acostado.
            * `sonido`: el sonido real del video (el chorro del agua), de 0 a 1; 0 = mudo.
@@ -268,6 +274,19 @@ export const MARGEN_VOZ = { antesMs: 20, despuesMs: 70 } as const;
  * larga entre escena y escena). `silencios` en milisegundos; si no hay silencio en una punta, se queda
  * entera por ese lado.
  */
+/**
+ * C-IMAGEN-FRESCA (29 nov 2026): la copia de una imagen en la carpeta del armado se rehace si no existe o si
+ * la original cambió después (otro tamaño u otra fecha). Antes solo se copiaba si faltaba: al cambiar el mapa
+ * de Ciudad Guayana por las fotos reales con el mismo nombre de archivo, el video salió con el mapa viejo.
+ */
+export function copiaVencida(
+  original: { tamano: number; modificadoMs: number },
+  copia: { tamano: number; modificadoMs: number } | null,
+): boolean {
+  if (!copia) return true;
+  return copia.tamano !== original.tamano || original.modificadoMs > copia.modificadoMs;
+}
+
 export function tramoConVoz(
   silencios: { desdeMs: number; hastaMs: number }[],
   duracionMs: number,

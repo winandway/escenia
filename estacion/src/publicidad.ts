@@ -10,7 +10,7 @@ import { telaParaFigura } from "@compartido/croma";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import { bloquesDeSubtitulos } from "./monigotes-plan";
@@ -33,6 +33,7 @@ import {
   tiemposDeFrases,
   tramoConVoz,
   vaVolteada,
+  copiaVencida,
 } from "./publicidad-plan";
 
 const exec = promisify(execFile);
@@ -903,7 +904,13 @@ export async function pasoArmar(
   const imagenEnPublico = async (relativa: string) => {
     const origen = path.resolve(carpeta, relativa);
     const nombre = `img-${huella(origen)}${path.extname(origen)}`;
-    if (!existsSync(path.join(publica, nombre))) await copiar(origen, nombre);
+    const destino = path.join(publica, nombre);
+    const datos = async (r: string) => {
+      const e = await stat(r);
+      return { tamano: e.size, modificadoMs: e.mtimeMs };
+    };
+    if (copiaVencida(await datos(origen), existsSync(destino) ? await datos(destino) : null))
+      await copiar(origen, nombre);
     const m = await sharp(origen).metadata();
     return { nombre, ancho: m.width ?? 0, alto: m.height ?? 0 };
   };
@@ -923,7 +930,9 @@ export async function pasoArmar(
     const audio = conSonido
       ? ["-af", `volume=${gananciaDeVoz(await volumenLufs(origen), -24)}dB`, "-c:a", "aac", "-b:a", "160k"]
       : ["-an"];
-    if (!existsSync(destino))
+    // C-IMAGEN-FRESCA: si el video original cambió después de pasarlo a vertical, se vuelve a pasar.
+    const vencido = !existsSync(destino) || (await stat(origen)).mtimeMs > (await stat(destino)).mtimeMs;
+    if (vencido)
       await exec("ffmpeg", [
         "-y",
         "-v",
@@ -944,7 +953,7 @@ export async function pasoArmar(
         destino,
       ]);
     const poster = `${nombre.replace(/\.mp4$/, "")}-${Math.round(v.desde_s * 1000)}.jpg`;
-    if (!existsSync(path.join(publica, poster)))
+    if (vencido || !existsSync(path.join(publica, poster)))
       await exec("ffmpeg", [
         "-y",
         "-v",
@@ -1007,6 +1016,7 @@ export async function pasoArmar(
       entrada: m.entrada ?? "golpe",
       senales: (m.senales ?? []).map((x) => ({ ...x, texto: x.texto ?? null, flecha: x.flecha ?? null })),
       recorrido: Boolean(m.recorrido),
+      lento: Boolean(m.lento),
       vistaPersona: m.vista_persona ?? null,
       video:
         vid && m.video

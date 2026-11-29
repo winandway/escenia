@@ -43,6 +43,8 @@ import {
   vistaCompleta,
   vistaDeEnfoque,
   zoomDeFondo,
+  acercamientoLento,
+  inicioDeLaImagen,
   type Vista,
   type VistaPersona,
   vistaPersonaEn,
@@ -658,8 +660,12 @@ const TelefonoPizarra: React.FC<{
   cuadros: number | null;
   /** Cuadros desde que empezó el momento (las señales y el recorrido van con el momento, no con la captura). */
   cuadrosMomento: number;
+  /** Cuadros desde que se ve esta imagen (aunque la repitan varios momentos): el movimiento lento. */
+  cuadrosFoto: number;
   acento: string;
-}> = ({ x, tramo, cuadros, cuadrosMomento, acento }) => {
+}> = ({ x, tramo, cuadros, cuadrosMomento, cuadrosFoto, acento }) => {
+  const { fps } = useVideoConfig();
+  const acerca = acercamientoLento(cuadrosFoto, fps, Boolean(tramo?.lento));
   const T = Z.pizarra.telefono;
   const c = contenidoDelTelefono();
   const v = tramo?.imagen ? capturaEnTelefono({ ancho: tramo.imagenAncho, alto: tramo.imagenAlto }) : null;
@@ -759,7 +765,8 @@ const TelefonoPizarra: React.FC<{
               width: c.ancho,
               height: c.alto,
               opacity: entra,
-              transform: `translateY(${(1 - entra) * 40}px)`,
+              transform: `translateY(${(1 - entra) * 40}px) scale(${acerca})`,
+              transformOrigin: "50% 45%",
             }}
           >
             <Img
@@ -1672,6 +1679,7 @@ export const Publicidad: React.FC<PropsPublicidad> = (p) => {
               const previa = imagenes[i - 1];
               return previa?.imagen === actual.imagen ? null : frame - f(actual.inicioMs);
             })()}
+            cuadrosFoto={actual ? frame - f(inicioDeLaImagen(imagenes, actual)) : 0}
             cuadrosMomento={(() => {
               const m = [...p.tramos].reverse().find((t) => t.inicioMs <= ms);
               return m && m === actual ? frame - f(m.inicioMs) : actual ? frame - f(actual.inicioMs) : 0;
