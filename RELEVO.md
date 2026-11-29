@@ -11,6 +11,9 @@
   moto genérica que llega al pin (C-PIZARRA-2). Costó unos 0,47 $ (voz 5 ¢, avatar 42 ¢, poses 12 ¢).
 - **Voz «venezolano» del banco = Daniel** (caraqueño, mediana edad), muestra subida al panel. «hoy» ya no suena
   «oyi» (C-VOZ-HOY) y las partes de voz llevan firma (C-VOZ-FIRMA). Commit publicado en main.
+- **Arreglos de Gerencia (noche):** la flecha de «Gerente de Zona» ya llega de lado (no tapa el nombre) y la voz
+  decía «el 2 de diciembre»: era la aceleración del ritmo, no una cifra perdida (C-VOZ-CIFRAS). Los cuatro archivos
+  están reemplazados (principal 30,5 s, corto 15,7 s) y se borraron las copias viejas del motor.
 - **Pendiente técnico:** `--paso cuadros` devuelve cuadros repetidos; se revisa armando con personas `quieta`.
 - El corto se corta a mano del principal (partes 1, 4 y 5) con ffmpeg; está anotado en el plan de trabajo.
 
