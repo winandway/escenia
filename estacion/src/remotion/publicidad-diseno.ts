@@ -149,6 +149,7 @@ export const esquemaPublicidad = z.object({
             ancho: z.number(),
             alto: z.number(),
             texto: z.string().nullable().default(null),
+            flecha: z.enum(["arriba", "abajo", "izquierda"]).nullable().default(null),
           }),
         )
         .default([]),

@@ -182,6 +182,8 @@ export const esquemaPlanPublicidad = z
                 alto: z.number().min(0.02).max(1),
                 /** Una etiqueta corta junto a la flecha («Origen», «Destino»). */
                 texto: z.string().max(18).optional(),
+                /** De dónde llega la flecha: arriba (por defecto), abajo o a la izquierda (para no tapar un nombre). */
+                flecha: z.enum(["arriba", "abajo", "izquierda"]).optional(),
               }),
             )
             .max(3)

@@ -416,15 +416,18 @@ const SENAL_ENTRE = 20;
 const SenalEnCaptura: React.FC<{
   zona: { left: number; top: number; ancho: number; alto: number };
   texto: string | null;
+  /** De dónde llega la flecha; sin decirlo, arriba (o abajo si la zona está muy arriba). */
+  flecha?: "arriba" | "abajo" | "izquierda" | null;
   cuadros: number;
   foco: boolean;
   acento: string;
-}> = ({ zona, texto, cuadros, foco, acento }) => {
+}> = ({ zona, texto, flecha = null, cuadros, foco, acento }) => {
   const { fps } = useVideoConfig();
   if (cuadros < 0) return null;
   const s = spring({ frame: cuadros, fps, config: { damping: 11, stiffness: 170 } });
   const late = Math.sin((cuadros / fps) * Math.PI * 2.4);
-  const abajo = zona.top < 170;
+  const abajo = flecha ? flecha === "abajo" : zona.top < 170;
+  const izquierda = flecha === "izquierda";
   const flechaX = zona.left + zona.ancho / 2;
   const pad = 8;
   return (
@@ -449,16 +452,19 @@ const SenalEnCaptura: React.FC<{
       <div
         style={{
           position: "absolute",
-          left: flechaX - 60,
-          top: abajo ? zona.top + zona.alto + pad + 6 : undefined,
-          bottom: abajo ? undefined : `calc(100% - ${zona.top - pad - 6}px)`,
-          width: 120,
+          left: izquierda ? undefined : flechaX - 60,
+          right: izquierda ? `calc(100% - ${zona.left - pad - 6}px)` : undefined,
+          top: izquierda ? zona.top + zona.alto / 2 - 32 : abajo ? zona.top + zona.alto + pad + 6 : undefined,
+          bottom: izquierda || abajo ? undefined : `calc(100% - ${zona.top - pad - 6}px)`,
+          width: izquierda ? undefined : 120,
           display: "flex",
-          flexDirection: abajo ? "column-reverse" : "column",
+          flexDirection: izquierda ? "row" : abajo ? "column-reverse" : "column",
           alignItems: "center",
           gap: 4,
           opacity: Math.min(1, s * 1.4),
-          transform: `translateY(${(abajo ? 1 : -1) * (Math.abs(late) * 14 + (1 - s) * 40)}px)`,
+          transform: izquierda
+            ? `translateX(${-(Math.abs(late) * 14 + (1 - s) * 40)}px)`
+            : `translateY(${(abajo ? 1 : -1) * (Math.abs(late) * 14 + (1 - s) * 40)}px)`,
         }}
       >
         {texto && (
@@ -482,7 +488,7 @@ const SenalEnCaptura: React.FC<{
           width={70}
           height={64}
           viewBox="0 0 70 64"
-          style={{ transform: abajo ? "rotate(180deg)" : undefined }}
+          style={{ transform: izquierda ? "rotate(-90deg)" : abajo ? "rotate(180deg)" : undefined }}
         >
           <path
             d="M24 0 H46 V30 H66 L35 62 L4 30 H24 Z"
@@ -778,6 +784,7 @@ const TelefonoPizarra: React.FC<{
                   alto: z.alto * v.height,
                 }}
                 texto={z.texto}
+                flecha={z.flecha}
                 cuadros={cuadrosMomento - SENAL_PRIMERA - i * SENAL_ENTRE}
                 foco={i === 0}
                 acento={acento}

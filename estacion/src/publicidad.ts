@@ -1005,7 +1005,7 @@ export async function pasoArmar(
         : null,
       oscurecer: Boolean(m.oscurecer),
       entrada: m.entrada ?? "golpe",
-      senales: (m.senales ?? []).map((x) => ({ ...x, texto: x.texto ?? null })),
+      senales: (m.senales ?? []).map((x) => ({ ...x, texto: x.texto ?? null, flecha: x.flecha ?? null })),
       recorrido: Boolean(m.recorrido),
       vistaPersona: m.vista_persona ?? null,
       video:
