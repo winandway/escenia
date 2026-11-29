@@ -22,6 +22,19 @@ Retirar el comercial de socios para líneas y hacer el comercial «Buscamos al G
   - se revisa «Así arrancamos» por menciones de líneas.
 - Al terminar, reporte de dos líneas a Gerencia. Gerencia revisa antes de publicar.
 
+### Ajustes al guion que se aplican (respuesta a Richard, 29 nov)
+
+El cargo se queda como «Gerente de Zona» (en inglés, «Zone Manager»). Richard preguntó si era mejor «Gerente de
+Operaciones»: no, porque suena a empleo con sueldo y atrae a quien busca trabajo, no a un empresario.
+
+1. **Voz del 15 %, más precisa:** «el quince por ciento de lo que Divoox gane con tu equipo, durante doce meses». Es
+   lo aprobado en la sección 2.3. «Lo que genere tu equipo» se puede entender como el total de los viajes.
+2. **Toma 8, una línea de filtro:** «No es un empleo: es tu negocio con Divoox», junto a la lista de chulitos. Separa
+   al empresario del que busca sueldo, sin prometer ganancias.
+3. **Cierre:** en vez de «toca el botón», que no sirve en una publicación normal, decir «Escríbenos por WhatsApp y
+   cuéntanos qué has construido». El número sigue sin leerse en voz.
+4. **El caso real de Puerto Ordaz** es la pieza más fuerte. Cuando llegue la grabación, va primero en la campaña.
+
 ### Lo que dejó hecho esta sesión (22–24 nov)
 
 - **Tutorial en bloques «Cómo crear tu cuenta en Divoox Driver»:** publicado en YouTube (Divoox), Facebook, Instagram y
