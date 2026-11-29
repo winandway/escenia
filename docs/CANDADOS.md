@@ -2385,3 +2385,24 @@ pruebas/podcast-estudio.test.tsx pruebas/podcast-avatares.test.ts`. Comprobado e
 - **Qué NO tocar:**
   - La lista vive en un solo archivo: no se copia a otro.
   - No se afirma en un video que la competencia prohíbe otras marcas: no está confirmado.
+
+## C-VOZ-DIVOOX — La voz dice «dívuks» y los subtítulos dicen «Divoox» (29 nov 2026)
+
+- **Qué se rompía:** para que la voz de ElevenLabs dijera bien la marca, a cada comercial de Divoox se le escribía
+  «Dívuks» a mano en el texto. En el motor de Publicidad los subtítulos salen de ese mismo texto, así que en pantalla
+  habría salido «Dívuks» en vez de la marca.
+- **Causa real:** el motor no tenía una lista de marcas con su forma fonética; solo quitaba la H muda.
+- **Qué se hizo:** `FONETICA` en `compartido/pronunciacion.ts`. La voz recibe «Dívuks» y los subtítulos conservan
+  «Divoox», con su puntuación. Vale para todos los videos y anuncios, no solo para Divoox Guayana.
+- **Prueba:** `pruebas/pronunciacion.test.ts`, bloque «Divoox se dice «dívuks»». Comprobada en rojo quitando el arreglo.
+- **Qué NO tocar:** no escribir «Dívuks» en los planes nuevos: se escribe «Divoox» y el motor lo cambia solo.
+
+## C-QR-1 — El QR de un video se lee en el video terminado antes de entregarlo (29 nov 2026)
+
+- **Por qué:** el video del equipo de Yuswaldo cierra con su QR de registro. Un QR que se ve pero no se escanea manda
+  a la gente a ninguna parte.
+- **Qué se hizo:** `estacion/herramientas/leer-qr.swift` lee los QR de una imagen con el reconocimiento de la Mac
+  (Vision), sin servicios de afuera. Se sacan dos cuadros del final de cada versión (también la de WhatsApp, de 720) y
+  se leen: los ocho dieron `https://divoox.com/join/EQUIPOYBH`, y esa página responde 200.
+- **Cómo comprobar:** `ffmpeg -sseof -1.5 -i <video> -frames:v 1 q.png` y luego
+  `swift estacion/herramientas/leer-qr.swift q.png`. Sale con error si no encuentra ningún QR.

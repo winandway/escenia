@@ -86,7 +86,7 @@ Caracas, diseñada en ElevenLabs el 17 oct 2026; se lee con el modelo v3), la **
 acento de ningún país, diseñada el 5 nov 2026 con Voice Design v3 y leída con v3; `ELEVENLABS_VOICE_ID_NEUTRA`),
 que Richard eligió para los comerciales que corren en varios países, y la **paisa** (mujer joven de Medellín,
 la «paisa 1» que le gustó el 5 nov; creada en la cuenta el 6 nov a partir de su vista previa con
-`POST /v1/text-to-voice` y leída con v3; `ELEVENLABS_VOICE_ID_PAISA`). El banco sale en Publicidad,
+`POST /v1/text-to-voice` y leída con v3; `ELEVENLABS_VOICE_ID_PAISA`). Desde el 29 nov 2026 hay una sexta voz, la primera de hombre: **venezolano** (hombre maduro, cálido y serio; «Paul» de la biblioteca de ElevenLabs que ya estaba en la cuenta, leída con v3; `ELEVENLABS_VOICE_ID_VENEZOLANO`). La usa el presentador del video del equipo de Yuswaldo (Divoox Guayana, `publicidad/divoox/yuswaldo/plan-equipo.json`). La clave de la Estación ya no tiene el permiso de diseñar voces (`voice_generation`), por eso se usó una voz de la biblioteca. El banco sale en Publicidad,
 Comerciales y Nuevo video. Las muestras viven en el almacén del panel (`voces/<voz>.mp3`) y se rehacen
 con `npx tsx src/muestras-voces.ts` desde `estacion/` (unos 2 centavos por voz).
 
