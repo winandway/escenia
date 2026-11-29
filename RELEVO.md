@@ -2,6 +2,24 @@
 
 > Lo escribe la sesión que se cierra por tamaño; lo lee primero la sesión nueva.
 
+## 29 nov 2026, tarde — relevo de la sesión «Gerente de Zona y Yuswaldo»
+
+La sesión pasó el tope de tamaño. Lo que quedó:
+
+- **Video del equipo de Yuswaldo: HECHO y reportado a Gerencia.** Principal de 30,9 s y corto de 15,3 s, más sus
+  versiones de WhatsApp y los textos para redes. Están en Entregas → Divoox → Videos de Divoox → «3 - Gerente de Zona» →
+  «video para Yuswaldo». El plan está en publicidad/divoox/yuswaldo/plan-equipo.json, fuera de git. El QR se comprobó
+  con estacion/herramientas/leer-qr.swift (C-QR-1). Costó unos 34 ¢. Falta que Gerencia lo revise y se lo pase a Yuswaldo.
+- **Motor:** voz nueva «venezolano» (hombre maduro) en el banco, con su muestra subida al panel. La voz dice «dívuks»
+  sola: en los planes se escribe «Divoox» (C-VOZ-DIVOOX). Todo publicado (commit d02a793).
+- **Comercial «Buscamos al Gerente de Zona»: SIGUE SIN PRODUCIRSE.** Richard aprobó el tono de la versión amable y
+  pidió que el local sea un plus, no un requisito («¡mucho mejor!»). Ya está en «Guion para discutir - version amable.md»,
+  en la carpeta «3 - Gerente de Zona». Richard preguntó qué pantallas llevaría: se le propusieron once tomas, con lupa
+  sobre caras, mapa que se llena, credencial con chulito azul, capturas reales, red de caritas que crece, QR escaneado
+  y formulario que se envía. Falta que apruebe las pantallas y las preguntas del formulario de postulación. Después se
+  le hacen oír dos voces cálidas y la música alegre antes de gastar.
+- PENDIENTES.md ya marca RETIRADOS el comercial de líneas y su video, y «Así arrancamos» para rehacer.
+
 ## 29 nov 2026 — relevo de la sesión larga de Divoox (redes, tutorial y marca vetada)
 
 La sesión pasó el tope de tamaño. No tomó el encargo nuevo; queda para la sesión limpia.
