@@ -2,6 +2,27 @@
 
 > Lo escribe la sesión que se cierra por tamaño; lo lee primero la sesión nueva.
 
+## 29 nov 2026, noche — ENCARGO QUE ESPERA: mapa REAL de Ciudad Guayana en el video de Yuswaldo (orden de Richard)
+
+La sesión anterior pasó el tope y no lo tomó. Lo reclaman los dueños.
+
+- **Qué:** cambiar el mapa hecho por IA (publicidad/divoox/yuswaldo/graficos/mapa-guayana.png) por uno con datos REALES
+  de OpenStreetMap (datos u teselas vectoriales; nada dibujado por IA), con «© OpenStreetMap» pequeño y legible.
+- **Estilo:** negro y rojo de Divoox. Se ven el Orinoco al norte y el Caroní separando Puerto Ordaz (oeste) de San
+  Félix (este), los puentes reales sobre el Caroní (Angosturita y Puente Caroní: comprobarlo en los datos) y los dos
+  nombres en su lugar.
+- **Dónde sale:** graficos/llegamos.html → llegamos.png (pantalla «¡Llegamos a Guayana!» de los momentos 1 a 3 del
+  plan plan-equipo-v2.json). Las señales del momento «Puerto Ordaz y» apuntan a los nombres en fracciones de esa
+  pantalla: hay que moverlas al lugar nuevo de cada nombre. Revisar también si «Afiche lanzamiento 12 dic.jpg» (carpeta
+  material Yuswaldo) usa el mapa.
+- **Cómo rearmar sin pagar:** cambiar la imagen, correr `--paso avatar` (reusa todo, 0 $) y `--paso armar` desde
+  estacion/. El corto se corta a mano del principal con ffmpeg: tramos 0–4,85 s, 15,5–18,75 s y 21,18–28,7 s (los
+  tiempos salen de voz.json). WhatsApp: escala 720×1280, crf 26. La voz NO se toca (ya dice «doce»).
+- **Entrega:** reemplazar con los mismos nombres los cuatro archivos de «video para Yuswaldo», no dejar versiones
+  viejas ni en el motor, comprobar el QR (estacion/herramientas/leer-qr.swift), dejar el mapa solo en
+  Entregas/Divoox/Videos de Divoox/3 - Gerente de Zona/material Yuswaldo/mapa-real-osm.png y reportar a la sesión
+  «Gerencia (relevo 29 nov noche)» con la fuente exacta (zona y fecha de descarga) y la duración de cada video.
+
 ## 29 nov 2026, tarde — relevo de la sesión «video de Yuswaldo con correcciones»
 
 - **Video del equipo de Yuswaldo REHECHO** con las correcciones de Richard y entregado en «video para Yuswaldo»
