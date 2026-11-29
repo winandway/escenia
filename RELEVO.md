@@ -2,6 +2,18 @@
 
 > Lo escribe la sesión que se cierra por tamaño; lo lee primero la sesión nueva.
 
+## 29 nov 2026, tarde — relevo de la sesión «video de Yuswaldo con correcciones»
+
+- **Video del equipo de Yuswaldo REHECHO** con las correcciones de Richard y entregado en «video para Yuswaldo»
+  (reemplazados los cuatro archivos). Principal de 29,9 s (19 MB; WhatsApp 4 MB) y corto de 15,4 s (8 MB; WhatsApp
+  2 MB). QR leído en los cuatro (C-QR-1). Plan publicidad/divoox/yuswaldo/plan-equipo-v2.json, diseño «pizarra»:
+  presentador señalando (avatar/senala-1.png, Seedream edit, cara comparada), teléfono grande, señales que laten y la
+  moto genérica que llega al pin (C-PIZARRA-2). Costó unos 0,47 $ (voz 5 ¢, avatar 42 ¢, poses 12 ¢).
+- **Voz «venezolano» del banco = Daniel** (caraqueño, mediana edad), muestra subida al panel. «hoy» ya no suena
+  «oyi» (C-VOZ-HOY) y las partes de voz llevan firma (C-VOZ-FIRMA). Commit publicado en main.
+- **Pendiente técnico:** `--paso cuadros` devuelve cuadros repetidos; se revisa armando con personas `quieta`.
+- El corto se corta a mano del principal (partes 1, 4 y 5) con ffmpeg; está anotado en el plan de trabajo.
+
 ## 29 nov 2026, tarde — relevo de la sesión «Gerente de Zona y Yuswaldo»
 
 La sesión pasó el tope de tamaño. Lo que quedó:
