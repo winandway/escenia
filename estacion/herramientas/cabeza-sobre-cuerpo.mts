@@ -42,11 +42,22 @@ for (let y = 0; y < H; y++)
     }
     if (g > r + 8 && g > b + 8) m = 0; // nada de una camisa verde
     // Debajo de la quijada, nada de la pared de la foto (clara o gris, sin color): se veía como un brillo o una raya.
-    if (y > cuelloDesde! + 40 && ((0.3 * r + 0.59 * g + 0.11 * b > 165 && Math.max(r, g, b) - Math.min(r, g, b) < 40) || Math.max(r, g, b) - Math.min(r, g, b) < 20))
+    if (
+      y > cuelloDesde! + 40 &&
+      ((0.3 * r + 0.59 * g + 0.11 * b > 165 && Math.max(r, g, b) - Math.min(r, g, b) < 40) ||
+        Math.max(r, g, b) - Math.min(r, g, b) < 20)
+    )
       m = 0;
     d[i + 3] = Math.round(d[i + 3]! * m);
     // El tono de su piel: el cuello y la quijada (de cuello-desde-y para abajo, dentro del cuello).
-    if (y > cuelloDesde! - 60 && y < cuelloHasta! - 60 && x > cx1! && x < cx2! && d[i + 3]! > 200 && esPiel(r, g, b)) {
+    if (
+      y > cuelloDesde! - 60 &&
+      y < cuelloHasta! - 60 &&
+      x > cx1! &&
+      x < cx2! &&
+      d[i + 3]! > 200 &&
+      esPiel(r, g, b)
+    ) {
       piel[0] += r;
       piel[1] += g;
       piel[2] += b;
@@ -94,8 +105,16 @@ for (let y = gy1!; y < gy2!; y++) {
   let xl = -1;
   let xr = -1;
   if (y >= camisaDesde!) {
-    for (let x = gx1!; x < gx2!; x++) if (oscuro(x, y)) { xl = x; break; }
-    for (let x = gx2! - 1; x >= gx1!; x--) if (oscuro(x, y)) { xr = x; break; }
+    for (let x = gx1!; x < gx2!; x++)
+      if (oscuro(x, y)) {
+        xl = x;
+        break;
+      }
+    for (let x = gx2! - 1; x >= gx1!; x--)
+      if (oscuro(x, y)) {
+        xr = x;
+        break;
+      }
   }
   for (let x = gx1!; x < gx2!; x++) {
     if (oscuro(x, y) && y >= camisaDesde!) continue;
@@ -117,7 +136,10 @@ for (let y = 0; y < CH; y++)
     capa[o + 2] = c[i + 2]!;
     capa[o + 3] = y > camisaDesde! - 15 && lum < 45 ? 255 : 0;
   }
-const capaCamisa = await sharp(capa, { raw: { width: CW, height: CH, channels: 4 } }).blur(0.8).png().toBuffer();
+const capaCamisa = await sharp(capa, { raw: { width: CW, height: CH, channels: 4 } })
+  .blur(0.8)
+  .png()
+  .toBuffer();
 await sharp(c, { raw: { width: CW, height: CH, channels: 3 } })
   .composite([
     { input: cabeza, left: left!, top: top! },
@@ -125,4 +147,6 @@ await sharp(c, { raw: { width: CW, height: CH, channels: 3 } })
   ])
   .png()
   .toFile(salida);
-console.log(`listo ${salida} · tono de la cara ${tonoCara.map(Math.round).join(",")} · ganancia ${ganancia.map((g) => g.toFixed(2)).join(",")}`);
+console.log(
+  `listo ${salida} · tono de la cara ${tonoCara.map(Math.round).join(",")} · ganancia ${ganancia.map((g) => g.toFixed(2)).join(",")}`,
+);

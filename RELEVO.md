@@ -13,6 +13,10 @@
 - Entregado: principal 50,7 s (21 MB; WhatsApp 4,4 MB) y corto 32,1 s (12 MB; WhatsApp 2,7 MB). El de busto quedó
   en «version solo la cara (busto)». La figura sola: material Yuswaldo → yuswaldo-con-cuerpo.png.
 - Costo de este paso: 32,5 ¢ (dos cuerpos 6 ¢ + FlashTalk 26,5 ¢). Con el busto anterior, la cara real costó 59 ¢.
+- 29 nov, más tarde: Richard vio un brillo/franja naranja a los lados del cuello (el cuello del cuerpo generado se
+  asomaba). Arreglado con estacion/herramientas/cabeza-sobre-cuerpo.mts (piel del cuerpo al tono de su cara, su piel
+  dentro del cuello de la camisa, sin puntos de pared bajo la barbilla). Re-animado (26,5 ¢) y reentregados los cuatro.
+  Cuadros del cuello antes y después revisados en los cinco momentos de su captura; QR leído en los cuatro.
 - Técnica para cualquier cliente que pida «su cara con cuerpo»: docs/PUBLICIDAD.md, sección «Cara real con cuerpo».
 
 ## 29 nov 2026, noche — HECHO: video de líneas con la CARA REAL de Yuswaldo (orden de Richard por Gerencia)
