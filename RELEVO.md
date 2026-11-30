@@ -2,6 +2,19 @@
 
 > Lo escribe la sesión que se cierra por tamaño; lo lee primero la sesión nueva.
 
+## 29 nov 2026, noche — HECHO: Yuswaldo CON CUERPO en el video de líneas (orden directa de Richard)
+
+- Al dueño no le gustó el busto de la foto animada: pidió un cuerpo. Se hizo así, sin tocar su cara: Seedream edit
+  (3 ¢ cada una, dos pruebas) genera un cuerpo con la camisa negra de Divoox y manos juntas (le cambia la cara, como
+  siempre); se borra la cabeza generada y se le pega encima la cabeza ORIGINAL de su foto (sin fondo, escala 0,57,
+  orejas y ojos alineados, cuello con borde suave, nada de la camisa verde), con el cuello negro de la camisa
+  generada por delante. Resultado: avatar/yuswaldo-real/cuerpo-real.png (recortado a las manos), encuadre «cuerpo».
+- Revisado: cara lado a lado con la foto (la misma), labios con cada sílaba, QR leído en los cuatro, cuadros.
+- Entregado: principal 50,7 s (21 MB; WhatsApp 4,4 MB) y corto 32,1 s (12 MB; WhatsApp 2,7 MB). El de busto quedó
+  en «version solo la cara (busto)». La figura sola: material Yuswaldo → yuswaldo-con-cuerpo.png.
+- Costo de este paso: 32,5 ¢ (dos cuerpos 6 ¢ + FlashTalk 26,5 ¢). Con el busto anterior, la cara real costó 59 ¢.
+- Técnica para cualquier cliente que pida «su cara con cuerpo»: docs/PUBLICIDAD.md, sección «Cara real con cuerpo».
+
 ## 29 nov 2026, noche — HECHO: video de líneas con la CARA REAL de Yuswaldo (orden de Richard por Gerencia)
 
 - El presentador es ahora Yuswaldo de verdad: su foto (avatar/yuswaldo-real/frente.png, fuera de git) con su camisa

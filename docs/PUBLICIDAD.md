@@ -514,3 +514,12 @@ desfase y lo que asoma de la frase vecina en las puntas (hasta 250 ms) no se exi
 cuadran los tramos 5, 6 y 7, y solo el 4 (el de la frase que sí cambió) se paga.
 Cambiar la voz del 2 también cambió la de la versión 1 (`plan-comercial.json`, retirada): comparten carpeta, así
 que su plan quedó con la misma frase.
+
+## Cara real con cuerpo (29 nov 2026, Yuswaldo)
+
+Cuando el cliente manda solo una foto de su cara (selfie de busto) y quiere salir de cuerpo: el busto animado tal cual
+se ve como un parche y no gusta. Seedream edit hace un cuerpo creíble pero cambia la cara. Por eso se usan las dos
+cosas: el cuerpo de Seedream (con la foto del cliente y la del presentador como referencias) y encima la cabeza
+ORIGINAL sin fondo, alineada por orejas y ojos, con solo el cuello debajo de la quijada (borde suave), quitando lo
+verde o del color de su camisa, y la cabeza generada borrada al color del fondo para que no se asome. El cuello de
+la camisa generada va por delante. Se compara la cara con la foto ANTES de pagar FlashTalk.
