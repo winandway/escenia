@@ -15,6 +15,9 @@
 - Transcriptor (Scribe) leyó «5 dólares» y «12 de diciembre» en los cuatro (C-VOZ-CIFRAS).
 - 30 nov (Gerencia): en el video 2 el tramo «PRECIO FIJO» mostraba la pantalla de envíos; se cambió por la de pedir
   carro con la flecha en el precio y se rearmaron las dos versiones (voz sin tocar, 0 $). No se publican todavía.
+- 30 nov (orden de Richard por Gerencia): cierre nuevo en los cuatro. La voz dice «¡Nos vemos el doce de diciembre en
+  Ciudad Guayana!» y en pantalla va «¡Nos vemos el 12 de diciembre / en Ciudad Guayana!» en lugar de la fecha y
+  «Puerto Ordaz y San Félix» (una sola fecha). Solo se rehízo la última parte de la voz. Duración nueva: de 17,7 a 18,6 s.
 - Pendiente de fuera: cuando la app de clientes salga en App Store, se agrega su insignia y se rearma gratis
   (`--paso armar`). Una captura real de la pantalla del saldo de 5 $ mejoraría el video 1.
 
