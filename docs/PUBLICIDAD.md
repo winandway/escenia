@@ -523,3 +523,8 @@ cosas: el cuerpo de Seedream (con la foto del cliente y la del presentador como 
 ORIGINAL sin fondo, alineada por orejas y ojos, con solo el cuello debajo de la quijada (borde suave), quitando lo
 verde o del color de su camisa, y la cabeza generada borrada al color del fondo para que no se asome. El cuello de
 la camisa generada va por delante. Se compara la cara con la foto ANTES de pagar FlashTalk.
+
+Herramienta: `estacion/herramientas/cabeza-sobre-cuerpo.mts` (uso en su cabecera). Además pasa la piel del cuerpo
+(cuello y brazos) al tono de su cara, rellena con su piel el hueco entre la quijada y el cuello de la camisa, y quita
+de la cabeza los puntos de pared (claros o grises) debajo de la barbilla. Sin eso, a los lados del cuello quedaba una
+franja naranja y un brillo claro (lo vio Richard el 29 nov 2026): mirar SIEMPRE el cuello de cerca antes de animar.
