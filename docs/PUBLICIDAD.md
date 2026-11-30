@@ -528,3 +528,9 @@ Herramienta: `estacion/herramientas/cabeza-sobre-cuerpo.mts` (uso en su cabecera
 (cuello y brazos) al tono de su cara, rellena con su piel el hueco entre la quijada y el cuello de la camisa, y quita
 de la cabeza los puntos de pared (claros o grises) debajo de la barbilla. Sin eso, a los lados del cuello quedaba una
 franja naranja y un brillo claro (lo vio Richard el 29 nov 2026): mirar SIEMPRE el cuello de cerca antes de animar.
+
+## Busto de selfie sin hombros cortados (30 nov 2026, Yuswaldo)
+
+Cuando el presentador es la selfie de busto del cliente, la foto corta los hombros en recto. Después de
+`--paso avatar`, se pasa cada WebM de `personas.json` por `estacion/herramientas/difuminar-busto.sh` (abajo y hombros
+se desvanecen; la cabeza no se toca) y luego `--paso armar`. Guardar el original como `*-sin-difuminar.webm`.

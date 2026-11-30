@@ -2,6 +2,26 @@
 
 > Lo escribe la sesión que se cierra por tamaño; lo lee primero la sesión nueva.
 
+## 30 nov 2026, madrugada — HECHO: video de líneas REHECHO como invitación al equipo de Yuswaldo (orden de Richard por Gerencia)
+
+- El de «Mi línea» (código propio, aceptar o rechazar, sacar gente, aviso al líder) está ELIMINADO: contradice
+  ~/Gerencia/MODELO-GERENTE-DE-ZONA.md (fuente única). Plan viejo: plan-lineas-MODELO-ELIMINADO.json (no usar).
+- Plan nuevo: publicidad/divoox/yuswaldo/plan-equipo-lineas.json. Guion: «¿Tienes o trabajas en una línea de taxi o
+  de mototaxi en Guayana? Esto es para ti. / Soy Yuswaldo Silva, Gerente de Zona de Divoox en Puerto Ordaz y San
+  Félix. / El doce de diciembre llega Divoox, y te invito a unirte a mi equipo. / Descarga Divoox Driver, crea tu
+  cuenta y pon mi código de equipo. / O escanea mi QR, o escríbeme al 0412 1817 669. Yo te atiendo y te ayudo con el
+  registro. / ¡Nos vemos el doce de diciembre en Ciudad Guayana!»
+- Pantallas: mapa, ficha de Yuswaldo (graficos/equipo.png), llegamos, registro con EQUIPOYBH escrito en «Código de
+  invitación» (pantallas/registro-codigo-equipoybh.png, hecha sobre la captura real) y «Ya puedes trabajar».
+- Presentador: su BUSTO (la foto, cara intacta), con hombros y borde de abajo difuminados después de quitar el verde
+  (estacion/herramientas/difuminar-busto.sh; los originales quedan como *-sin-difuminar.webm). OJO: si se vuelve a
+  correr `--paso avatar`, el WebM se regenera sin difuminar: correr otra vez la herramienta antes de `--paso armar`.
+- Revisado: transcripción completa (teléfono cifra por cifra, «12 de diciembre» dos veces), cuadros, hombros, unión
+  del corto, QR leído en los cuatro; guion revisado contra el modelo (ninguna palabra prohibida).
+- Entregado: principal 32,4 s y corto 29,3 s (sin «Esto es para ti»), con WhatsApp, y «Textos para publicar.md»
+  nuevo. Todo lo anterior en «DESCARTADO - modelo de lineas eliminado». Costo: 48 ¢ (voz 4,7 ¢, FlashTalk 43,4 ¢,
+  transcripción menos de 1 ¢).
+
 ## 29 nov 2026, noche — HECHO: Yuswaldo CON CUERPO en el video de líneas (orden directa de Richard)
 
 - Al dueño no le gustó el busto de la foto animada: pidió un cuerpo. Se hizo así, sin tocar su cara: Seedream edit
