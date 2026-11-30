@@ -2463,3 +2463,10 @@ pruebas/podcast-estudio.test.tsx pruebas/podcast-avatares.test.ts`. Comprobado e
   rojo).
 - **Qué NO tocar:** no volver a pedirle a una IA un mapa, una calle o un edificio de un lugar real. Si no hay
   foto real con licencia de un sitio, se usa el mapa real de OpenStreetMap con «© OpenStreetMap».
+- **Mapa real (29 nov 2026, noche):** los dueños reclamaron el mapa de IA. Las dos primeras tomas del video de
+  Yuswaldo («Hola, Guayana» y «llega Divoox a») ahora muestran un mapa dibujado con datos reales de OpenStreetMap
+  (`graficos/mapa.png`, hecho con `estacion/herramientas/mapa-osm/`): el Orinoco al norte, el Caroní entre Puerto
+  Ordaz y San Félix, y los puentes Angosturita, Caroní y Macagua tal como están en OSM. Las fotos de cada ciudad
+  siguen en las tomas siguientes. La copia vieja del mapa de IA que quedaba en la carpeta de trabajo del primer
+  borrador se mandó a la papelera. Cómo comprobar: abrir `graficos/mapa-real-osm.png` al lado de openstreetmap.org
+  en 8.31 N, 62.70 O.

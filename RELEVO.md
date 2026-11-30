@@ -2,6 +2,18 @@
 
 > Lo escribe la sesión que se cierra por tamaño; lo lee primero la sesión nueva.
 
+## 29 nov 2026, noche — HECHO: mapa REAL de OpenStreetMap en el video de Yuswaldo (orden de Richard, reclamo de los dueños)
+
+- Las tomas «Hola, Guayana» y «llega Divoox a» muestran ahora graficos/mapa.png: datos de OpenStreetMap bajados
+  por Overpass el 30 nov 2026 00:17–00:21 UTC (zona 8,18–8,42 N, 62,50–62,90 O; encuadre 62,61–62,79 O), negro y
+  rojo, Orinoco al norte, Caroní entre Puerto Ordaz y San Félix, puentes Angosturita, Caroní y Macagua (están así
+  en OSM), «© OpenStreetMap». Las fotos de cada ciudad siguen en las tomas siguientes (lo que pidió Yuswaldo).
+- Mapa solo: Entregas → … → «3 - Gerente de Zona» → «material Yuswaldo» → mapa-real-osm.png.
+- Reemplazados los cuatro de «video para Yuswaldo»: principal 30,5 s (22,7 MB; WhatsApp 3,7 MB) y corto 15,7 s
+  (10 MB; WhatsApp 1,7 MB). QR leído en los cuatro. Costo nuevo: cero. La voz no se tocó.
+- El afiche de Yuswaldo no cambió: es su archivo, no sale en el video y su silueta gris no es nuestra.
+- Herramienta: estacion/herramientas/mapa-osm/ (LEEME). Datos guardados en graficos/osm-datos/.
+
 ## 29 nov 2026, noche — HECHO: cuatro videos para conseguir CLIENTES en Ciudad Guayana
 
 - Entregados en Entregas → Divoox → Videos de Divoox → «4 - Clientes Ciudad Guayana», cada uno con su versión de

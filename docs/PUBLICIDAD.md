@@ -239,6 +239,9 @@ pizarra».
   imagen o un mapa hechos por IA, que inventan edificios y calles. El autor y la licencia van escritos en
   pequeño sobre la foto y en un `LICENCIAS.md` junto a las fotos. Ejemplo: Puerto Ordaz y San Félix en
   `publicidad/divoox/yuswaldo/graficos/fotos/`.
+- **Mapas = OpenStreetMap** (29 nov 2026, reclamo de los dueños de Divoox): un mapa de una ciudad se dibuja con
+  datos reales de OpenStreetMap con `estacion/herramientas/mapa-osm/` (negro y rojo, puentes reales, crédito
+  «© OpenStreetMap» siempre visible). Ejemplo: `publicidad/divoox/yuswaldo/graficos/mapa.png`.
 - **Ojo con `--paso cuadros`:** el 29 nov devolvió cuadros repetidos (varios PNG iguales). Para revisar la
   composición sin pagar, se arma el video entero con las personas `quieta` y se sacan cuadros con ffmpeg.
 
