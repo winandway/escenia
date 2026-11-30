@@ -2,6 +2,20 @@
 
 > Lo escribe la sesión que se cierra por tamaño; lo lee primero la sesión nueva.
 
+## 30 nov 2026 — HECHO: piloto de CAMPAÑA META «Se acabó el regateo» (orden de Richard por Gerencia)
+
+- Encargo del especialista: Entregas → Divoox → Videos de Divoox → «5 - Campana Meta clientes» → ENCARGO-videos-campana.md.
+  Molde nuevo en el motor: estacion/src/campana.ts + remotion/Campana.tsx (docs/CAMPANA.md). 9:16 y 4:5, 21,1 s.
+- Presentador: el avatar de Richard (hombre de rizos y lentes). Foto base única avatar/presentador-9x16.png en
+  publicidad/divoox/campana-meta/ (su pared real extendida hacia arriba; quitarle el fondo dejaba halo en el pelo).
+  FlashTalk con la voz entera + mejorador a 1080p; cara comparada cuadro a cuadro: igual.
+- Voz nueva de HOMBRE («venezolano»): el original 2 era de mujer. Plan base clientes-guayana/plan-2-campana.json.
+- QR a Google Play con utm de Meta (herramientas/hacer-qr.swift); leído en los dos finales. SIN teléfono: Divoox no
+  publica uno oficial. Costo: 47 ¢ (voz 3,3 ¢, FlashTalk 32,3 ¢, mejora 11,6 ¢).
+- **Espera la aprobación de Richard.** Después, los otros tres con el mismo molde: plan base con voz «venezolano»
+  y partes nuevas (gancho del encargo), plan de campaña, `--paso presentador`, `--paso armar`, revisar y entregar.
+- Para Gerencia (no es de Escenia): la página de contacto de divoox.com dice «Divoox es una startup de reparto».
+
 ## 30 nov 2026 — HECHO: cierre de LANZAMIENTO en los cuatro de clientes y en el de Yuswaldo (orden de Richard por Gerencia)
 
 - «Nos vemos el doce de diciembre» sonaba a evento cara a cara. Clientes: voz del cierre «Descarga Divoox hoy, crea tu

@@ -286,7 +286,10 @@ async function pasoArmar(rutaPlan: string, formatos: ("9x16" | "4x5")[], cuadros
       "null",
       "-",
     ]);
-    const j = JSON.parse(medida.stderr.slice(medida.stderr.lastIndexOf("{"))) as Record<string, string>;
+    // El informe de loudnorm es el último bloque {…} que trae "input_i" (después puede venir más texto).
+    const desde = medida.stderr.lastIndexOf("{", medida.stderr.lastIndexOf('"input_i"'));
+    const hasta = medida.stderr.indexOf("}", desde);
+    const j = JSON.parse(medida.stderr.slice(desde, hasta + 1)) as Record<string, string>;
     const salida = path.join(carpeta, "entregas", `${plan.archivo}_${formato}.mp4`);
     await mkdir(path.dirname(salida), { recursive: true });
     await exec("ffmpeg", [
@@ -303,12 +306,17 @@ async function pasoArmar(rutaPlan: string, formatos: ("9x16" | "4x5")[], cuadros
       "yuv420p",
       "-r",
       "30",
+      // 10 Mbps parejos (el encargo pide de 8 a 12): con tasa media, el cierre quieto la bajaba a 7.
       "-b:v",
       "10M",
+      "-minrate",
+      "10M",
       "-maxrate",
-      "12M",
+      "10M",
       "-bufsize",
-      "20M",
+      "10M",
+      "-x264-params",
+      "nal-hrd=cbr",
       "-af",
       `loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=${j.input_i}:measured_TP=${j.input_tp}:measured_LRA=${j.input_lra}:measured_thresh=${j.input_thresh}:offset=${j.target_offset}:linear=true,aresample=48000`,
       "-c:a",

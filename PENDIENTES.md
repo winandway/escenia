@@ -11,6 +11,8 @@
 
 ## 👤 Esperando por Richard
 
+- 👤 Campaña Meta de Divoox, piloto «Se acabó el regateo» (9:16 y 4:5, 21,1 s, 47 ¢): verlo en Entregas → Divoox → Videos de Divoox → «5 - Campana Meta clientes» y aprobarlo → con el mismo molde se hacen los otros tres (unos 47 ¢ cada uno; docs/CAMPANA.md).
+
 - 👤 Microdramas verticales (novelas por capítulos tipo DramaWave) para Caprichoso TV: leer la investigación de Laboratorio AI (Laboratorio-AI/investigaciones/2026-11-24-microdramas-verticales-ia.md) y decir si se hace el piloto → si dice que sí, se construye en Escenia lo de su sección 9: modo Serie con personajes fijos, guion por capítulos, diálogo con varias voces, tope de gasto por capítulo y salida a series de Shorts.
 - 👤 Docker Desktop de la Mac pide la contraseña de administrador para terminar de arrancar (14 nov 2026): escríbela una vez en la ventanita de Docker → con eso se vuelve a publicar el taller en la nube y se mide su primera prueba real (una sesión lo hace sola).
 
