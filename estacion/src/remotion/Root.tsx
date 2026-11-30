@@ -14,6 +14,7 @@ import { Cancion } from "./Cancion";
 import { TechExplainer } from "./TechExplainer";
 import { Monigotes, esquemaMonigotes, type PropsMonigotes } from "./Monigotes";
 import { Publicidad, esquemaPublicidad, type PropsPublicidad } from "./Publicidad";
+import { Campana, type PropsCampana } from "./Campana";
 import { FPS_BLOQUES, TutorialBloques, type PropsTutorialBloques } from "./TutorialBloques";
 
 // Formato «Tutorial en bloques» (docs/TUTORIAL-BLOQUES.md): el plan entero llega en las props.
@@ -62,6 +63,34 @@ const publicidadVacia: PropsPublicidad = {
   subtitulos: [],
   cierre: { inicioMs: 3000, lineas: [], imagen: null, insignia: null },
   sfx: { cortes: [], final: null },
+};
+
+// Versión de campaña (docs/CAMPANA.md): el tamaño (9:16 o 4:5) llega en las props.
+const campanaVacia: PropsCampana = {
+  ancho: 1080,
+  alto: 1920,
+  acento: "#F20D20",
+  fondo: ["#140608", "#2a0407"],
+  logo: "",
+  audio: "",
+  musica: null,
+  musicaVolumen: { conVoz: 0.08, sinVoz: 0.2, cierre: 0.3 },
+  vozTramos: [],
+  whoosh: null,
+  presentador: { video: "", ancho: 1080, alto: 1920, cara: { x: 540, y: 1100, lado: 700 } },
+  completos: [],
+  escenas: [],
+  subtitulos: [],
+  cierre: {
+    desdeMs: 2000,
+    pasos: "",
+    pasosAncho: 1800,
+    pasosAlto: 1200,
+    insignia: { imagen: "", ancho: 646, alto: 250, legal: "" },
+    qr: "",
+    qrTexto: [],
+  },
+  duracionMs: 3000,
 };
 
 const monigotesVacio: PropsMonigotes = {
@@ -142,6 +171,20 @@ export const Root: React.FC = () => (
       // Justo lo que dura la voz: sin cola en negro al final (el formato no termina en negro).
       calculateMetadata={({ props }) => ({
         durationInFrames: Math.max(1, Math.ceil((props.duracionMs / 1000) * FPS)),
+      })}
+    />
+    <Composition
+      id="Campana"
+      component={Campana}
+      defaultProps={campanaVacia}
+      fps={FPS}
+      width={1080}
+      height={1920}
+      durationInFrames={Math.ceil((campanaVacia.duracionMs / 1000) * FPS)}
+      calculateMetadata={({ props }) => ({
+        durationInFrames: Math.max(1, Math.ceil((props.duracionMs / 1000) * FPS)),
+        width: props.ancho,
+        height: props.alto,
       })}
     />
     <Composition
