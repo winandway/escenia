@@ -2,6 +2,31 @@
 
 > Lo escribe la sesión que se cierra por tamaño; lo lee primero la sesión nueva.
 
+## 29 nov 2026, noche — ESPERA: video de líneas con la CARA REAL de Yuswaldo (orden de Richard por Gerencia)
+
+La sesión que hizo el video de líneas pasó el tope y no lo tomó. Encargo completo:
+
+- **Qué:** el presentador del video de líneas (plan publicidad/divoox/yuswaldo/plan-lineas.json) pasa a ser la cara
+  REAL de Yuswaldo hablando. Él lo autoriza y lo propuso (consentimiento dado a Richard). Foto nítida de frente:
+  Entregas → Divoox → Videos de Divoox → «3 - Gerente de Zona» → «material Yuswaldo» → foto-real-yuswaldo.webp
+  (camisa verde, pared blanca).
+- **Voz:** la misma ya pagada, en primera persona («Soy Yuswaldo Silva…»). No se rehace (trabajo/plan-lineas/voz.json).
+- **Ropa:** camisa negra de Divoox solo si el motor la pone sin deformar la cara (Seedream edit estropea caras:
+  memoria «caras sin retoque»; comparar la cara antes de pagar FlashTalk). Si no, su foto con su ropa y fondo limpio
+  (quitar-fondo.swift, gratis). Hacer una pose «senala» solo si no deforma la cara; si no, `quieta: false` con la
+  foto de frente en todos los momentos de persona.
+- **Cómo:** cambiar las imágenes de `persona` del plan (hoy avatar/frente-1-logo.png y avatar/senala-1.png) por las
+  de Yuswaldo en avatar/yuswaldo-real/, `--paso verdes` para revisar, luego `--paso avatar` (FlashTalk, 2 ¢ por
+  segundo; hoy ~10 s hablando ≈ 21 ¢; los tramos quietos no pagan) y `--paso armar`. Motor barato, sin respaldo caro.
+- **Corto:** se corta igual del principal (tramos en la entrada «HECHO: Así va a funcionar tu línea adaptado» de
+  abajo). WhatsApp: 720×1280, crf 26.
+- **Revisar:** cara comparada con la foto (cuadros lado a lado), labios sincronizados, transcripción, QR leído en
+  los cuatro (leer-qr.swift), zona segura.
+- **Entrega:** reemplazar los cuatro archivos de «video lineas para Yusbaldo»; los actuales (avatar anterior) van a
+  la subcarpeta «version con presentador anterior». En «Textos para publicar.md» quitar la línea «El presentador del
+  video lo hicimos nosotros…». Commit y reporte a Gerencia (sesión local_d05701ca-0c87-4687-bf42-61ac49410101) con
+  rutas, duración y costo.
+
 ## 29 nov 2026, noche — HECHO: «Así va a funcionar tu línea» adaptado a Yuswaldo (orden de Richard por Gerencia)
 
 - Comercial nuevo para dueños y jefes de líneas de taxi y mototaxi de Guayana; habla Yuswaldo («Soy Yuswaldo Silva,
