@@ -1,0 +1,5 @@
+[out:json][timeout:90];
+( way["highway"~"^(motorway|trunk|primary|secondary)$"](8.18,-62.90,8.42,-62.50);
+  way["bridge"]["highway"](8.25,-62.70,8.36,-62.60);
+  node["place"~"city|town|suburb"](8.18,-62.90,8.42,-62.50); );
+out geom;

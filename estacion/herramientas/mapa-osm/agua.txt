@@ -1,0 +1,6 @@
+[out:json][timeout:90];
+( way["natural"="water"](8.18,-62.90,8.42,-62.50);
+  relation["natural"="water"](8.18,-62.90,8.42,-62.50);
+  way["waterway"="riverbank"](8.18,-62.90,8.42,-62.50);
+  relation["waterway"="riverbank"](8.18,-62.90,8.42,-62.50); );
+out geom;
