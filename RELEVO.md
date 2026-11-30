@@ -2,6 +2,20 @@
 
 > Lo escribe la sesión que se cierra por tamaño; lo lee primero la sesión nueva.
 
+## 30 nov 2026 — HECHO: cierre de LANZAMIENTO en los cuatro de clientes y en el de Yuswaldo (orden de Richard por Gerencia)
+
+- «Nos vemos el doce de diciembre» sonaba a evento cara a cara. Clientes: voz del cierre «Descarga Divoox hoy, crea tu
+  cuenta y ten listos tus cinco dólares. ¡Lanzamiento el doce de diciembre en Ciudad Guayana!»; cuadro final con logo,
+  insignia de Google Play y graficos/pasos-lanzamiento.png (1 Descárgala hoy · 2 Crea tu cuenta · 3 Tus 5 $ listos ·
+  LANZAMIENTO 12 DE DICIEMBRE · Ciudad Guayana; hecho con Chrome sin cabeza, fondo transparente). `cierre.lineas: []`.
+  Duraciones nuevas: 19,9 · 20,2 · 21,0 · 20,5 s. Lo viejo en «version anterior (nos vemos)». Costo 4,8 ¢.
+- Los borradores de Metricool tienen los videos VIEJOS: hay que cambiarlos antes de programar (avisado a Gerencia).
+- Yuswaldo: última frase «Únete a mi equipo antes del lanzamiento del doce de diciembre en Ciudad Guayana.»; cierre
+  «Únete a mi equipo / Lanzamiento: 12 de diciembre / en Ciudad Guayana». Principal 34,2 s; corto 30,0 s (0–3,6 y
+  4,87–31,2 s). El tramo 2 del presentador salió recortado gratis y SIN difuminar: se le pasó difuminar-busto.sh.
+  Costo 0,8 ¢. Transcriptor y QR revisados en todos.
+- Planes viejos guardados en cada trabajo/ como *-nos-vemos.json (y su voz como *-voz-nos-vemos.json).
+
 ## 30 nov 2026, madrugada — HECHO: video de líneas REHECHO como invitación al equipo de Yuswaldo (orden de Richard por Gerencia)
 
 - El de «Mi línea» (código propio, aceptar o rechazar, sacar gente, aviso al líder) está ELIMINADO: contradice
