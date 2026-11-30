@@ -41,8 +41,8 @@ for (let y = 0; y < H; y++)
       m = suave(dx, 0, 40) * suave(y, cuelloHasta! - 60, cuelloHasta!);
     }
     if (g > r + 8 && g > b + 8) m = 0; // nada de una camisa verde
-    // Debajo de la quijada, nada de la pared de la foto (clara y sin color): se veía como un brillo en el cuello.
-    if (y > cuelloDesde! + 40 && 0.3 * r + 0.59 * g + 0.11 * b > 165 && Math.max(r, g, b) - Math.min(r, g, b) < 40)
+    // Debajo de la quijada, nada de la pared de la foto (clara o gris, sin color): se veía como un brillo o una raya.
+    if (y > cuelloDesde! + 40 && ((0.3 * r + 0.59 * g + 0.11 * b > 165 && Math.max(r, g, b) - Math.min(r, g, b) < 40) || Math.max(r, g, b) - Math.min(r, g, b) < 20))
       m = 0;
     d[i + 3] = Math.round(d[i + 3]! * m);
     // El tono de su piel: el cuello y la quijada (de cuello-desde-y para abajo, dentro del cuello).
