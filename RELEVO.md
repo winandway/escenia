@@ -2,6 +2,20 @@
 
 > Lo escribe la sesión que se cierra por tamaño; lo lee primero la sesión nueva.
 
+## 29 nov 2026, noche — HECHO: «Así va a funcionar tu línea» adaptado a Yuswaldo (orden de Richard por Gerencia)
+
+- Comercial nuevo para dueños y jefes de líneas de taxi y mototaxi de Guayana; habla Yuswaldo («Soy Yuswaldo Silva,
+  Gerente de Zona…»). Plan publicidad/divoox/yuswaldo/plan-lineas.json (diseño «pizarra», voz «venezolano», cumbia).
+  El video del equipo de Yuswaldo NO se tocó (su trabajo y su plan quedan iguales).
+- Pantallas REALES de «Mi línea» en Divoox Driver (Entregas → Divoox → linea-para-lideres): en lineas/pantallas/.
+  Dos retoques: la ciudad de ejemplo «El Vigía» pasó a «Puerto Ordaz», y el QR de la captura (apuntaba a localhost)
+  se cambió por uno a https://divoox.com/join/EJEMPLO01, que responde 200. El «antes» (chat y lista a mano) es un
+  gráfico propio sin marcas (lineas/graficos/caos.html).
+- Entregado en Entregas → … → «3 - Gerente de Zona» → «video lineas para Yusbaldo»: principal 50,7 s y corto 32,1 s,
+  con sus versiones de WhatsApp y «Textos para publicar.md». QR leído en los cuatro (EQUIPOYBH). Transcriptor: texto
+  completo y «12 de diciembre» en las dos versiones. Costo: unos 30 ¢ (voz 8,5 ¢, avatar 21 ¢, transcripciones 1 ¢).
+- El corto se cortó a mano del principal (tramos 0–2,97, 4,04–8,55, 14,42–20,17, 24,82–29,2, 33,88–39,42 y 41,08–49,8 s).
+
 ## 29 nov 2026, noche — HECHO: mapa REAL de OpenStreetMap en el video de Yuswaldo (orden de Richard, reclamo de los dueños)
 
 - Las tomas «Hola, Guayana» y «llega Divoox a» muestran ahora graficos/mapa.png: datos de OpenStreetMap bajados

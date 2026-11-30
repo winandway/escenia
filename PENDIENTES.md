@@ -65,6 +65,7 @@
 
 - Subir Next.js del panel a 16.4.6 (npm audit, 19 nov 2026: aviso de gravedad media en 16.2.0–16.4.4, sobre «use cache»; el arreglo es un cambio menor). Comprobar con `npm run verify` y la prueba en el navegador antes de publicar.
 
+- ✅ (29 nov 2026, noche) Versión para Guayana de «Así va a funcionar tu línea», con Yuswaldo hablando y las pantallas reales de «Mi línea»: entregada en «3 - Gerente de Zona» → «video lineas para Yusbaldo» (principal 50,7 s, corto 32,1 s). Espera que Gerencia la revise y se la presente a Richard.
 - ⛔ RETIRADOS (29 nov 2026, perfil equivocado): el comercial «Divoox Socios – Líneas de mototaxi y taxi» (encargos/divoox-socios/comercial-socios) y el video «Así va a funcionar tu línea». Se cancela el rehacer de video-lineas con capturas reales. No se borra nada. Los reemplaza el comercial «Buscamos al Gerente de Zona de Divoox», cuyo guion se discute con Richard antes de producir.
 - ⛔ «Así arrancamos» (encargos/divoox-socios/comercial-arranque) habla todo el tiempo de líneas («Registra tu línea», «Mi línea», el código de tu línea): queda marcado para rehacer con la lógica de Gerente de Zona, después de aprobar el comercial principal. Aviso dado a Gerencia.
 - ✅ (retirado, ver arriba) Divoox, video «Así va a funcionar tu línea» entregado el 19 nov 2026 (73 s, 12,7 ¢, en futuro y con «pantallas ilustrativas»). Cuando la sesión de Divoox construya «Mi línea», se rehace con las capturas reales (encargos/divoox-socios/video-lineas).
