@@ -13,6 +13,8 @@
   5 $ en la app; la vieja «primer viaje gratis» NO se usa. Se evitaron las capturas con el dibujo de vespa.
 - **Solo Google Play en el cierre:** la app de clientes NO está en App Store (búsqueda de Apple vacía el 29 nov).
 - Transcriptor (Scribe) leyó «5 dólares» y «12 de diciembre» en los cuatro (C-VOZ-CIFRAS).
+- 30 nov (Gerencia): en el video 2 el tramo «PRECIO FIJO» mostraba la pantalla de envíos; se cambió por la de pedir
+  carro con la flecha en el precio y se rearmaron las dos versiones (voz sin tocar, 0 $). No se publican todavía.
 - Pendiente de fuera: cuando la app de clientes salga en App Store, se agrega su insignia y se rearma gratis
   (`--paso armar`). Una captura real de la pantalla del saldo de 5 $ mejoraría el video 1.
 
