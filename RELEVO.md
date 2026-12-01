@@ -2,6 +2,18 @@
 
 > Lo escribe la sesión que se cierra por tamaño; lo lee primero la sesión nueva.
 
+## 30 nov 2026, noche — HECHO: Yuswaldo CON CUERPO del guion vigente, con costura invisible del cuello (orden de Richard por Gerencia)
+
+- El aprobado por el dueño sigue igual: «video lineas para Yusbaldo» (busto, invitación + lanzamiento). NO se tocó.
+- Versión con cuerpo del MISMO guion: plan publicidad/divoox/yuswaldo/plan-equipo-lineas-cuerpo.json
+  (`trabajo_de: plan-equipo-lineas`, misma voz; su persona en personas-plan-equipo-lineas-cuerpo.json).
+- Cuello rehecho con estacion/herramientas/cabeza-sobre-cuerpo.mts (costura invisible: sin halo, su cuello prolongado
+  dentro de la camisa, la camisa solo si es negra sin color). Figura: avatar/yuswaldo-real/cuerpo-real.png (la de
+  ayer quedó como cuerpo-real-v2-29nov.png). Medidas del montaje: 0.57 360 154 760 285 615 990 400,150,800,790 575.
+- Revisado: cuello cada medio segundo en los dos tramos hablando (40 cuadros), antes y después; QR leído en los cuatro.
+- Entregado en «video lineas para Yusbaldo/con cuerpo (para revisar)»: principal 34,2 s (17 MB; WhatsApp 3,5 MB) y
+  30 s (14 MB; WhatsApp 3,1 MB), más tres imágenes del cuello. Costo 43,4 ¢ (FlashTalk). Espera visto bueno de Richard.
+
 ## 30 nov 2026 — HECHO: piloto de CAMPAÑA META «Se acabó el regateo» (orden de Richard por Gerencia)
 
 - Encargo del especialista: Entregas → Divoox → Videos de Divoox → «5 - Campana Meta clientes» → ENCARGO-videos-campana.md.
