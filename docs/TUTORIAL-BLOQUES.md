@@ -38,7 +38,9 @@ su sitio.
    capturas de prueba traía la marca vetada y se tapa antes de usarla, C-MARCA-1). Si falta una pantalla, va un hueco marcado y el video sale como
    BORRADOR.
 3. **Escenas**: una por bloque (`scripts/escenas.ts`). Las que tienen al personaje salen de su hoja. **En Divoox la
-   moto es siempre una moto de calle genérica, sin marca** («Motos Divoox»: roja, de 150 cc; nunca deportiva ni vespa) y
+   moto es siempre una moto genérica de bloques que no copia ninguna moto real**: desde el 30 nov 2026, blanca con una
+   franja roja ancha, chasis y guardabarros negros, sin cromo y sin parrilla atrás (la roja clásica de faro redondo,
+   cromo y parrilla se parecía a propósito al modelo de la marca vetada y Gerencia la frenó); nunca deportiva ni vespa, y
    **jamás una moto de la marca vetada de la competencia ni un modelo reconocible suyo** (C-MARCA-1, regla de Richard del
    22 nov 2026). Se pide solo con la hoja del conductor (`scripts/moto.ts` del piloto) y nunca se voltea. Se mira cada una
    antes de seguir: nada de figuras de juguete con cabeza amarilla ni letras inventadas (se vuelve a pedir, o la cámara
