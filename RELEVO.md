@@ -14,6 +14,9 @@
 
 ## 30 nov 2026, noche — HECHO: tutorial en bloques de Divoox Driver REHECHO (orden de Gerencia)
 
+- 1 dic madrugada: corregida la frase «siempre decide una persona» → «si algo no cuadra, lo revisa una persona» (voz, sello,
+  textos); color tv BT.709; 98,8 s. Lo de antes en «version anterior/30 nov (siempre decide una persona)».
+
 - Moto nueva en las seis escenas con moto: genérica, blanca con franja roja, sin cromo ni parrilla (la roja de faro
   redondo, cromo y parrilla copiaba el modelo de la marca vetada). Escena opcional nueva «Únete al equipo de tu Gerente
   de Zona» (código de ejemplo EQUIPO01 en «Código de invitación», entra directo). Fuera «Mi línea» y «Mi equipo e
