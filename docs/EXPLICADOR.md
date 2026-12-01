@@ -1,0 +1,43 @@
+# Formato «Explicador»: una idea narrada paso a paso, en vertical y en horizontal
+
+Nació el 1 dic 2026 con el video de la Propuesta 2 de Windoce a la tienda Bajaj de Ciudad del Este (Divoox en
+Paraguay). Es para propuestas y presentaciones «como con manzanitas»: una voz del banco explica una idea, cada
+frase trae su pantalla y las cifras saltan en grande con su fuente. Sale en 16:9 (1920×1080) y 9:16 (1080×1920)
+del mismo plan, sin persona que hable (cuesta solo la voz: unos 19 ¢ por dos minutos).
+
+## Las piezas
+
+- `estacion/src/remotion/Explicador.tsx`: la plantilla (composición «Explicador»). Todo se mide contra el lado
+  corto, así que el mismo momento se ve bien en los dos formatos.
+- `estacion/src/explicador-plan.ts`: el plan y la hora de cada momento (prueba `pruebas/explicador.test.ts`).
+- `estacion/src/explicador.ts`: los pasos.
+
+```
+npx tsx src/explicador.ts <plan.json> --paso voz        # paga la voz una sola vez; si el texto no cambia, la reusa
+npx tsx src/explicador.ts <plan.json> --paso cuadros --en 0,2500,9000 [--formato 16x9]
+npx tsx src/explicador.ts <plan.json> --paso armar      # los dos formatos, −14 LUFS, yuv420p rango tv (C-COLOR-1)
+```
+
+## El plan (fuera de git, junto al material del cliente)
+
+`archivo`, `voz` (del banco; por defecto `neutra`), `letras_por_segundo`, `logo`, `musica`, `musica_volumen`,
+`cola_ms`, `formatos`, `partes` (la voz por partes) y `momentos`. Cada momento lleva su `frase` literal (como
+la dice la voz: las cifras en letras) y un `tipo`:
+
+| tipo                     | Qué se ve                                                                                                                                                                                   |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `foto`                   | Foto a pantalla llena que se mueve, con `titulo`, `rotulo` (pin rojo) y `credito`; `imagen2` la parte en dos.                                                                               |
+| `cifra`                  | Número que sube (`valor`, `decimales`, `sufijo`), `etiqueta` roja y `fuente` en chico.                                                                                                      |
+| `titulo`                 | Una idea en letras grandes (`*palabra*` en rojo), con imagen opcional en una tarjeta.                                                                                                       |
+| `suma`                   | Tarjetas que entran con su frase y un «+» entre ellas; `resultado` al final.                                                                                                                |
+| `telefono` / `telefonos` | Una o varias pantallas reales de la app en teléfonos, cada una con su etiqueta.                                                                                                             |
+| `mapa`                   | Mapa real (Natural Earth, dominio público) que se dibuja (`dibujar`), con país resaltado, punto con nombre, cifra o un signo que cambia («?» → «1.ª»). Los trazos salen de `mapa/hacer.py`. |
+| `proporcion`             | Diez íconos; los de moto se encienden («4 de cada 10»).                                                                                                                                     |
+| `pasos`                  | Círculo de pasos que se encienden con su frase.                                                                                                                                             |
+| `linea`                  | Línea de tiempo por etapas.                                                                                                                                                                 |
+| `barras`                 | Barras que suben con su frase (supuestos, con su aviso).                                                                                                                                    |
+| `cierre`                 | Logo, foto del producto, frase final y créditos de las fotos en `pie`.                                                                                                                      |
+
+Reglas: fotos reales con su crédito en pantalla (Wikimedia Commons con autor y licencia, o el material del propio
+cliente), mapas reales, cifras solo de la investigación con su fuente, y las pantallas de la app sin montos que
+no correspondan al país del video.

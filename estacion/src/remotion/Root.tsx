@@ -15,6 +15,7 @@ import { TechExplainer } from "./TechExplainer";
 import { Monigotes, esquemaMonigotes, type PropsMonigotes } from "./Monigotes";
 import { Publicidad, esquemaPublicidad, type PropsPublicidad } from "./Publicidad";
 import { Campana, type PropsCampana } from "./Campana";
+import { Explicador, type PropsExplicador } from "./Explicador";
 import { FPS_BLOQUES, TutorialBloques, type PropsTutorialBloques } from "./TutorialBloques";
 
 // Formato «Tutorial en bloques» (docs/TUTORIAL-BLOQUES.md): el plan entero llega en las props.
@@ -39,6 +40,23 @@ const tutorialVacio: PropsTutorialBloques = {
       legal: "",
     },
   },
+};
+
+// Formato «Explicador» (docs/EXPLICADOR.md): vertical u horizontal según las props.
+const explicadorVacio: PropsExplicador = {
+  ancho: 1080,
+  alto: 1920,
+  duracionMs: 3000,
+  acento: "#F20D20",
+  oscuro: "#101010",
+  logo: "",
+  audio: "",
+  musica: null,
+  musicaVolumen: 0.1,
+  musicaSubeMs: 99_000,
+  palabras: [],
+  momentos: [],
+  efectos: [],
 };
 
 const publicidadVacia: PropsPublicidad = {
@@ -181,6 +199,20 @@ export const Root: React.FC = () => (
       width={1080}
       height={1920}
       durationInFrames={Math.ceil((campanaVacia.duracionMs / 1000) * FPS)}
+      calculateMetadata={({ props }) => ({
+        durationInFrames: Math.max(1, Math.ceil((props.duracionMs / 1000) * FPS)),
+        width: props.ancho,
+        height: props.alto,
+      })}
+    />
+    <Composition
+      id="Explicador"
+      component={Explicador}
+      defaultProps={explicadorVacio}
+      fps={FPS}
+      width={1080}
+      height={1920}
+      durationInFrames={90}
       calculateMetadata={({ props }) => ({
         durationInFrames: Math.max(1, Math.ceil((props.duracionMs / 1000) * FPS)),
         width: props.ancho,

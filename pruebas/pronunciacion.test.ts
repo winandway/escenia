@@ -26,6 +26,8 @@ describe("Divoox se dice «dívuks» (C-VOZ-DIVOOX, 29 nov 2026)", () => {
     expect(paraLaVoz("Llega Divoox a Guayana")).toBe("Llega Dívuks a Guayana");
     expect(paraLaVoz("pide tu Divoox.")).toBe("pide tu Dívuks.");
     expect(paraLaVoz("¡Divoox!")).toBe("¡Dívuks!");
+    // C-VOZ-WINDOCE: sin la forma fonética, la voz decía «Windows».
+    expect(paraLaVoz("Divoox, de Windoce, es")).toBe("Dívuks, de Uindóse, es");
     const r = textoParaLaVoz("Trabaja con Divoox hoy", "es", (t) => t);
     expect(r.subtitulos).toBe("Trabaja con Divoox hoy");
     expect(r.voz).toBe("Trabaja con Dívuks hoy");

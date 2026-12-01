@@ -33,6 +33,7 @@
 - **Tutorial en bloques** (un tutorial de app paso a paso en un mundo de bloques propio, con las capturas reales en un teléfono 3D, el dedo que toca, lupas y cubos de progreso; nada de ningún juego; unos 50 ¢ por video; en Divoox la moto es siempre genérica, sin marca; C-BLOQUES-1): [docs/TUTORIAL-BLOQUES.md](docs/TUTORIAL-BLOQUES.md).
 - **Marca vetada en Divoox** (C-MARCA-1, 22 nov 2026): en nada de Divoox se nombra ni se muestra la marca de motos de los dueños de la competencia ni sus modelos, ni fotos o dibujos reconocibles de esas motos. Va una moto genérica sin marca o «Motos Divoox». Tampoco se dice en un video que la competencia prohíbe otras marcas. La lista vive en `compartido/marcas-vetadas.ts`.
 - **Versión de campaña de un anuncio** (Meta: Reels y Stories 9:16 y feed 4:5; presentador a pantalla completa con el gancho, pantallas con él en un círculo, llamado y cierre con QR; molde de los cuatro de clientes de Divoox Guayana): [docs/CAMPANA.md](docs/CAMPANA.md).
+- **Explicador** (una idea narrada paso a paso, vertical y horizontal del mismo plan, con mapas, cifras, pasos y barras; nació con la propuesta Bajaj + Divoox para Paraguay): [docs/EXPLICADOR.md](docs/EXPLICADOR.md).
 - Pendientes: [PENDIENTES.md](PENDIENTES.md).
 
 ## Perímetro

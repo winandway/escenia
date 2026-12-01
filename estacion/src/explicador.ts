@@ -1,0 +1,224 @@
+// El formato «Explicador» (docs/EXPLICADOR.md): una idea narrada paso a paso, en vertical y en horizontal.
+//
+//   npx tsx src/explicador.ts <plan.json> --paso voz
+//   npx tsx src/explicador.ts <plan.json> --paso cuadros --en 0,2500,9000 [--formato 16x9]
+//   npx tsx src/explicador.ts <plan.json> --paso armar
+//
+// El plan (fuera de git, con el material del cliente) trae lo que dice la voz por partes y los momentos, cada uno
+// con la `frase` literal en la que entra. La voz es del banco (ElevenLabs) y se paga una sola vez: si el texto no
+// cambió, se reusa. Las rutas del plan son relativas a su carpeta, que es también la carpeta pública del video.
+import { copyFile, mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { generarVoz } from "./voz";
+import { esquemaPlanExplicador, momentosConHora, type PlanExplicador } from "./explicador-plan";
+import type { MapaExplicador, PropsExplicador } from "./remotion/Explicador";
+
+const exec = promisify(execFile);
+const aqui = path.dirname(new URL(import.meta.url).pathname);
+
+const MEDIDAS = { "9x16": { ancho: 1080, alto: 1920 }, "16x9": { ancho: 1920, alto: 1080 } } as const;
+const SFX = path.join(aqui, "..", "recursos", "sfx");
+const CORTES = ["whoosh-1.mp3", "corte-2.mp3", "whoosh-2.mp3", "corte-4.mp3", "whoosh-3.mp3", "corte-1.mp3"];
+
+type VozGuardada = {
+  firma: string;
+  palabras: { t: string; ini: number; fin: number }[];
+  duracionMs: number;
+  costoUsd: number;
+};
+
+async function pasoVoz(plan: PlanExplicador, trabajo: string): Promise<VozGuardada> {
+  const firma = JSON.stringify([plan.voz, plan.letras_por_segundo, plan.partes]);
+  const json = path.join(trabajo, "voz.json");
+  if (existsSync(json)) {
+    const g = JSON.parse(await readFile(json, "utf8")) as VozGuardada;
+    if (g.firma === firma) return g;
+  }
+  const carpeta = path.join(trabajo, "voz");
+  const r = await generarVoz(
+    plan.partes.map((texto) => ({ texto })),
+    carpeta,
+    async () => {},
+    plan.voz,
+    "es",
+    plan.letras_por_segundo,
+  );
+  if (r.vozDePrueba) throw new Error("Falta la clave de ElevenLabs: la voz salió de prueba.");
+  await copyFile(r.rutaMp3, path.join(trabajo, "voz.mp3"));
+  const g: VozGuardada = {
+    firma,
+    palabras: r.palabras.map((p) => ({ t: p.text, ini: p.startMs, fin: p.endMs })),
+    duracionMs: r.duracionMs,
+    costoUsd: r.costoUsd,
+  };
+  await writeFile(json, JSON.stringify(g, null, 2));
+  return g;
+}
+
+async function propsDe(
+  plan: PlanExplicador,
+  carpetaPlan: string,
+  trabajo: string,
+  voz: VozGuardada,
+  formato: "9x16" | "16x9",
+) {
+  const rel = (p: string) => path.relative(carpetaPlan, p);
+  const duracionMs = voz.duracionMs + plan.cola_ms;
+  const momentos = momentosConHora(plan, voz.palabras, duracionMs);
+  for (const [i, m] of plan.momentos.entries()) {
+    const destino = momentos[i];
+    if (m.mapa && destino)
+      destino.mapa = JSON.parse(
+        await readFile(path.join(carpetaPlan, "mapa", `${m.mapa}.json`), "utf8"),
+      ) as MapaExplicador;
+  }
+  const sfx = path.join(carpetaPlan, "sfx");
+  await mkdir(sfx, { recursive: true });
+  const efectos: PropsExplicador["efectos"] = [];
+  for (const [i, m] of plan.momentos.entries()) {
+    const archivo =
+      m.sonido ?? (m.tipo === "cifra" ? "boom.mp3" : (CORTES[i % CORTES.length] ?? "whoosh-1.mp3"));
+    if (!existsSync(path.join(sfx, archivo)))
+      await copyFile(path.join(SFX, archivo), path.join(sfx, archivo));
+    const t = momentos[i];
+    if (t && i > 0)
+      efectos.push({
+        ms: t.inicioMs,
+        archivo: `sfx/${archivo}`,
+        volumen: archivo === "boom.mp3" ? 0.32 : 0.22,
+      });
+  }
+  const cierre = momentos.find((m) => m.tipo === "cierre");
+  const props: PropsExplicador = {
+    ...MEDIDAS[formato],
+    duracionMs,
+    acento: plan.acento,
+    oscuro: plan.oscuro,
+    logo: plan.logo,
+    audio: rel(path.join(trabajo, "voz.mp3")),
+    musica: plan.musica,
+    musicaVolumen: plan.musica_volumen,
+    musicaSubeMs: cierre ? cierre.inicioMs + 1500 : duracionMs,
+    palabras: voz.palabras,
+    momentos,
+    efectos,
+  };
+  return props;
+}
+
+/** −14 LUFS con pico de −1,5 dBTP en dos pasadas; la imagen se copia tal cual (ya sale en yuv420p tv). */
+async function nivelarAudio(entrada: string, salida: string): Promise<void> {
+  const filtro = "loudnorm=I=-14:TP=-1.5:LRA=11";
+  const m = await exec("ffmpeg", [
+    "-hide_banner",
+    "-nostats",
+    "-i",
+    entrada,
+    "-af",
+    `${filtro}:print_format=json`,
+    "-vn",
+    "-f",
+    "null",
+    "-",
+  ]);
+  // ffmpeg imprime la medición como un bloque JSON y después más líneas: se toma el bloque que trae «input_i».
+  const bloque = [...m.stderr.matchAll(/\{[^{}]*"input_i"[^{}]*\}/g)].pop()?.[0];
+  if (!bloque) throw new Error("ffmpeg no devolvió la medición del volumen.");
+  const datos = JSON.parse(bloque) as Record<string, string>;
+  const af = `${filtro}:measured_I=${datos.input_i}:measured_TP=${datos.input_tp}:measured_LRA=${datos.input_lra}:measured_thresh=${datos.input_thresh}:offset=${datos.target_offset}:linear=true`;
+  await exec("ffmpeg", [
+    "-y",
+    "-v",
+    "error",
+    "-i",
+    entrada,
+    "-af",
+    af,
+    "-c:v",
+    "copy",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "192k",
+    "-ar",
+    "48000",
+    "-movflags",
+    "+faststart",
+    salida,
+  ]);
+}
+
+async function principal() {
+  const args = process.argv.slice(2);
+  const rutaPlan = path.resolve(args[0] ?? "");
+  const paso = args[args.indexOf("--paso") + 1];
+  const plan = esquemaPlanExplicador.parse(JSON.parse(await readFile(rutaPlan, "utf8")));
+  const carpetaPlan = path.dirname(rutaPlan);
+  const trabajo = path.join(carpetaPlan, "trabajo", plan.archivo);
+  await mkdir(trabajo, { recursive: true });
+  const voz = await pasoVoz(plan, trabajo);
+  console.log(`voz: ${(voz.duracionMs / 1000).toFixed(1)} s · $${voz.costoUsd.toFixed(3)}`);
+  if (paso === "voz") {
+    console.log(voz.palabras.map((p) => p.t).join(" "));
+    return;
+  }
+  const { empaquetar } = await import("./render");
+  const { renderMedia, renderStill, selectComposition } = await import("@remotion/renderer");
+  const { COLOR_REMOTION, comprobarFormatoDeVideo } = await import("./formato-video");
+  const serveUrl = await empaquetar(carpetaPlan);
+  const soloFormato = args.includes("--formato") ? args[args.indexOf("--formato") + 1] : null;
+  for (const formato of plan.formatos) {
+    if (soloFormato && formato !== soloFormato) continue;
+    const props = await propsDe(plan, carpetaPlan, trabajo, voz, formato);
+    const rutaProps = path.join(trabajo, `props-${formato}.json`);
+    const textoProps = JSON.stringify(props, null, 2);
+    const igual = existsSync(rutaProps) && (await readFile(rutaProps, "utf8")) === textoProps;
+    await writeFile(rutaProps, textoProps);
+    const comp = await selectComposition({ serveUrl, id: "Explicador", inputProps: props });
+    if (paso === "cuadros") {
+      const en = (args[args.indexOf("--en") + 1] ?? "0").split(",").map(Number);
+      const dir = path.join(trabajo, `cuadros-${formato}`);
+      await mkdir(dir, { recursive: true });
+      for (const ms of en) {
+        const frame = Math.min(comp.durationInFrames - 1, Math.round((ms / 1000) * 30));
+        await renderStill({
+          composition: comp,
+          serveUrl,
+          output: path.join(dir, `${String(ms).padStart(6, "0")}.png`),
+          frame,
+          inputProps: props,
+        });
+      }
+      console.log(`cuadros en ${dir}`);
+      continue;
+    }
+    const crudo = path.join(trabajo, `${plan.archivo}-${formato}-crudo.mp4`);
+    // Si nada cambió desde el último armado, se reusa (armar tarda varios minutos).
+    if (!(igual && existsSync(crudo)))
+      await renderMedia({
+        composition: comp,
+        serveUrl,
+        codec: "h264",
+        crf: 20,
+        ...COLOR_REMOTION,
+        outputLocation: crudo,
+        inputProps: props,
+        chromiumOptions: { gl: "angle" },
+      });
+    const final = path.join(trabajo, `${plan.archivo}-${formato}.mp4`);
+    await nivelarAudio(crudo, final);
+    await comprobarFormatoDeVideo(final);
+    const peso = (await stat(final)).size / 1e6;
+    console.log(`${formato}: ${final} · ${(props.duracionMs / 1000).toFixed(1)} s · ${peso.toFixed(1)} MB`);
+  }
+}
+
+if (process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]))) {
+  principal().catch((e) => {
+    console.error(e instanceof Error ? e.message : e);
+    process.exit(1);
+  });
+}

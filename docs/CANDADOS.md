@@ -2490,3 +2490,14 @@ pruebas/podcast-estudio.test.tsx pruebas/podcast-avatares.test.ts`. Comprobado e
 <video>` tiene que decir `yuv420p,tv`.
 - **Qué NO tocar:** no quitar `COLOR_REMOTION` de un render ni el control posterior. Para recodificar a mano (cortos,
   versiones de WhatsApp) usar la herramienta o `COLOR_FFMPEG`, nunca `-pix_fmt yuv420p` solo.
+
+## C-VOZ-WINDOCE — La voz dice «Uindóse», no «Windows» (1 dic 2026)
+
+- **Qué se rompía:** en el video de la propuesta Bajaj + Divoox para Paraguay, la voz neutra leyó «Windoce» como
+  «Windows» (lo comprobó el transcriptor).
+- **Causa real:** la palabra no estaba en la lista fonética; la voz la leyó como la marca en inglés que más se le parece.
+- **Qué se hizo:** `windoce: "Uindóse"` en `FONETICA` de `compartido/pronunciacion.ts`. Los subtítulos siguen diciendo
+  «Windoce». Vale para todos los videos. Con el arreglo, el transcriptor oye «Win doce».
+- **Prueba:** `pruebas/pronunciacion.test.ts` («Divoox, de Windoce, es»). Comprobada en rojo quitando el arreglo.
+- **Cómo comprobar:** transcribir la voz de un video que nombre a Windoce; no debe aparecer «Windows».
+- **Qué NO tocar:** no escribir la forma fonética a mano en los planes: el subtítulo saldría mal.

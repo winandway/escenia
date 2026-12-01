@@ -1,0 +1,118 @@
+// El plan del formato «Explicador» (docs/EXPLICADOR.md) y la hora de cada momento: lo puro, con pruebas
+// (pruebas/explicador.test.ts). Los pasos que pagan la voz y arman el video están en explicador.ts.
+import { z } from "zod";
+import { VOCES } from "@compartido/guion";
+import { tiemposDeFrases } from "./publicidad-plan";
+import type { MomentoExplicador } from "./remotion/Explicador";
+
+export const esquemaItem = z.object({
+  texto: z.string(),
+  imagen: z.string().optional(),
+  frase: z.string().optional(),
+  valor: z.number().optional(),
+});
+const esquemaMomento = z.object({
+  frase: z.string(),
+  tipo: z.enum([
+    "foto",
+    "cifra",
+    "titulo",
+    "suma",
+    "telefono",
+    "cierre",
+    "mapa",
+    "proporcion",
+    "pasos",
+    "linea",
+    "barras",
+    "telefonos",
+  ]),
+  /** El nombre de un mapa ya proyectado en `mapa/<nombre>.json` (junto al plan). */
+  mapa: z.string().optional(),
+  resaltar: z.string().optional(),
+  punto: z.string().optional(),
+  pines: z.array(z.string()).optional(),
+  puntoTexto: z.string().optional(),
+  dibujar: z.boolean().optional(),
+  total: z.number().int().min(1).max(20).optional(),
+  resaltados: z.number().int().min(0).max(20).optional(),
+  pie: z.string().optional(),
+  imagenCierre: z.string().optional(),
+  imagen: z.string().optional(),
+  imagen2: z.string().optional(),
+  rotulo: z.string().optional(),
+  rotulo2: z.string().optional(),
+  credito: z.string().optional(),
+  titulo: z.string().optional(),
+  subtitulo: z.string().optional(),
+  valor: z.number().optional(),
+  decimales: z.number().int().min(0).max(2).optional(),
+  prefijo: z.string().optional(),
+  sufijo: z.string().optional(),
+  etiqueta: z.string().optional(),
+  fuente: z.string().optional(),
+  items: z.array(esquemaItem).optional(),
+  resultado: z.string().optional(),
+  logos: z.array(z.string()).optional(),
+  sonido: z.string().optional(),
+});
+
+export const esquemaPlanExplicador = z.object({
+  archivo: z.string().regex(/^[a-z0-9-]+$/),
+  voz: z.enum(VOCES).default("neutra"),
+  letras_por_segundo: z.number().min(9).max(16).default(13),
+  acento: z.string().default("#F20D20"),
+  oscuro: z.string().default("#101010"),
+  logo: z.string(),
+  musica: z.string().nullable().default(null),
+  musica_volumen: z.number().min(0).max(0.3).default(0.1),
+  cola_ms: z.number().min(0).max(10_000).default(4500),
+  formatos: z.array(z.enum(["9x16", "16x9"])).default(["9x16", "16x9"]),
+  partes: z.array(z.string().min(1)).min(1),
+  momentos: z.array(esquemaMomento).min(1),
+});
+export type PlanExplicador = z.infer<typeof esquemaPlanExplicador>;
+
+/**
+ * Pone hora a cada momento: entra cuando la voz dice su frase y dura hasta el siguiente. El primero empieza en 0.
+ * Si una frase no está en la voz, se dice cuál y no se arma (un momento fuera de sitio es peor que ninguno).
+ */
+export function momentosConHora(
+  plan: Pick<PlanExplicador, "momentos">,
+  palabras: { t: string; ini: number; fin: number }[],
+  duracionMs: number,
+): MomentoExplicador[] {
+  const lista = palabras.map((p) => ({
+    text: p.t,
+    startMs: p.ini,
+    endMs: p.fin,
+    timestampMs: null,
+    confidence: null,
+  }));
+  const horas = tiemposDeFrases(
+    plan.momentos.map((m) => m.frase),
+    lista,
+  );
+  const faltan = plan.momentos.filter((_, i) => horas[i] === null).map((m) => `«${m.frase}»`);
+  if (faltan.length) throw new Error(`Estas frases no están en la voz: ${faltan.join(", ")}`);
+  return plan.momentos.map((m, i) => {
+    const inicioMs = i === 0 ? 0 : Math.max(0, (horas[i] as number) - 120);
+    const siguiente = horas[i + 1];
+    const finMs = siguiente == null ? duracionMs : Math.max(inicioMs + 300, siguiente - 120);
+    const items = m.items?.map((it) => {
+      if (!it.frase) return { texto: it.texto, imagen: it.imagen, valor: it.valor };
+      const [h] = tiemposDeFrases(
+        [it.frase],
+        lista.filter((p) => p.startMs >= inicioMs),
+      );
+      if (h == null) throw new Error(`La frase «${it.frase}» del momento «${m.frase}» no está en la voz.`);
+      return { texto: it.texto, imagen: it.imagen, valor: it.valor, inicioMs: h - 80 };
+    });
+    // La frase, el sonido y el nombre del mapa son del plan, no de la plantilla.
+    const { frase, sonido, mapa, ...resto } = m;
+    void frase;
+    void sonido;
+    void mapa;
+    return { ...resto, items, inicioMs, finMs };
+  });
+}
