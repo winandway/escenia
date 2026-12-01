@@ -41,6 +41,8 @@ for (let y = 0; y < H; y++)
       m = suave(dx, 0, 40) * suave(y, cuelloHasta! - 60, cuelloHasta!);
     }
     if (g > r + 8 && g > b + 8) m = 0; // nada de una camisa verde
+    // Ni el borde verdoso o celeste de esa camisa (quedaba un filo celeste junto al cuello de la camisa nueva).
+    if (y > cuelloDesde! && g > r + 4 && b > r + 4) m = 0;
     // Debajo de la quijada, nada de la pared de la foto (clara o gris, sin color): se veía como un brillo o una raya.
     if (
       y > cuelloDesde! + 40 &&
@@ -251,6 +253,58 @@ for (let y = desde; y < gy2!; y++)
     const fuente = y >= sinCuelloDesde ? muySuave : suavizado;
     for (let q = 0; q < 3; q++) lleno[i + q] = fuente[i + q]!;
   }
+// 5) Textura: el relleno liso se veía plástico. Se le pasa el grano de SU cuello (solo lo muy fino: con más, se copiaban
+// sus arrugas repetidas; la foto menos su versión suavizada, copiado de las filas de su cuello de más arriba), un grano leve y una sombra suave hacia la tela.
+{
+  const grueso = await sharp(unido, { raw: { width: CW, height: CH, channels: 3 } })
+    .blur(1.4)
+    .removeAlpha()
+    .raw()
+    .toBuffer();
+  const alto = 70; // filas de su cuello que sirven de muestra (justo encima de donde termina)
+  const y0 = Math.max(desde, sinCuelloDesde - alto - 10);
+  // Las columnas de su cuello en la fila de muestra del medio.
+  const ym = y0 + Math.floor(alto / 2);
+  let c1 = -1;
+  let c2 = -1;
+  for (let x = gx1!; x < gx2!; x++)
+    if (alfaCabeza(x, ym) > 0.99) {
+      if (c1 < 0) c1 = x;
+      c2 = x;
+    }
+  const ancho = Math.max(1, c2 - c1 - 20);
+  let semilla = 7;
+  const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647) * 2 - 1;
+  for (let y = desde; y < gy2!; y++) {
+    let xl = -1;
+    let xr = -1;
+    for (let x = gx1!; x < gx2!; x++)
+      if (oscuro(x, y)) {
+        xl = x;
+        break;
+      }
+    for (let x = gx2! - 1; x >= gx1!; x--)
+      if (oscuro(x, y)) {
+        xr = x;
+        break;
+      }
+    if (xl < 0 || xr - xl < 40) continue;
+    for (let x = xl + 1; x < xr; x++) {
+      if (alfaCabeza(x, y) > 0.97) continue;
+      const sy = y0 + ((y - y0) % alto);
+      const sx = c1 + 10 + (Math.abs(x - c1) % ancho);
+      const fuente = (sy * CW + sx) * 3;
+      const borde = Math.min(x - xl, xr - x);
+      const sombra = 1 - 0.16 * Math.max(0, 1 - borde / 22);
+      const grano = azar() * 2.5;
+      const i = (y * CW + x) * 3;
+      for (let q = 0; q < 3; q++) {
+        const fino = (unido[fuente + q]! - grueso[fuente + q]!) * 0.8;
+        lleno[i + q] = Math.max(0, Math.min(255, Math.round((lleno[i + q]! + fino + grano) * sombra)));
+      }
+    }
+  }
+}
 await sharp(lleno, { raw: { width: CW, height: CH, channels: 3 } })
   .composite([{ input: capaCamisa, left: 0, top: 0 }])
   .png()

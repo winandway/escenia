@@ -534,6 +534,10 @@ del cuello de la camisa lo que su cuello no tapa se llena con SU cuello prolonga
 puntos hacia adentro de su borde, con sombra que crece hacia la camisa); donde su cuello ya no llega, sigue la fila de
 arriba y se suaviza fuerte. La camisa solo cuenta si es negra Y sin color (la sombra marrón del cuello generado se
 colaba por delante como si fuera camisa). Comparar el cuello a 2x antes de pagar FlashTalk.
+Además (Gerencia, 30 nov noche): el relleno liso de la V del pecho se veía plástico, así que lleva el grano fino de SU
+cuello (la foto menos su versión suavizada a 1,4; con más se copian sus arrugas) más un grano leve y una sombra hacia
+la tela. Y el borde verdoso o celeste de su camisa original se quita bajo la barbilla (dejaba un filo celeste junto
+al cuello de la camisa nueva).
 
 ## Busto de selfie sin hombros cortados (30 nov 2026, Yuswaldo)
 
