@@ -15,8 +15,8 @@
   Bobures (Commons) NO se usa: salen niños en traje de baño.
 - Entregado en Entregas → Divoox → Videos de Divoox → «6 - Lanzamiento Tucaní» (8 archivos + «Textos para
   publicar.md» + «Pueblos y fuentes.md»). Transcriptor y QR revisados; yuv420p tv. Costo: 17 ¢ de voz.
-- Pendiente de fuera: teléfono de Heriberto (si llega, se agrega y se rearma gratis con `--paso armar`),
-  confirmar EQUIPOKHX en el panel de Divoox, y Tucaní no figura en la lista de lanzamientos de divoox.com.
+- Teléfono de Heriberto agregado (0414 832 8701, de su cuenta; aún sin confirmar por código en Divoox) en ficha,
+  cierre y videos 3 y 4. EQUIPOKHX confirmado en producción por la sesión de Divoox. Tucaní se suma a la web desde Divoox.
   Publicar solo con el visto bueno de Richard, programado para el 12 de diciembre.
 
 ## 1 dic 2026 — HECHO: videos NEGROS en WhatsApp arreglados de raíz (C-COLOR-1, orden de Richard por Gerencia)
