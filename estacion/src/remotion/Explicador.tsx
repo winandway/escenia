@@ -16,87 +16,20 @@ import {
   useVideoConfig,
 } from "remotion";
 
+import {
+  cifraConPuntos,
+  gruposDeSubtitulos,
+  type ItemExplicador,
+  type MomentoExplicador,
+  type PropsExplicador,
+} from "./explicador-tipos";
+
+export type { ItemExplicador, MapaExplicador, MomentoExplicador, PropsExplicador } from "./explicador-tipos";
+
 const { fontFamily } = loadFont("normal", {
   weights: ["600", "800", "900"],
   subsets: ["latin", "latin-ext"],
 });
-
-export type ItemExplicador = { texto: string; imagen?: string; inicioMs?: number; valor?: number };
-
-export type MomentoExplicador = {
-  tipo:
-    | "foto"
-    | "cifra"
-    | "titulo"
-    | "suma"
-    | "telefono"
-    | "cierre"
-    | "mapa"
-    | "proporcion"
-    | "pasos"
-    | "linea"
-    | "barras"
-    | "telefonos";
-  inicioMs: number;
-  finMs: number;
-  imagen?: string;
-  /** Una segunda foto que se ve en mosaico con la primera (dos motos lado a lado). */
-  imagen2?: string;
-  rotulo?: string;
-  rotulo2?: string;
-  credito?: string;
-  /** Texto grande. `*palabra*` sale en el color de la marca. Un salto de línea con `\n`. */
-  titulo?: string;
-  subtitulo?: string;
-  valor?: number;
-  decimales?: number;
-  prefijo?: string;
-  sufijo?: string;
-  etiqueta?: string;
-  fuente?: string;
-  items?: ItemExplicador[];
-  resultado?: string;
-  logos?: string[];
-  /** Un mapa ya proyectado (mapa/<nombre>.json): los países como trazos SVG y los puntos con nombre. */
-  mapa?: MapaExplicador;
-  resaltar?: string;
-  punto?: string;
-  puntoTexto?: string;
-  /** Varios pines que aparecen uno tras otro (una ciudad cada uno). */
-  pines?: string[];
-  /** El mapa se dibuja desde un punto rojo (la primera vez que sale). */
-  dibujar?: boolean;
-  /** «proporcion»: cuántos íconos en total y cuántos son motos. */
-  total?: number;
-  resaltados?: number;
-  /** Texto chico al pie (créditos de las fotos en el cierre). */
-  pie?: string;
-  imagenCierre?: string;
-};
-
-export type MapaExplicador = {
-  ancho: number;
-  alto: number;
-  paises: { id: string; d: string }[];
-  puntos: Record<string, [number, number]>;
-};
-
-export type PropsExplicador = {
-  ancho: number;
-  alto: number;
-  duracionMs: number;
-  acento: string;
-  oscuro: string;
-  logo: string;
-  audio: string;
-  musica: string | null;
-  musicaVolumen: number;
-  /** Desde cuándo sube la música (el cierre). */
-  musicaSubeMs: number;
-  palabras: { t: string; ini: number; fin: number }[];
-  momentos: MomentoExplicador[];
-  efectos: { ms: number; archivo: string; volumen: number }[];
-};
 
 const FPS = 30;
 const fr = (ms: number) => Math.round((ms / 1000) * FPS);
@@ -129,16 +62,6 @@ function ConResalte({ texto, acento }: { texto: string; acento: string }) {
       ))}
     </>
   );
-}
-
-/** Miles con punto, como se escriben en Paraguay y Venezuela (7.500.000; 1,5). */
-export function cifraConPuntos(n: number, decimales = 0): string {
-  const [entero, dec] = n.toFixed(decimales).split(".");
-  const cifras = entero ?? "0";
-  const grupos: string[] = [];
-  for (let fin = cifras.length; fin > 0; fin -= 3) grupos.unshift(cifras.slice(Math.max(0, fin - 3), fin));
-  const conPuntos = grupos.join(".");
-  return dec ? `${conPuntos},${dec}` : conPuntos;
 }
 
 /** Cada momento entra de una manera distinta (golpe de zoom, de lado, de abajo, desde lejos). */
@@ -1362,22 +1285,6 @@ function Momento({ m, indice, props }: { m: MomentoExplicador; indice: number; p
       </div>
     </AbsoluteFill>
   );
-}
-
-/** Subtítulos como en CapCut: de 1 a 3 palabras, borde grueso, la que se dice salta en amarillo. */
-export function gruposDeSubtitulos(palabras: PropsExplicador["palabras"]): PropsExplicador["palabras"][] {
-  const grupos: PropsExplicador["palabras"][] = [];
-  let actual: PropsExplicador["palabras"] = [];
-  for (const p of palabras) {
-    const anterior = actual[actual.length - 1];
-    if (actual.length >= 3 || (anterior && (p.ini - anterior.fin > 280 || /[.,;:!?]$/.test(anterior.t)))) {
-      grupos.push(actual);
-      actual = [];
-    }
-    actual.push(p);
-  }
-  if (actual.length) grupos.push(actual);
-  return grupos;
 }
 
 function Subtitulos({ palabras, desdeMs }: { palabras: PropsExplicador["palabras"]; desdeMs: number }) {

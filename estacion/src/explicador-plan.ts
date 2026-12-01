@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { VOCES } from "@compartido/guion";
 import { tiemposDeFrases } from "./publicidad-plan";
-import type { MomentoExplicador } from "./remotion/Explicador";
+import type { MomentoExplicador } from "./remotion/explicador-tipos";
 
 export const esquemaItem = z.object({
   texto: z.string(),

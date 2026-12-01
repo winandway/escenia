@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { momentosConHora, esquemaPlanExplicador } from "../estacion/src/explicador-plan";
-import { cifraConPuntos, gruposDeSubtitulos } from "../estacion/src/remotion/Explicador";
+import { cifraConPuntos, gruposDeSubtitulos } from "../estacion/src/remotion/explicador-tipos";
 
 // El formato «Explicador» (docs/EXPLICADOR.md): cada momento entra cuando la voz dice su frase.
 const palabras = [

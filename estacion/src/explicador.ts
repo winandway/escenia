@@ -14,7 +14,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { generarVoz } from "./voz";
 import { esquemaPlanExplicador, momentosConHora, type PlanExplicador } from "./explicador-plan";
-import type { MapaExplicador, PropsExplicador } from "./remotion/Explicador";
+import type { MapaExplicador, PropsExplicador } from "./remotion/explicador-tipos";
 
 const exec = promisify(execFile);
 const aqui = path.dirname(new URL(import.meta.url).pathname);
