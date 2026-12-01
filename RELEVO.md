@@ -2,6 +2,23 @@
 
 > Lo escribe la sesión que se cierra por tamaño; lo lee primero la sesión nueva.
 
+## 1 dic 2026 — HECHO: campaña de lanzamiento en TUCANÍ con Heriberto Montes, 4 videos (orden de Richard por Gerencia)
+
+- Planes en publicidad/divoox/tucani/: plan-1-clientes-5-dolares, plan-2-clientes-envios, plan-3-mototaxistas-unete,
+  plan-4-mototaxistas-heriberto (diseño pizarra SIN presentador para ahorrar; voces venezolano/venezolana; salsa,
+  mambo, cumbia y vallenato). Duraciones 26,8 · 25,4 · 33,6 · 27,8 s.
+- Gráficos propios en tucani/graficos/: mapa real de OSM del sur del Lago (dibujar-sur-del-lago.py: el Lago relleno,
+  ríos como líneas; datos 1 dic 22:25 UTC), lista de pueblos, ficha de Heriberto (HM, EQUIPOKHX, SIN teléfono:
+  hay un <!--TEL--> en equipo.html y cierre.html para ponerlo), regalo 5 $ «viaje o envío», pasos del lanzamiento
+  y cierre con QR a divoox.com/join/EQUIPOKHX. Registro con EQUIPOKHX en pantallas/registro-codigo-equipokhx.png.
+- Tucanizón y Caño Zancudo no están en OSM ni en la web: van en la voz y en la lista, no en el mapa. La foto de
+  Bobures (Commons) NO se usa: salen niños en traje de baño.
+- Entregado en Entregas → Divoox → Videos de Divoox → «6 - Lanzamiento Tucaní» (8 archivos + «Textos para
+  publicar.md» + «Pueblos y fuentes.md»). Transcriptor y QR revisados; yuv420p tv. Costo: 17 ¢ de voz.
+- Pendiente de fuera: teléfono de Heriberto (si llega, se agrega y se rearma gratis con `--paso armar`),
+  confirmar EQUIPOKHX en el panel de Divoox, y Tucaní no figura en la lista de lanzamientos de divoox.com.
+  Publicar solo con el visto bueno de Richard, programado para el 12 de diciembre.
+
 ## 1 dic 2026 — HECHO: videos NEGROS en WhatsApp arreglados de raíz (C-COLOR-1, orden de Richard por Gerencia)
 
 - Causa: Remotion sacaba yuvj420p (rango completo); WhatsApp y muchos Android lo ven negro. Motor arreglado
