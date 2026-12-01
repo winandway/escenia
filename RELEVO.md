@@ -2,6 +2,15 @@
 
 > Lo escribe la sesión que se cierra por tamaño; lo lee primero la sesión nueva.
 
+## 30 nov 2026, noche — HECHO: tutorial en bloques de Divoox Driver REHECHO (orden de Gerencia)
+
+- Moto nueva en las seis escenas con moto: genérica, blanca con franja roja, sin cromo ni parrilla (la roja de faro
+  redondo, cromo y parrilla copiaba el modelo de la marca vetada). Escena opcional nueva «Únete al equipo de tu Gerente
+  de Zona» (código de ejemplo EQUIPO01 en «Código de invitación», entra directo). Fuera «Mi línea» y «Mi equipo e
+  invitaciones» del perfil; «Carlos Vera» → «Carlos Rivas». Detalle en encargos/divoox-tutorial-bloques/PRODUCCION.md.
+- 98,2 s; 81 MB y WhatsApp 18,3 MB. Lo viejo en «version anterior»; cuadros en «cuadros para revisar». Costo 22 ¢.
+- Espera la revisión de Gerencia antes de publicar.
+
 ## 30 nov 2026, noche — HECHO: Yuswaldo CON CUERPO del guion vigente, con costura invisible del cuello (orden de Richard por Gerencia)
 
 - El aprobado por el dueño sigue igual: «video lineas para Yusbaldo» (busto, invitación + lanzamiento). NO se tocó.
