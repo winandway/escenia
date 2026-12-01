@@ -65,6 +65,18 @@ for (let y = 0; y < H; y++)
     }
   }
 const tonoCara = piel.map((c) => c / Math.max(1, cuenta));
+// El borde de la foto en el cuello trae un halo (gris o claro): se come 4 puntos de borde por lado, y ese hueco lo
+// llena después la prolongación de su propio cuello (paso 4).
+{
+  const alfa = Uint8Array.from({ length: W * H }, (_, k) => d[k * 4 + 3]!);
+  for (let y = cuelloDesde! + 40; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      let min = 255;
+      for (let dx = -4; dx <= 4; dx++)
+        min = Math.min(min, alfa[y * W + Math.max(0, Math.min(W - 1, x + dx))]!);
+      if (min < 128) d[(y * W + x) * 4 + 3] = 0;
+    }
+}
 const cabeza = await sharp(d, { raw: { width: W, height: H, channels: 4 } })
   .resize(Math.round(W * s!))
   .png()
@@ -97,7 +109,9 @@ for (let y = 0; y < CH; y++)
 const fondo = [0, 1, 2].map((k) => c[(Math.round(gy1! * 0.5) * CW + 20) * 3 + k]!);
 const oscuro = (x: number, y: number) => {
   const i = (y * CW + x) * 3;
-  return 0.3 * c[i]! + 0.59 * c[i + 1]! + 0.11 * c[i + 2]! < 45;
+  // La camisa negra: oscura Y sin color. La sombra marrón del cuello generado no es camisa (se colaba por delante).
+  const [r, g, b] = [c[i]!, c[i + 1]!, c[i + 2]!];
+  return 0.3 * r + 0.59 * g + 0.11 * b < 45 && Math.max(r, g, b) - Math.min(r, g, b) < 22;
 };
 for (let y = gy1!; y < gy2!; y++) {
   // Dentro del cuello de la camisa (entre su lado izquierdo y el derecho) va su piel: si no, queda una rendija
@@ -134,17 +148,111 @@ for (let y = 0; y < CH; y++)
     capa[o] = c[i]!;
     capa[o + 1] = c[i + 1]!;
     capa[o + 2] = c[i + 2]!;
-    capa[o + 3] = y > camisaDesde! - 15 && lum < 45 ? 255 : 0;
+    capa[o + 3] = y > camisaDesde! - 15 && lum < 45 && oscuro(x, y) ? 255 : 0;
   }
 const capaCamisa = await sharp(capa, { raw: { width: CW, height: CH, channels: 4 } })
   .blur(0.8)
   .png()
   .toBuffer();
-await sharp(c, { raw: { width: CW, height: CH, channels: 3 } })
-  .composite([
-    { input: cabeza, left: left!, top: top! },
-    { input: capaCamisa, left: 0, top: 0 },
-  ])
+// 4) Costura invisible: se pega la cabeza y, dentro del cuello de la camisa, lo que su cuello no tapa se llena con
+// SU cuello prolongado hacia los lados (el color de su borde, fila por fila) y oscurecido hacia la camisa, como la
+// sombra natural de un cuello. Así no queda borde, halo ni otro tono (Richard, 30 nov 2026: «el pescuezo»).
+const cabezaRaw = await sharp(cabeza).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+const HW = cabezaRaw.info.width;
+const HH = cabezaRaw.info.height;
+const alfaCabeza = (x: number, y: number) => {
+  const hx = x - left!;
+  const hy = y - top!;
+  if (hx < 0 || hy < 0 || hx >= HW || hy >= HH) return 0;
+  return cabezaRaw.data[(hy * HW + hx) * 4 + 3]! / 255;
+};
+const unido = await sharp(c, { raw: { width: CW, height: CH, channels: 3 } })
+  .composite([{ input: cabeza, left: left!, top: top! }])
+  .removeAlpha()
+  .raw()
+  .toBuffer();
+if (unido.length !== CW * CH * 3)
+  throw new Error(`La unión salió con ${unido.length / (CW * CH)} canales; se esperaban 3.`);
+const lleno = Buffer.from(unido);
+const desde = Math.max(camisaDesde! - 40, top! + Math.round(cuelloDesde! * s!));
+let sinCuelloDesde = gy2!; // la primera fila donde su cuello ya no llega (de ahí para abajo, relleno vertical)
+for (let y = desde; y < gy2!; y++) {
+  // Los dos lados del cuello de la camisa en esta fila (o el fondo si todavía no hay camisa).
+  let xl = -1;
+  let xr = -1;
+  for (let x = gx1!; x < gx2!; x++)
+    if (oscuro(x, y)) {
+      xl = x;
+      break;
+    }
+  for (let x = gx2! - 1; x >= gx1!; x--)
+    if (oscuro(x, y)) {
+      xr = x;
+      break;
+    }
+  if (xl < 0 || xr - xl < 40) continue;
+  // Su cuello en esta fila: de dónde a dónde la cabeza pegada tapa del todo.
+  let nl = -1;
+  let nr = -1;
+  for (let x = xl; x <= xr; x++)
+    if (alfaCabeza(x, y) > 0.97) {
+      if (nl < 0) nl = x;
+      nr = x;
+    }
+  if (nl < 0) {
+    sinCuelloDesde = Math.min(sinCuelloDesde, y);
+    // Su cuello ya no llega a esta fila: sigue el de la fila de arriba, un poco más en sombra (sin franja).
+    for (let x = xl + 1; x < xr; x++) {
+      const i = (y * CW + x) * 3;
+      const arriba = ((y - 1) * CW + x) * 3;
+      for (let q = 0; q < 3; q++) lleno[i + q] = Math.round(lleno[arriba + q]! * 0.998);
+    }
+    continue;
+  }
+  const tono = (desdeX: number, paso: number) => {
+    const t = [0, 0, 0];
+    for (let k = 6; k < 14; k++) {
+      const i = (y * CW + desdeX + paso * k) * 3;
+      for (let q = 0; q < 3; q++) t[q] += unido[i + q]! / 8;
+    }
+    return t;
+  };
+  const izq = tono(nl, 1);
+  const der = tono(nr, -1);
+  for (let x = xl + 1; x < xr; x++) {
+    const a0 = alfaCabeza(x, y);
+    if (a0 > 0.97) continue;
+    // El borde semitransparente de la foto trae su raya oscura: pesa poco en la mezcla.
+    const a = a0 < 0.6 ? 0 : (a0 - 0.6) / 0.37;
+    const lado = x < nl ? izq : der;
+    const lejos = x < nl ? nl - x : x - nr;
+    const sombra = 1 - Math.min(0.22, lejos * 0.006);
+    const i = (y * CW + x) * 3;
+    for (let q = 0; q < 3; q++) lleno[i + q] = Math.round(unido[i + q]! * a + lado[q]! * sombra * (1 - a));
+  }
+}
+const suavizado = await sharp(lleno, { raw: { width: CW, height: CH, channels: 3 } })
+  .blur(1.2)
+  .removeAlpha()
+  .raw()
+  .toBuffer();
+const muySuave = await sharp(lleno, { raw: { width: CW, height: CH, channels: 3 } })
+  .blur(5)
+  .removeAlpha()
+  .raw()
+  .toBuffer();
+// El suavizado solo en la franja del cuello (no en la cara ni en la camisa).
+for (let y = desde; y < gy2!; y++)
+  for (let x = gx1!; x < gx2!; x++) {
+    const a = alfaCabeza(x, y);
+    if (a > 0.97 || oscuro(x, y)) continue;
+    const i = (y * CW + x) * 3;
+    // Donde el relleno es vertical (debajo de su cuello) va más suave: si no, se ven rayitas.
+    const fuente = y >= sinCuelloDesde ? muySuave : suavizado;
+    for (let q = 0; q < 3; q++) lleno[i + q] = fuente[i + q]!;
+  }
+await sharp(lleno, { raw: { width: CW, height: CH, channels: 3 } })
+  .composite([{ input: capaCamisa, left: 0, top: 0 }])
   .png()
   .toFile(salida);
 console.log(

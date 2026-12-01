@@ -529,6 +529,12 @@ Herramienta: `estacion/herramientas/cabeza-sobre-cuerpo.mts` (uso en su cabecera
 de la cabeza los puntos de pared (claros o grises) debajo de la barbilla. Sin eso, a los lados del cuello quedaba una
 franja naranja y un brillo claro (lo vio Richard el 29 nov 2026): mirar SIEMPRE el cuello de cerca antes de animar.
 
+**Costura invisible (30 nov 2026):** el borde de la foto en el cuello se come 4 puntos por lado (traía halo), y dentro
+del cuello de la camisa lo que su cuello no tapa se llena con SU cuello prolongado fila por fila (el color de 6 a 14
+puntos hacia adentro de su borde, con sombra que crece hacia la camisa); donde su cuello ya no llega, sigue la fila de
+arriba y se suaviza fuerte. La camisa solo cuenta si es negra Y sin color (la sombra marrón del cuello generado se
+colaba por delante como si fuera camisa). Comparar el cuello a 2x antes de pagar FlashTalk.
+
 ## Busto de selfie sin hombros cortados (30 nov 2026, Yuswaldo)
 
 Cuando el presentador es la selfie de busto del cliente, la foto corta los hombros en recto. Después de
