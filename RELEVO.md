@@ -2,6 +2,16 @@
 
 > Lo escribe la sesión que se cierra por tamaño; lo lee primero la sesión nueva.
 
+## 1 dic 2026 — HECHO: videos NEGROS en WhatsApp arreglados de raíz (C-COLOR-1, orden de Richard por Gerencia)
+
+- Causa: Remotion sacaba yuvj420p (rango completo); WhatsApp y muchos Android lo ven negro. Motor arreglado
+  (estacion/src/formato-video.ts, en todos los renders + control que para si sale mal; prueba en rojo).
+- Recodificados 22 entregados: Yuswaldo líneas (busto y con cuerpo, 8), equipo de Yuswaldo (4), clientes Ciudad
+  Guayana (8) y campaña Meta (2). Lo anterior en «version anterior (negro en WhatsApp)» de cada carpeta. Sanos:
+  El Vigía, socios (obsoletos), Docs, Ica y el tutorial en bloques.
+- OJO al cortar a mano: usar estacion/herramientas/recodificar-color.sh (o COLOR_FFMPEG); `-pix_fmt yuv420p` solo
+  deja el rango completo.
+
 ## 30 nov 2026, noche — HECHO: tutorial en bloques de Divoox Driver REHECHO (orden de Gerencia)
 
 - Moto nueva en las seis escenas con moto: genérica, blanca con franja roja, sin cromo ni parrilla (la roja de faro

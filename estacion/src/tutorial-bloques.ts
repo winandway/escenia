@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { bundle } from "@remotion/bundler";
 import { openBrowser, renderMedia, renderStill, selectComposition } from "@remotion/renderer";
+import { COLOR_REMOTION } from "./formato-video";
 import {
   cambiosDelPlan,
   efectosDelPlan,
@@ -87,7 +88,7 @@ async function video(carpeta: string) {
     serveUrl,
     codec: "h264",
     crf: 16,
-    pixelFormat: "yuv420p",
+    ...COLOR_REMOTION,
     muted: true,
     outputLocation: out,
     inputProps: props,

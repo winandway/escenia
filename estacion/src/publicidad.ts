@@ -1102,6 +1102,7 @@ export async function pasoArmar(
   );
   const { empaquetar } = await import("./render");
   const { renderMedia, selectComposition } = await import("@remotion/renderer");
+  const { COLOR_REMOTION, comprobarFormatoDeVideo } = await import("./formato-video");
   const serveUrl = await empaquetar(publica);
   const comp = await selectComposition({ serveUrl, id: "Publicidad", inputProps: props });
   if (cuadros) {
@@ -1120,9 +1121,11 @@ export async function pasoArmar(
     composition: comp,
     serveUrl,
     codec: "h264",
+    ...COLOR_REMOTION,
     outputLocation: salida,
     inputProps: props,
   });
+  await comprobarFormatoDeVideo(salida);
   // La voz, la música, el sonido del video y los efectos juntos pueden pasar del tope: un limitador
   // suave sobre los picos sueltos (no cambia cómo suena) y la imagen tal cual.
   const picos = await exec("ffmpeg", [

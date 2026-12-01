@@ -245,6 +245,7 @@ async function armarProps(rutaPlan: string, formato: "9x16" | "4x5") {
 async function pasoArmar(rutaPlan: string, formatos: ("9x16" | "4x5")[], cuadros: number[] | null) {
   const { empaquetar } = await import("./render");
   const { renderMedia, renderStill, selectComposition } = await import("@remotion/renderer");
+  const { COLOR_REMOTION, COLOR_FFMPEG, comprobarFormatoDeVideo } = await import("./formato-video");
   for (const formato of formatos) {
     const { props, publica, trabajo, plan, carpeta } = await armarProps(rutaPlan, formato);
     const serveUrl = await empaquetar(publica);
@@ -271,6 +272,7 @@ async function pasoArmar(rutaPlan: string, formatos: ("9x16" | "4x5")[], cuadros
       serveUrl,
       codec: "h264",
       crf: 16,
+      ...COLOR_REMOTION,
       outputLocation: crudo,
       inputProps: props,
     });
@@ -302,8 +304,8 @@ async function pasoArmar(rutaPlan: string, formatos: ("9x16" | "4x5")[], cuadros
       "libx264",
       "-profile:v",
       "high",
-      "-pix_fmt",
-      "yuv420p",
+      // C-COLOR-1: rango limitado; con «-pix_fmt yuv420p» solo, ffmpeg dejaba la marca de rango completo (negro en WhatsApp).
+      ...COLOR_FFMPEG,
       "-r",
       "30",
       // 10 Mbps parejos (el encargo pide de 8 a 12): con tasa media, el cierre quieto la bajaba a 7.
@@ -329,6 +331,7 @@ async function pasoArmar(rutaPlan: string, formatos: ("9x16" | "4x5")[], cuadros
       "+faststart",
       salida,
     ]);
+    await comprobarFormatoDeVideo(salida);
     console.log(`Listo ${formato}: ${salida} · ${(await duracionSeg(salida)).toFixed(1)} s`);
   }
 }

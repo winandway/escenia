@@ -252,6 +252,7 @@ async function pasoArmar(plan: PlanMonigotes, carpeta: string) {
   await writeFile(path.join(carpeta, "props.json"), JSON.stringify(props, null, 2));
   const { empaquetar } = await import("./render");
   const { renderMedia, selectComposition } = await import("@remotion/renderer");
+  const { COLOR_REMOTION, comprobarFormatoDeVideo } = await import("./formato-video");
   const serveUrl = await empaquetar(publica);
   const comp = await selectComposition({ serveUrl, id: "Monigotes", inputProps: props });
   const salida = path.join(carpeta, "video-final.mp4");
@@ -259,6 +260,7 @@ async function pasoArmar(plan: PlanMonigotes, carpeta: string) {
     composition: comp,
     serveUrl,
     codec: "h264",
+    ...COLOR_REMOTION,
     outputLocation: salida,
     inputProps: props,
     onProgress: ({ progress }) => {
@@ -266,6 +268,7 @@ async function pasoArmar(plan: PlanMonigotes, carpeta: string) {
         process.stdout.write(`\r  armando ${Math.round(progress * 100)} %`);
     },
   });
+  await comprobarFormatoDeVideo(salida);
   console.log(`\nListo: ${salida}`);
 }
 

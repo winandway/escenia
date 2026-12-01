@@ -2470,3 +2470,23 @@ pruebas/podcast-estudio.test.tsx pruebas/podcast-avatares.test.ts`. Comprobado e
   siguen en las tomas siguientes. La copia vieja del mapa de IA que quedaba en la carpeta de trabajo del primer
   borrador se mandó a la papelera. Cómo comprobar: abrir `graficos/mapa-real-osm.png` al lado de openstreetmap.org
   en 8.31 N, 62.70 O.
+
+## C-COLOR-1 — Todo video sale en yuv420p de rango limitado y BT.709 (1 dic 2026)
+
+- **Qué se rompió:** los videos de Yuswaldo, compartidos por WhatsApp, se veían NEGROS (lo vio Richard). También
+  tenían el mismo formato los cuatro de clientes de Ciudad Guayana, el video del equipo de Yuswaldo y la campaña Meta.
+- **Causa real:** `renderMedia` de Remotion sin `pixelFormat` ni `colorSpace` sacaba «yuvj420p» (rango completo,
+  el de JPEG). WhatsApp y muchos Android lo muestran negro. Y en ffmpeg, `-pix_fmt yuv420p` solo NO lo arregla:
+  deja la marca de rango completo (las versiones de WhatsApp heredaban el fallo). El decodificador de Apple sí los
+  muestra, por eso en la Mac se veían bien.
+- **Qué se hizo:** `estacion/src/formato-video.ts`: `COLOR_REMOTION` (yuv420p, bt709) en todos los `renderMedia`
+  (render, publicidad, campaña, monigotes, tutorial en bloques), `COLOR_FFMPEG` (pasa de rango completo a
+  limitado y marca BT.709) en la entrega de la campaña, y `comprobarFormatoDeVideo` después de cada render: si un
+  video sale yuvj, yuv444 o de rango completo, el motor para con error. Los 22 entregados con el fallo se
+  recodificaron con `estacion/herramientas/recodificar-color.sh` (WhatsApp en perfil Main); los anteriores
+  quedaron en «version anterior (negro en WhatsApp)».
+- **Prueba:** `pruebas/formato-video.test.ts` (comprobada en rojo: con solo `-pix_fmt yuv420p` falla).
+- **Cómo comprobar:** `ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt,color_range -of csv=p=0
+<video>` tiene que decir `yuv420p,tv`.
+- **Qué NO tocar:** no quitar `COLOR_REMOTION` de un render ni el control posterior. Para recodificar a mano (cortos,
+  versiones de WhatsApp) usar la herramienta o `COLOR_FFMPEG`, nunca `-pix_fmt yuv420p` solo.
