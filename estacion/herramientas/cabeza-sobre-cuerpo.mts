@@ -101,13 +101,51 @@ for (let y = camisaDesde!; y < CH; y++)
       cuentaCuerpo++;
     }
   }
-const ganancia = tonoCara.map((t, k) => t / Math.max(1, pielCuerpo[k]! / Math.max(1, cuentaCuerpo)));
-for (let y = 0; y < CH; y++)
-  for (let x = 0; x < CW; x++) {
-    const i = (y * CW + x) * 3;
-    if (y > gy1! - 200 && esPiel(c[i]!, c[i + 1]!, c[i + 2]!))
-      for (let k = 0; k < 3; k++) c[i + k] = Math.min(255, Math.round(c[i + k]! * ganancia[k]!));
-  }
+// La piel del cuerpo (cuello, brazos y manos) al tono de su cara, PAREJA. Antes se multiplicaba cada canal solo en los
+// puntos que parecían piel: los brillos quedaban grises y blanquecinos, a parches, y Richard vio que a las manos «se
+// les cae la pintura» (30 nov 2026). Ahora cada punto guarda su luz (la textura, las venas, los pelos) y toma el color
+// de su cara (75 %) con un poco del suyo (25 %), y la zona de piel va con borde suave, sin saltos entre un punto y otro.
+{
+  const lum = (r: number, g: number, b: number) => 0.3 * r + 0.59 * g + 0.11 * b;
+  const lCara = lum(tonoCara[0]!, tonoCara[1]!, tonoCara[2]!);
+  const media = pielCuerpo.map((v) => v / Math.max(1, cuentaCuerpo));
+  const lCuerpo = lum(media[0]!, media[1]!, media[2]!);
+  const escala = Math.min(1.25, Math.max(0.8, lCara / Math.max(1, lCuerpo)));
+  // Zona de piel: con color cálido (rojo sobre azul) y color de verdad (la pared clara también es tibia y se teñía);
+  // ni camisa negra ni fondo gris. Luego se agranda y suaviza.
+  const zona = Buffer.alloc(CW * CH);
+  for (let y = Math.max(0, gy1! - 200); y < CH; y++)
+    for (let x = 0; x < CW; x++) {
+      const i = (y * CW + x) * 3;
+      const [r, g, b] = [c[i]!, c[i + 1]!, c[i + 2]!];
+      if (r > b + 12 && r >= g && lum(r, g, b) > 35 && Math.max(r, g, b) - Math.min(r, g, b) > 20)
+        zona[y * CW + x] = 255;
+    }
+  const zonaSuave = await sharp(zona, { raw: { width: CW, height: CH, channels: 1 } })
+    .dilate(2)
+    .blur(2.5)
+    .extractChannel(0)
+    .raw()
+    .toBuffer();
+  // Un canal por punto: si sharp devuelve más, la zona sale corrida y tiñe la pared en vez de la piel.
+  if (zonaSuave.length !== CW * CH)
+    throw new Error(`La zona de piel salió con ${zonaSuave.length / (CW * CH)} canales.`);
+  for (let y = 0; y < CH; y++)
+    for (let x = 0; x < CW; x++) {
+      const m = zonaSuave[y * CW + x]! / 255;
+      if (m <= 0.01) continue;
+      const i = (y * CW + x) * 3;
+      const [r, g, b] = [c[i]!, c[i + 1]!, c[i + 2]!];
+      const l = lum(r, g, b);
+      const l2 = Math.min(250, l * escala);
+      for (let k = 0; k < 3; k++) {
+        const propio = l > 1 ? c[i + k]! / l : 1;
+        const deLaCara = tonoCara[k]! / lCara;
+        const nuevo = l2 * (0.75 * deLaCara + 0.25 * propio);
+        c[i + k] = Math.max(0, Math.min(255, Math.round(c[i + k]! * (1 - m) + nuevo * m)));
+      }
+    }
+}
 const fondo = [0, 1, 2].map((k) => c[(Math.round(gy1! * 0.5) * CW + 20) * 3 + k]!);
 const oscuro = (x: number, y: number) => {
   const i = (y * CW + x) * 3;
@@ -309,6 +347,4 @@ await sharp(lleno, { raw: { width: CW, height: CH, channels: 3 } })
   .composite([{ input: capaCamisa, left: 0, top: 0 }])
   .png()
   .toFile(salida);
-console.log(
-  `listo ${salida} · tono de la cara ${tonoCara.map(Math.round).join(",")} · ganancia ${ganancia.map((g) => g.toFixed(2)).join(",")}`,
-);
+console.log(`listo ${salida} · tono de la cara ${tonoCara.map(Math.round).join(",")}`);
