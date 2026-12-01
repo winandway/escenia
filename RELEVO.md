@@ -13,6 +13,11 @@
 - Revisado: cuello cada medio segundo en los dos tramos hablando (40 cuadros), antes y después; QR leído en los cuatro.
 - Entregado en «video lineas para Yusbaldo/con cuerpo (para revisar)»: principal 34,2 s (17 MB; WhatsApp 3,5 MB) y
   30 s (14 MB; WhatsApp 3,1 MB), más tres imágenes del cuello. Costo 43,4 ¢ (FlashTalk). Espera visto bueno de Richard.
+- 30 nov, noche (Gerencia): la V del pecho tenía relleno liso (plástico) y había un filo celeste junto al cuello de
+  la camisa (borde verdoso de su camisa original). Arreglado en la herramienta (grano fino de su cuello, sombra hacia
+  la tela, sin borde celeste), re-animado (43,4 ¢) y reemplazado; lo anterior en «con cuerpo (para revisar)/version
+  anterior». Revisado cada medio segundo. Richard autorizó publicarlo «si sale bien»: escenia-metricool lo programa el
+  miércoles 2 dic en las 4 redes (el de busto salió el 30 nov).
 
 ## 30 nov 2026 — HECHO: piloto de CAMPAÑA META «Se acabó el regateo» (orden de Richard por Gerencia)
 
