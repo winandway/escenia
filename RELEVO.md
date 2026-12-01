@@ -18,6 +18,10 @@
   la tela, sin borde celeste), re-animado (43,4 ¢) y reemplazado; lo anterior en «con cuerpo (para revisar)/version
   anterior». Revisado cada medio segundo. Richard autorizó publicarlo «si sale bien»: escenia-metricool lo programa el
   miércoles 2 dic en las 4 redes (el de busto salió el 30 nov).
+- 30 nov, más tarde (Richard): las manos tenían manchas claras («se le cae la pintura»). Tono de piel rehecho en la
+  herramienta (luz propia + color de la cara, zona con borde suave), re-animado (43,4 ¢) y reemplazado; lo anterior
+  en «version anterior (manos manchadas)». Manos revisadas cada medio segundo. Metricool en PAUSA hasta que Gerencia
+  lo revise (avisado a escenia-metricool).
 
 ## 30 nov 2026 — HECHO: piloto de CAMPAÑA META «Se acabó el regateo» (orden de Richard por Gerencia)
 

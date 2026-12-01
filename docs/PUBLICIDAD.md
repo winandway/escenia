@@ -538,6 +538,11 @@ Además (Gerencia, 30 nov noche): el relleno liso de la V del pecho se veía pl�
 cuello (la foto menos su versión suavizada a 1,4; con más se copian sus arrugas) más un grano leve y una sombra hacia
 la tela. Y el borde verdoso o celeste de su camisa original se quita bajo la barbilla (dejaba un filo celeste junto
 al cuello de la camisa nueva).
+Manos y brazos (Richard, 30 nov noche: «se le cae la pintura de la piel»): multiplicar cada canal solo en los puntos
+que parecían piel dejaba los brillos grises y blanquecinos a parches. Ahora cada punto guarda su luz y toma el color de
+la cara (75 %) con un poco del suyo, dentro de una zona de piel con borde suave. OJO: la zona suavizada se saca con
+`extractChannel(0)`; sin eso, sharp devolvía varios canales, la zona salía corrida y teñía la pared (hay un error
+explícito si vuelve a pasar).
 
 ## Busto de selfie sin hombros cortados (30 nov 2026, Yuswaldo)
 
