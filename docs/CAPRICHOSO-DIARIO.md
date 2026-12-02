@@ -1,0 +1,30 @@
+# Caprichoso TV: un video por día
+
+Orden de Richard del 2 dic 2026 (vía Gerencia, y su «sí, publica» en el chat de Escenia): cada día un video
+vertical de alrededor de un minuto sobre música (historias de canciones, récords, biografías), barato, que enganche
+desde el primer segundo, programado en Metricool (marca Caprichoso TV, la de la zorrita: Facebook Reel, Instagram
+Reel, TikTok y YouTube Short) a las 9:00 de Michigan del día siguiente. Richard no necesita verlo.
+
+## Cómo se hace
+
+1. Tema nuevo que no esté en la lista de abajo, con cifras de fuentes serias (Billboard, prensa grande, Wikipedia
+   como apoyo). Nada inventado.
+2. Fotos libres de Wikimedia Commons con autor y licencia, comprobadas por su fuente (el archivo nombra a la
+   persona). Nada de dibujos de fans ni logos de otros canales.
+3. Plan en `publicidad/caprichoso/<tema>/plan-<tema>.json` con el formato Explicador (`docs/EXPLICADOR.md`),
+   copiando el de `publicidad/caprichoso/dtmf/`: voz «neutra», música de bombo y bajo si no hay pista del género,
+   hueco de 5 s tras nombrar la canción, cierre «SUSCRÍBETE» con la pregunta para comentarios.
+4. `--paso voz`, `--paso cuadros` (revisar), `--paso armar`; copia liviana de menos de 10 MB para Metricool.
+5. Entrega en Documentos → Entregas → Motor-Escenia → Caprichoso TV → «<fecha> <tema>», con «Textos-por-red.md».
+6. Metricool: marca Caprichoso TV → Crear publicación → las cuatro redes (FB Reel, IG Reel, TikTok, YT Short) →
+   subir el video → «Editar por red social» con texto y hashtags propios de cada red → YouTube: título, «No es para
+   niños», categoría Música → fecha del día siguiente 9:00 (America/Detroit) → Programar.
+7. Anotar la fila en la lista de abajo y avisar a Gerencia en una línea.
+
+Costo esperado: unos 7 centavos de voz por video.
+
+## Temas ya hechos (no repetir)
+
+| Fecha de salida | Tema                                                                                    | Archivo                     |
+| --------------- | --------------------------------------------------------------------------------------- | --------------------------- |
+| 3 dic 2026 9:00 | «DtMF» de Bad Bunny le quitó a «Despacito» el récord de semanas en el número uno latino | publicidad/caprichoso/dtmf/ |
