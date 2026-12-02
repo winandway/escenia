@@ -1442,7 +1442,8 @@ function estadoDe(
   const escala = vertical ? 1.5 : 1.45;
   const arriba = vertical ? 1000 : 30; // dónde queda su cabeza (en puntos del cuadro)
   const y = arriba - (height - alto * escala);
-  return { escala, x: 0, y: Math.max(0, y), giro: 0, luz: 1 };
+  // Al agrandarse desde los pies crece hacia los dos lados: se mete hacia adentro lo que crece hacia su borde.
+  return { escala, x: -signo * (escala - 1) * alto * 0.33, y: Math.max(0, y), giro: 0, luz: 1 };
 }
 
 function Presentadores({
@@ -1511,27 +1512,19 @@ function Presentadores({
               alignItems: "flex-end",
             }}
           >
-            {/* Su foto quieta siempre debajo: el primer cuadro de un clip puede venir vacío y la persona no
-                debe desaparecer ni un instante al cambiar de línea. */}
-            <Img
-              src={staticFile(p.imagen)}
-              style={{
-                height: alto,
-                width: "auto",
-                display: "block",
-                position: clip ? "absolute" : "relative",
-                bottom: 0,
-                [izquierda ? "left" : "right"]: 0,
-              }}
-            />
+            {/* Su foto quieta cuando escucha y en los dos primeros cuadros de su clip (que pueden venir vacíos);
+                después, solo el clip. Nunca las dos a la vez: así no desaparece ni se ve doble al cambiar de línea. */}
+            {!clip || !turno || f < fr(turno.inicioMs) + 2 ? (
+              <Img src={staticFile(p.imagen)} style={{ height: alto, width: "auto", display: "block" }} />
+            ) : null}
             {clip && turno ? (
-              <Sequence from={fr(turno.inicioMs)} layout="none">
+              <Sequence from={fr(turno.inicioMs) + 2} layout="none">
                 <OffthreadVideo
                   src={staticFile(clip)}
                   transparent
                   muted
-                  startFrom={fr(turno.recorteMs ?? 0)}
-                  style={{ height: alto, width: "auto", position: "relative" }}
+                  startFrom={fr(turno.recorteMs ?? 0) + 2}
+                  style={{ height: alto, width: "auto" }}
                 />
               </Sequence>
             ) : null}
