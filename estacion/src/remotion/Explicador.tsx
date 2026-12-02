@@ -1439,11 +1439,11 @@ function estadoDe(
     return { escala: 1.12, x: -signo * width * (vertical ? 0.18 : 0.06), y: 0, giro: 0, luz: 1 };
   // «medio»: de la cintura para arriba. Se agranda desde los pies y se baja hasta que la cabeza queda arriba,
   // sin correrlo hacia el borde (así quedaba cortado).
-  const escala = vertical ? 1.5 : 1.45;
+  const escala = vertical ? 1.5 : 1.32;
   const arriba = vertical ? 1000 : 30; // dónde queda su cabeza (en puntos del cuadro)
   const y = arriba - (height - alto * escala);
   // Al agrandarse desde los pies crece hacia los dos lados: se mete hacia adentro lo que crece hacia su borde.
-  return { escala, x: -signo * (escala - 1) * alto * 0.33, y: Math.max(0, y), giro: 0, luz: 1 };
+  return { escala, x: -signo * (escala - 1) * alto * 0.22, y: Math.max(0, y), giro: 0, luz: 1 };
 }
 
 function Presentadores({
