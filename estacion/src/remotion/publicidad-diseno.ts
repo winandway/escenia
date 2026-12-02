@@ -305,10 +305,13 @@ export const ZONA_PUBLICIDAD = {
     /** Cuánto entra su cuerpo sobre el teléfono (la de espaldas más, como quien toca la pizarra). */
     solape: 110,
     solapeQuieta: 170,
-    /** Con la figura «entera», lo más que puede entrar sobre el teléfono antes de achicarla. */
-    solapeEntera: 220,
-    /** Con la figura «entera», lo más cerca que llega al borde del video. */
+    /** Con la figura «entera»: lo más cerca que llega al borde del video. */
     margenEntera: 8,
+    /**
+     * Con la figura «entera» va GRANDE (Richard, 2 dic 2026: «Maggi sale enana»): de debajo del título hasta
+     * abajo, entera; y el teléfono se achica y se corre al lado de su cuerpo para no taparla.
+     */
+    grande: { alto: 1500, telefonoMin: 300, telefonoCentroY: 900, telefonoArriba: 300, separacion: 16 },
     /** Su cara nunca queda a menos de esto del borde del video. */
     margenCara: 24,
     subtitulos: 1626,
@@ -499,24 +502,9 @@ export function personaEnPizarra(
   telefono: Caja,
 ): { left: number; ancho: number; alto: number } {
   const Z = ZONA_PUBLICIDAD.pizarra;
-  let alto = a.encuadre === "cuerpo" ? Z.persona.cuerpo : Z.persona.medio;
-  let ancho = Math.round((alto * a.ancho) / Math.max(1, a.alto));
-  if (a.entera) {
-    // Toda la figura dentro del video: entra hasta `solapeEntera` sobre el teléfono y, si no cabe, se achica.
-    const espacio =
-      a.lado === "izquierda"
-        ? telefono.x + Z.solapeEntera - Z.margenEntera
-        : 1080 - Z.margenEntera - (telefono.x + telefono.ancho - Z.solapeEntera);
-    if (ancho > espacio) {
-      alto = Math.round((alto * espacio) / ancho);
-      ancho = espacio;
-    }
-    const left =
-      a.lado === "izquierda"
-        ? Math.max(telefono.x + Z.solape - ancho, Z.margenEntera)
-        : Math.min(telefono.x + telefono.ancho - Z.solape, 1080 - Z.margenEntera - ancho);
-    return { left: Math.round(left), ancho, alto };
-  }
+  const alto = a.encuadre === "cuerpo" ? Z.persona.cuerpo : Z.persona.medio;
+  const ancho = Math.round((alto * a.ancho) / Math.max(1, a.alto));
+  if (a.entera) return personaGrande(a);
   const solape = a.quieta ? Z.solapeQuieta : Z.solape;
   // La cara en el video ya volteado (fracciones del ancho).
   const cara = a.cara
@@ -530,6 +518,60 @@ export function personaEnPizarra(
   }
   const left = telefono.x + telefono.ancho - solape;
   return { left: Math.round(Math.min(left, 1080 - Z.margenCara - cara.hasta * ancho)), ancho, alto };
+}
+
+/**
+ * La persona GRANDE del diseño «pizarra» (`entera`): del alto de la pantalla (debajo del título hasta abajo) y
+ * ENTERA, sin manos ni pies fuera del video; si con ese alto no cabe a lo ancho, se achica lo justo.
+ */
+export function personaGrande(a: { ancho: number; alto: number; lado: "izquierda" | "derecha" }): {
+  left: number;
+  ancho: number;
+  alto: number;
+} {
+  const Z = ZONA_PUBLICIDAD.pizarra;
+  let alto: number = Z.grande.alto;
+  let ancho = Math.round((alto * a.ancho) / Math.max(1, a.alto));
+  const maximo = 1080 - 2 * Z.margenEntera;
+  if (ancho > maximo) {
+    alto = Math.round((alto * maximo) / ancho);
+    ancho = maximo;
+  }
+  const left = a.lado === "izquierda" ? Z.margenEntera : 1080 - Z.margenEntera - ancho;
+  return { left, ancho, alto };
+}
+
+/**
+ * El teléfono junto a la persona grande: empieza donde termina su cuerpo (la cara y los hombros; las manos
+ * abiertas pueden pasar por delante) y se achica para caber del otro lado, centrado a media altura.
+ */
+export function telefonoJuntoAGrande(a: {
+  ancho: number;
+  alto: number;
+  lado: "izquierda" | "derecha";
+  cara: Region | null;
+}): Caja & { escala: number } {
+  const Z = ZONA_PUBLICIDAD.pizarra;
+  const T = Z.telefono;
+  const pos = personaGrande(a);
+  const cara = a.cara ?? { x: 0.35, y: 0.05, ancho: 0.3, alto: 0.2 };
+  // El cuerpo ocupa un poco más que la cara a cada lado (los hombros).
+  const cuerpo = { desde: Math.max(0, cara.x - 0.12), hasta: Math.min(1, cara.x + cara.ancho + 0.12) };
+  let ancho: number;
+  let x: number;
+  if (a.lado === "izquierda") {
+    x = pos.left + cuerpo.hasta * pos.ancho + Z.grande.separacion;
+    ancho = Math.min(T.ancho, Math.max(Z.grande.telefonoMin, 1080 - T.margen - x));
+    x = 1080 - T.margen - ancho;
+  } else {
+    const borde = pos.left + cuerpo.desde * pos.ancho - Z.grande.separacion;
+    ancho = Math.min(T.ancho, Math.max(Z.grande.telefonoMin, borde - T.margen));
+    x = T.margen;
+  }
+  const escala = ancho / T.ancho;
+  const alto = Math.round(T.alto * escala);
+  const y = Math.max(Z.grande.telefonoArriba, Math.round(Z.grande.telefonoCentroY - alto / 2));
+  return { x: Math.round(x), y, ancho: Math.round(ancho), alto, escala };
 }
 
 /**

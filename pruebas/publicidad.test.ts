@@ -26,6 +26,7 @@ import {
   ladoDelTelefonoEn,
   mezclarVistas,
   personaEnPizarra,
+  telefonoJuntoAGrande,
   subtitulosEnPantalla,
   tarjetaTelefono,
   telefonoPizarra,
@@ -488,19 +489,26 @@ describe("C-PIZARRA-1: el diseño «pizarra», el teléfono y la persona que lo 
     expect(p.left).toBe(tel.x + tel.ancho - Z.solape);
   });
 
-  it("con «entera», ningún brazo ni mano queda cortado por el borde del video (Maggi, 2 dic 2026)", () => {
-    for (const lado of ["izquierda", "derecha"] as const) {
-      const tel = telefonoPizarra(lado);
-      for (const ancho of [520, 832, 1100]) {
-        const p = personaEnPizarra({ ...figura, ancho, lado, entera: true }, tel);
-        expect(p.left).toBeGreaterThanOrEqual(Z.margenEntera);
-        expect(p.left + p.ancho).toBeLessThanOrEqual(1080 - Z.margenEntera);
-        // Sobre el teléfono entra como mucho `solapeEntera`.
-        if (lado === "izquierda") expect(p.left + p.ancho).toBeLessThanOrEqual(tel.x + Z.solapeEntera);
-        else expect(p.left).toBeGreaterThanOrEqual(tel.x + tel.ancho - Z.solapeEntera);
-        // Se achica solo lo justo: misma proporción.
-        expect(Math.abs(p.ancho / p.alto - ancho / figura.alto)).toBeLessThan(0.01);
-      }
+  it("con «entera» va GRANDE y entera, y el teléfono se achica al lado de su cuerpo (Richard, 2 dic 2026)", () => {
+    // Maggi con los brazos abiertos, el mototaxista de busto y el de cuerpo completo.
+    const figuras = [
+      { ancho: 960, alto: 1500, cara: { x: 0.41, y: 0.05, ancho: 0.16, alto: 0.1 } },
+      { ancho: 1024, alto: 1500, cara: { x: 0.33, y: 0.1, ancho: 0.29, alto: 0.2 } },
+      { ancho: 640, alto: 1500, cara: { x: 0.36, y: 0.06, ancho: 0.24, alto: 0.1 } },
+    ];
+    for (const f of figuras) {
+      const a = { ...figura, ...f, lado: "izquierda" as const, entera: true };
+      const p = personaEnPizarra(a, telefonoPizarra("izquierda"));
+      // Entera dentro del video (ni manos ni pies cortados) y grande: casi todo el alto, o todo el ancho.
+      expect(p.left).toBeGreaterThanOrEqual(Z.margenEntera);
+      expect(p.left + p.ancho).toBeLessThanOrEqual(1080 - Z.margenEntera);
+      expect(p.alto === Z.grande.alto || p.ancho === 1080 - 2 * Z.margenEntera).toBe(true);
+      expect(p.alto).toBeGreaterThan(Z.persona.cuerpo);
+      // El teléfono no tapa su cuerpo: empieza a la derecha de la cara y los hombros.
+      const t = telefonoJuntoAGrande(a);
+      expect(t.x).toBeGreaterThanOrEqual(p.left + (f.cara.x + f.cara.ancho) * p.ancho);
+      expect(t.x + t.ancho).toBeLessThanOrEqual(1080);
+      expect(t.ancho).toBeGreaterThanOrEqual(Z.grande.telefonoMin);
     }
   });
 

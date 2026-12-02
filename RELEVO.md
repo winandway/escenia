@@ -31,6 +31,10 @@
 - 2 dic, minutos después (Richard por Gerencia): SÍ hay carros en Tucaní. Revertido: voz «pides tu moto o tu carro»
   (la original, gratis), título, pantalla de carro y chips «Moto · Carro · Envíos · Comida». Bajo 10 MB. Publicación
   pasada a escenia-metricool con esta versión.
+- 2 dic (Richard: «Maggi sale enana»): presentadores GRANDES. `persona.entera` en pizarra ahora = figura entera de
+  1500 de alto (o todo el ancho si no cabe) y el teléfono se achica y se corre al lado de su cuerpo
+  (personaGrande y telefonoJuntoAGrande en publicidad-diseno.ts; prueba en rojo). Mototaxista de BUSTO en el video
+  1 y de CUERPO COMPLETO en el 3. Costo 35 ¢ (FlashTalk del mototaxista). Espera revisión de Gerencia; NO publicar.
 
 ## 1 dic 2026 — HECHO: videos NEGROS en WhatsApp arreglados de raíz (C-COLOR-1, orden de Richard por Gerencia)
 

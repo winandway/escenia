@@ -50,6 +50,8 @@ import {
   vistaPersonaEn,
   SALIDA_PORTADA_CUADROS,
   ZONA_PUBLICIDAD as Z,
+  personaGrande,
+  telefonoJuntoAGrande,
 } from "./publicidad-diseno";
 
 export * from "./publicidad-diseno";
@@ -655,6 +657,9 @@ const RecorridoEnMapa: React.FC<{ ancho: number; alto: number; cuadros: number; 
  */
 const TelefonoPizarra: React.FC<{
   x: number;
+  /** Con la persona grande, el teléfono va más chico y a otra altura. */
+  y?: number;
+  escala?: number;
   tramo: Tramo | null;
   /** Cuadros desde que entró esta captura (null: sin animación, como en el primer cuadro). */
   cuadros: number | null;
@@ -663,7 +668,7 @@ const TelefonoPizarra: React.FC<{
   /** Cuadros desde que se ve esta imagen (aunque la repitan varios momentos): el movimiento lento. */
   cuadrosFoto: number;
   acento: string;
-}> = ({ x, tramo, cuadros, cuadrosMomento, cuadrosFoto, acento }) => {
+}> = ({ x, y, escala = 1, tramo, cuadros, cuadrosMomento, cuadrosFoto, acento }) => {
   const { fps } = useVideoConfig();
   const acerca = acercamientoLento(cuadrosFoto, fps, Boolean(tramo?.lento));
   const T = Z.pizarra.telefono;
@@ -683,9 +688,11 @@ const TelefonoPizarra: React.FC<{
       style={{
         position: "absolute",
         left: x,
-        top: T.y,
+        top: y ?? T.y,
         width: T.ancho,
         height: T.alto,
+        transform: escala === 1 ? undefined : `scale(${escala})`,
+        transformOrigin: "0 0",
         borderRadius: T.radio,
         background: "linear-gradient(145deg, #3a3f4b 0%, #14161c 40%, #07080b 100%)",
         boxShadow: `0 40px 90px rgba(0,0,0,0.6), 0 0 0 3px ${acento}66, 0 0 70px ${acento}33`,
@@ -816,7 +823,7 @@ const PersonaEnPizarra: React.FC<{
 }> = ({ a, entra, acento }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const pos = personaEnPizarra(a, telefonoPizarra(a.lado));
+  const pos = a.entera ? personaGrande(a) : personaEnPizarra(a, telefonoPizarra(a.lado));
   const s = entra ? spring({ frame, fps, config: { damping: 14, stiffness: 150 } }) : 1;
   const fuera = a.lado === "izquierda" ? -(pos.left + pos.ancho) - 40 : 1080 - pos.left + 40;
   const left = pos.left + (1 - s) * fuera;
@@ -1604,15 +1611,31 @@ export const Publicidad: React.FC<PropsPublicidad> = (p) => {
   // Diseño «pizarra»: el teléfono sigue a la persona (del otro lado) y cruza deslizándose al cambiar.
   const tel = (() => {
     if (!pizarra) return null;
-    const l = ladoDelTelefonoEn(p.apariciones, ms);
-    const desde = telefonoPizarra(l.antes).x;
-    const hasta = telefonoPizarra(l.lado);
-    const t = interpolate(ms - l.desdeMs, [0, 450], [0, 1], {
+    // La caja del teléfono en un instante: al lado de la persona grande (más chico) o la de siempre.
+    const cajaEn = (t: number) => {
+      const a = p.apariciones.find((x) => t >= x.inicioMs && t < x.finMs);
+      if (a?.entera) return telefonoJuntoAGrande(a);
+      const l = ladoDelTelefonoEn(p.apariciones, t);
+      return { ...telefonoPizarra(l.lado), escala: 1 };
+    };
+    // Desde el último cambio (entrada o salida de alguien), el teléfono se desliza y cambia de tamaño en 450 ms.
+    const marcas = [...new Set(p.apariciones.flatMap((a) => [a.inicioMs, a.finMs]))].filter((m) => m <= ms);
+    const ultima = marcas.length ? Math.max(...marcas) : 0;
+    const desde = cajaEn(ultima - 1);
+    const hasta = cajaEn(ms);
+    const t = interpolate(ms - ultima, [0, 450], [0, 1], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
       easing: Easing.inOut(Easing.cubic),
     });
-    return { ...hasta, x: desde + (hasta.x - desde) * t };
+    const mezcla = (u: number, v: number) => u + (v - u) * t;
+    return {
+      x: mezcla(desde.x, hasta.x),
+      y: mezcla(desde.y, hasta.y),
+      ancho: mezcla(desde.ancho, hasta.ancho),
+      alto: mezcla(desde.alto, hasta.alto),
+      escala: mezcla(desde.escala, hasta.escala),
+    };
   })();
   const subtitulosEn = tel
     ? aparicion
@@ -1672,6 +1695,8 @@ export const Publicidad: React.FC<PropsPublicidad> = (p) => {
           />
           <TelefonoPizarra
             x={tel.x}
+            y={tel.y}
+            escala={tel.escala}
             tramo={actual ?? null}
             cuadros={(() => {
               if (!actual || actual.inicioMs === 0) return null;
