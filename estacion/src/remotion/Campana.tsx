@@ -71,7 +71,12 @@ export type PropsCampana = {
    * Un lugar REAL detrás de la presentadora (foto con licencia, con un vehículo genérico al lado), con movimiento
    * de cámara lento todo el video: acercamiento y paneo. Ella va delante, en `cx` (El Vigía, 2 dic 2026).
    */
-  escenario?: { imagen: string; cx: number };
+  escenario?: {
+    imagen: string;
+    cx: number;
+    /** Otros lugares reales que entran a lo largo del video (en `desdeMs`, con un fundido corto). */
+    cambios?: { desdeMs: number; imagen: string }[];
+  };
   cierre: {
     desdeMs: number;
     pasos: string;
@@ -232,22 +237,42 @@ function Fondo({ p, desdeMs = 0 }: { p: PropsCampana; desdeMs?: number }) {
   if (p.escenario) {
     // La cámara se acerca despacio y se corre un poco a la izquierda en todo el video (el tiempo es el del video,
     // no el del tramo: no salta entre escenas). La presentadora no se mueve con el fondo: da profundidad.
-    const t = Math.min(1, (desdeMs + ms(frame, fps)) / Math.max(1, p.duracionMs));
-    const escala = 1.04 + 0.12 * t;
-    const x = 18 - 46 * t;
+    const ahora = desdeMs + ms(frame, fps);
+    // Cada lugar tiene su propio movimiento (acercamiento y paneo desde que entra), así cada cambio se siente vivo.
+    const lugares = [{ desdeMs: 0, imagen: p.escenario.imagen }, ...(p.escenario.cambios ?? [])].sort(
+      (a, b) => a.desdeMs - b.desdeMs,
+    );
+    const visibles = lugares.filter((l, i) => {
+      const siguiente = lugares[i + 1];
+      return l.desdeMs <= ahora && (!siguiente || ahora < siguiente.desdeMs + 350);
+    });
     return (
       <AbsoluteFill style={{ backgroundColor: p.fondo[0], overflow: "hidden" }}>
-        <Img
-          src={staticFile(p.escenario.imagen)}
-          style={{
-            position: "absolute",
-            width,
-            height,
-            objectFit: "cover",
-            transform: `translateX(${x}px) scale(${escala})`,
-            transformOrigin: "50% 62%",
-          }}
-        />
+        {visibles.map((l, i) => {
+          const hasta = lugares[lugares.indexOf(l) + 1]?.desdeMs ?? p.duracionMs;
+          const t = Math.min(1, Math.max(0, (ahora - l.desdeMs) / Math.max(1, hasta - l.desdeMs)));
+          const escala = 1.04 + 0.1 * t;
+          const x = (lugares.indexOf(l) % 2 === 0 ? 1 : -1) * (18 - 40 * t);
+          const entra =
+            l.desdeMs === 0
+              ? 1
+              : interpolate(ahora - l.desdeMs, [0, 350], [0, 1], { extrapolateRight: "clamp" });
+          return (
+            <Img
+              key={`${l.imagen}-${i}`}
+              src={staticFile(l.imagen)}
+              style={{
+                position: "absolute",
+                width,
+                height,
+                objectFit: "cover",
+                opacity: entra,
+                transform: `translateX(${x}px) scale(${escala})`,
+                transformOrigin: "50% 62%",
+              }}
+            />
+          );
+        })}
         {/* Sombra arriba (logo y títulos) y abajo (subtítulos), para leer sobre la foto. */}
         <AbsoluteFill
           style={{

@@ -45,7 +45,7 @@ export type PlanCampana = {
   qr_texto: string[];
   cola_ms: number;
   /** Foto real detrás de la presentadora (1080×1920), con movimiento de cámara; ella en `cx` (puntos). */
-  escenario?: { imagen: string; cx: number };
+  escenario?: { imagen: string; cx: number; cambios?: { frase: string; imagen: string }[] };
   /** El cierre con presentadora: los tres pasos, la línea de arriba y si va sin la insignia de Google Play. */
   cierre_pasos?: string[];
   cierre_cabecera?: string;
@@ -259,6 +259,12 @@ async function armarProps(rutaPlan: string, formato: Formato) {
           escenario: {
             imagen: await copiar(path.resolve(carpeta, plan.escenario.imagen), "escenario.png"),
             cx: plan.escenario.cx,
+            cambios: await Promise.all(
+              (plan.escenario.cambios ?? []).map(async (c, k) => ({
+                desdeMs: inicioDeFrase(ps, c.frase),
+                imagen: await copiar(path.resolve(carpeta, c.imagen), `escenario-${k + 1}.png`),
+              })),
+            ),
           },
         }
       : {}),
