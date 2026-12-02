@@ -871,13 +871,11 @@ export async function pasoArmar(
   const guardadas = conPersonas
     ? (JSON.parse(await readFile(path.join(trabajo, archivoPersonas), "utf8")) as AparicionGuardada[])
     : [];
-  const otraVersion = personasDeOtraVersion(
-    guardadas,
-    aparicionesDelPlan(
-      plan.momentos.map((m, i) => ({ inicioMs: inicios[i] ?? 0, persona: m.persona })),
-      cierreMs,
-    ),
+  const esperadas = aparicionesDelPlan(
+    plan.momentos.map((m, i) => ({ inicioMs: inicios[i] ?? 0, persona: m.persona })),
+    cierreMs,
   );
+  const otraVersion = personasDeOtraVersion(guardadas, esperadas);
   if (conPersonas && otraVersion.length)
     throw new Error(
       `La persona guardada (${archivoPersonas}) no es la de este plan: ${otraVersion.join(" · ")}. Corre --paso avatar.`,
@@ -896,6 +894,8 @@ export async function pasoArmar(
           espejo: a.espejo ?? false,
           quieta: a.quieta ?? false,
           dedo: a.dedo ?? null,
+          // Se lee del plan al armar (no cambia el video pagado): la figura entera dentro del cuadro.
+          entera: esperadas[k]?.entera ?? false,
         })),
       )
     : [];

@@ -18,6 +18,12 @@
 - Teléfono de Heriberto agregado (0414 832 8701, de su cuenta; aún sin confirmar por código en Divoox) en ficha,
   cierre y videos 3 y 4. EQUIPOKHX confirmado en producción por la sesión de Divoox. Tucaní se suma a la web desde Divoox.
   Publicar solo con el visto bueno de Richard, programado para el 12 de diciembre.
+- 2 dic (Richard: «las caras son las que venden»): rehechos CON PRESENTADOR sin tocar voz, textos ni imágenes.
+  Mototaxista (avatar de Divoox con «TUCANÍ» en la manga; NO es Heriberto, lo invita a su equipo) en los videos de
+  voz de hombre (1 y 3); Maggi de cuerpo entero en los de voz de mujer (2 y 4). Avatares en
+  publicidad/divoox/tucani/avatar/. Nuevo en el motor: `persona.entera` (pizarra) mete la figura completa en el
+  cuadro, sin brazos cortados, achicándola si hace falta (prueba en rojo en publicidad.test.ts). Costo 76 ¢
+  (FlashTalk). Reemplazados los 8 archivos (las versiones sin cara ya no existen).
 
 ## 1 dic 2026 — HECHO: videos NEGROS en WhatsApp arreglados de raíz (C-COLOR-1, orden de Richard por Gerencia)
 

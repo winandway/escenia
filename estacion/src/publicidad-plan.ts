@@ -233,6 +233,12 @@ export const esquemaPlanPublicidad = z
                 apunta: z.enum(["izquierda", "derecha"]).optional(),
                 /** Foto quieta que no habla (de espaldas, señalando): no se paga el avatar. */
                 quieta: z.boolean().optional(),
+                /**
+                 * Diseño «pizarra»: la figura ENTERA dentro del video, sin un brazo ni una mano cortados por el
+                 * borde (Gerencia, 2 dic 2026, Maggi con los brazos abiertos). Si no cabe al lado del teléfono,
+                 * entra un poco más sobre él y, si aun así no cabe, se achica.
+                 */
+                entera: z.boolean().optional(),
               }),
             ])
             .optional(),
@@ -348,6 +354,7 @@ export type Persona = {
   lado?: "izquierda" | "derecha";
   apunta?: "izquierda" | "derecha";
   quieta?: boolean;
+  entera?: boolean;
 };
 export type Aparicion = Persona & { inicioMs: number; finMs: number };
 

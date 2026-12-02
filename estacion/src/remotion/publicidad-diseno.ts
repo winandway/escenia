@@ -206,6 +206,8 @@ export const esquemaPublicidad = z.object({
         quieta: z.boolean().default(false),
         /** La punta del dedo en la figura (fracciones, sin voltear), para el destello donde señala. */
         dedo: z.object({ x: z.number(), y: z.number() }).nullable().default(null),
+        /** Diseño «pizarra»: la figura entera dentro del video (ningún brazo cortado por el borde). */
+        entera: z.boolean().default(false),
       }),
     )
     .default([]),
@@ -303,6 +305,10 @@ export const ZONA_PUBLICIDAD = {
     /** Cuánto entra su cuerpo sobre el teléfono (la de espaldas más, como quien toca la pizarra). */
     solape: 110,
     solapeQuieta: 170,
+    /** Con la figura «entera», lo más que puede entrar sobre el teléfono antes de achicarla. */
+    solapeEntera: 220,
+    /** Con la figura «entera», lo más cerca que llega al borde del video. */
+    margenEntera: 8,
     /** Su cara nunca queda a menos de esto del borde del video. */
     margenCara: 24,
     subtitulos: 1626,
@@ -488,12 +494,29 @@ export function personaEnPizarra(
     espejo: boolean;
     quieta: boolean;
     cara: Region | null;
+    entera?: boolean;
   },
   telefono: Caja,
 ): { left: number; ancho: number; alto: number } {
   const Z = ZONA_PUBLICIDAD.pizarra;
-  const alto = a.encuadre === "cuerpo" ? Z.persona.cuerpo : Z.persona.medio;
-  const ancho = Math.round((alto * a.ancho) / Math.max(1, a.alto));
+  let alto = a.encuadre === "cuerpo" ? Z.persona.cuerpo : Z.persona.medio;
+  let ancho = Math.round((alto * a.ancho) / Math.max(1, a.alto));
+  if (a.entera) {
+    // Toda la figura dentro del video: entra hasta `solapeEntera` sobre el teléfono y, si no cabe, se achica.
+    const espacio =
+      a.lado === "izquierda"
+        ? telefono.x + Z.solapeEntera - Z.margenEntera
+        : 1080 - Z.margenEntera - (telefono.x + telefono.ancho - Z.solapeEntera);
+    if (ancho > espacio) {
+      alto = Math.round((alto * espacio) / ancho);
+      ancho = espacio;
+    }
+    const left =
+      a.lado === "izquierda"
+        ? Math.max(telefono.x + Z.solape - ancho, Z.margenEntera)
+        : Math.min(telefono.x + telefono.ancho - Z.solape, 1080 - Z.margenEntera - ancho);
+    return { left: Math.round(left), ancho, alto };
+  }
   const solape = a.quieta ? Z.solapeQuieta : Z.solape;
   // La cara en el video ya volteado (fracciones del ancho).
   const cara = a.cara

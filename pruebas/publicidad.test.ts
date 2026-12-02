@@ -488,6 +488,22 @@ describe("C-PIZARRA-1: el diseño «pizarra», el teléfono y la persona que lo 
     expect(p.left).toBe(tel.x + tel.ancho - Z.solape);
   });
 
+  it("con «entera», ningún brazo ni mano queda cortado por el borde del video (Maggi, 2 dic 2026)", () => {
+    for (const lado of ["izquierda", "derecha"] as const) {
+      const tel = telefonoPizarra(lado);
+      for (const ancho of [520, 832, 1100]) {
+        const p = personaEnPizarra({ ...figura, ancho, lado, entera: true }, tel);
+        expect(p.left).toBeGreaterThanOrEqual(Z.margenEntera);
+        expect(p.left + p.ancho).toBeLessThanOrEqual(1080 - Z.margenEntera);
+        // Sobre el teléfono entra como mucho `solapeEntera`.
+        if (lado === "izquierda") expect(p.left + p.ancho).toBeLessThanOrEqual(tel.x + Z.solapeEntera);
+        else expect(p.left).toBeGreaterThanOrEqual(tel.x + tel.ancho - Z.solapeEntera);
+        // Se achica solo lo justo: misma proporción.
+        expect(Math.abs(p.ancho / p.alto - ancho / figura.alto)).toBeLessThan(0.01);
+      }
+    }
+  });
+
   it("la de espaldas toca más adentro, como en una pizarra", () => {
     const tel = telefonoPizarra("izquierda");
     const p = personaEnPizarra({ ...figura, ancho: 520, lado: "izquierda", quieta: true }, tel);
