@@ -75,12 +75,15 @@ export type PropsCampana = {
     insignia: { imagen: string; ancho: number; alto: number; legal: string };
     qr: string;
     qrTexto: string[];
+    /** Con presentadora en el cierre (vertical): los tres pasos en píldoras y la fecha arriba. */
+    pasosTexto?: string[];
+    cabecera?: string;
   };
   duracionMs: number;
 };
 
 /** Dónde va cada cosa según el formato (9:16 deja libres ~250 px arriba y ~400 abajo). */
-function zonas(ancho: number, alto: number) {
+function zonasBase(ancho: number, alto: number) {
   const vertical = alto / ancho > 1.5;
   const horizontal = ancho > alto;
   if (horizontal)
@@ -156,6 +159,59 @@ function zonas(ancho: number, alto: number) {
       legalY: 1300,
       columnas: null,
     },
+  };
+}
+
+/**
+ * Con presentadora de cuerpo entero (C-PRESENTADORA-1, regla de Richard del 2 dic 2026): ella va EN GRANDE, casi
+ * toda la altura, en primer plano y en TODAS las escenas (también el cierre); lo que presenta va detrás o a sus
+ * lados, nunca encima de ella. Sus brazos abiertos miden 2/3 de su alto: con 1540 de alto entra de mano a mano.
+ */
+function zonas(ancho: number, alto: number, figura?: boolean) {
+  const base = zonasBase(ancho, alto);
+  if (!figura) return { ...base, cierreFigura: null };
+  if (base.horizontal)
+    return {
+      ...base,
+      titulo: { y: 40, letra: 80, cx: 1100 },
+      subtitulos: { y: 470, letra: 84, izquierda: 1350, derecha: 40 },
+      figura: { completa: { alto: 1040, cx: 600 }, lado: { alto: 1040, cx: 560 } },
+      telefonoFigura: { y: 140, alto: 900, centroX: 1100 },
+      cierreFigura: {
+        cx: 960,
+        alto: 1040,
+        logo: { y: 150, ancho: 500, cx: 330 },
+        pasos: { y: 300, ancho: 520, cx: 330 },
+        qr: { y: 190, lado: 300, cx: 1600 },
+        insignia: { ancho: 340 },
+        pildoras: null,
+      },
+    };
+  if (base.vertical)
+    return {
+      ...base,
+      logo: { y: 140, alto: 58, cx: ancho / 2 },
+      titulo: { y: 236, letra: 78, cx: ancho / 2 },
+      subtitulos: { y: 1470, letra: 70, izquierda: 60, derecha: 60 },
+      completo: { logoY: 120, logoAlto: 56, lineasY: 192, letra: 80, desplazarY: 0, cx: ancho / 2 },
+      figura: { completa: { alto: 1540, cx: 540 }, lado: { alto: 1540, cx: 540 } },
+      telefonoFigura: { y: 380, alto: 960, centroX: 836 },
+      cierreFigura: {
+        cx: 540,
+        alto: 1540,
+        logo: { y: 120, ancho: 420, cx: ancho / 2 },
+        pasos: null,
+        qr: { y: 1060, lado: 270, cx: 900 },
+        insignia: { ancho: 280 },
+        // Los tres pasos van a la izquierda, debajo de su brazo; la fecha arriba, sobre su cabeza.
+        pildoras: { x: 20, y: 1040, ancho: 330, cabeceraY: 232 },
+      },
+    };
+  return {
+    ...base,
+    figura: { completa: { alto: 1030, cx: 540 }, lado: { alto: 1030, cx: 540 } },
+    telefonoFigura: { y: 214, alto: 830, centroX: 800 },
+    cierreFigura: null,
   };
 }
 
@@ -314,7 +370,7 @@ function Figura({ p, dentroMs, alto, cx }: { p: PropsCampana; dentroMs: number; 
 function PantallaCompleta({ p, tramo }: { p: PropsCampana; tramo: PropsCampana["completos"][number] }) {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
-  const Z = zonas(width, height);
+  const Z = zonas(width, height, p.presentador.figura);
   const ahora = tramo.desdeMs + ms(frame, fps);
   // El clip (pensado a 1080×1920) cubre el ancho; en 4:5 sube para que la cabeza quede debajo del texto.
   const escala = Math.max(1080 / p.presentador.ancho, 1920 / p.presentador.alto);
@@ -394,7 +450,7 @@ function Telefono({
 }) {
   const frame = useCurrentFrame();
   const { fps, width, height, durationInFrames } = useVideoConfig();
-  const Z = zonas(width, height);
+  const Z = zonas(width, height, p.presentador.figura);
   const T = p.presentador.figura ? Z.telefonoFigura : Z.telefono;
   const alto = T.alto;
   const bisel = 14;
@@ -417,6 +473,8 @@ function Telefono({
         background: "#0b0b0d",
         boxShadow: `0 0 0 3px rgba(255,255,255,0.12), 0 30px 60px rgba(0,0,0,0.55), 0 0 90px ${p.acento}33`,
         transform: `scale(${golpe})`,
+        // Con presentadora, el teléfono va de fondo: un poco más atrás (apenas desenfocado y más oscuro).
+        filter: p.presentador.figura ? "blur(1.2px) brightness(0.9)" : undefined,
       }}
     >
       <div
@@ -502,7 +560,7 @@ function Escena({
   primera: boolean;
 }) {
   const { width, height } = useVideoConfig();
-  const Z = zonas(width, height);
+  const Z = zonas(width, height, p.presentador.figura);
   return (
     <AbsoluteFill>
       <Telefono p={p} escena={escena} entrada={primera} />
@@ -525,7 +583,7 @@ function Escena({
 function Circulo({ p, desdeMs }: { p: PropsCampana; desdeMs: number }) {
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
-  const Z = zonas(width, height);
+  const Z = zonas(width, height, p.presentador.figura);
   const d = Z.circulo.d;
   const s = d / p.presentador.cara.lado;
   const entrar = interpolate(frame, [0, 6], [0.6, 1], { extrapolateRight: "clamp" });
@@ -563,7 +621,7 @@ function Circulo({ p, desdeMs }: { p: PropsCampana; desdeMs: number }) {
 function Subtitulos({ p }: { p: PropsCampana }) {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
-  const Z = zonas(width, height);
+  const Z = zonas(width, height, p.presentador.figura);
   const ahora = ms(frame, fps);
   const b = p.subtitulos.find((s) => ahora >= s.inicioMs && ahora < s.finMs + 120);
   if (!b) return null;
@@ -604,7 +662,7 @@ function Subtitulos({ p }: { p: PropsCampana }) {
 
 function Cierre({ p }: { p: PropsCampana }) {
   const { width, height } = useVideoConfig();
-  const Z = zonas(width, height).cierre;
+  const Z = zonas(width, height, p.presentador.figura).cierre;
   const pasosAlto = (Z.pasosAncho * p.cierre.pasosAlto) / p.cierre.pasosAncho;
   const insigniaAncho = Z.qr * 1.25;
   // En 16:9 el logo y los pasos van a la izquierda y el QR con Google Play a la derecha, en columna.
@@ -689,6 +747,161 @@ function Cierre({ p }: { p: PropsCampana }) {
   );
 }
 
+/** El cierre con la presentadora en grande al centro, y la fecha, los pasos, el QR y Google Play a sus lados. */
+function CierreFigura({ p }: { p: PropsCampana }) {
+  const { width, height } = useVideoConfig();
+  const Z = zonas(width, height, p.presentador.figura).cierreFigura;
+  if (!Z) return null;
+  const pasosAlto = Z.pasos ? (Z.pasos.ancho * p.cierre.pasosAlto) / p.cierre.pasosAncho : 0;
+  const pasos = p.cierre.pasosTexto ?? ["Descárgala hoy", "Crea tu cuenta", "Tus 5 $ listos"];
+  return (
+    <AbsoluteFill>
+      <Fondo p={p} />
+      <Logo p={p} y={Z.logo.y} ancho={Z.logo.ancho} cx={Z.logo.cx} />
+      {Z.pasos ? (
+        <Img
+          src={staticFile(p.cierre.pasos)}
+          style={{
+            position: "absolute",
+            top: Z.pasos.y,
+            left: Z.pasos.cx - Z.pasos.ancho / 2,
+            width: Z.pasos.ancho,
+            height: pasosAlto,
+          }}
+        />
+      ) : null}
+      {Z.pildoras ? (
+        <>
+          <div
+            style={{
+              position: "absolute",
+              top: Z.pildoras.cabeceraY,
+              left: 0,
+              right: 0,
+              textAlign: "center",
+            }}
+          >
+            <Bloque
+              texto={p.cierre.cabecera ?? "LANZAMIENTO 12 DIC · CIUDAD GUAYANA"}
+              estilo="acento"
+              letra={62}
+              acento={p.acento}
+            />
+          </div>
+          <div
+            style={{
+              position: "absolute",
+              top: Z.pildoras.y,
+              left: Z.pildoras.x,
+              width: Z.pildoras.ancho,
+              display: "flex",
+              flexDirection: "column",
+              gap: 18,
+            }}
+          >
+            {pasos.map((t, i) => (
+              <div
+                key={i}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 14,
+                  background: "#fff",
+                  borderRadius: 18,
+                  padding: "14px 16px",
+                  boxShadow: "0 10px 24px rgba(0,0,0,0.45)",
+                  fontFamily: "Helvetica, Arial, sans-serif",
+                  fontWeight: 800,
+                  fontSize: 28,
+                  color: "#140608",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                <span
+                  style={{
+                    background: p.acento,
+                    color: "#fff",
+                    borderRadius: "50%",
+                    width: 44,
+                    height: 44,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flex: "0 0 44px",
+                  }}
+                >
+                  {i + 1}
+                </span>
+                {t}
+              </div>
+            ))}
+          </div>
+        </>
+      ) : null}
+      <div
+        style={{
+          position: "absolute",
+          top: Z.qr.y,
+          left: Z.qr.cx - 200,
+          width: 400,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 16,
+        }}
+      >
+        <div
+          style={{
+            background: "#fff",
+            padding: 12,
+            borderRadius: 20,
+            boxShadow: `0 0 0 5px ${p.acento}, 0 18px 40px rgba(0,0,0,0.5)`,
+          }}
+        >
+          <Img
+            src={staticFile(p.cierre.qr)}
+            style={{ width: Z.qr.lado, height: Z.qr.lado, display: "block" }}
+          />
+        </div>
+        {p.cierre.qrTexto.map((t, i) => (
+          <div
+            key={i}
+            style={{
+              fontFamily,
+              color: i === 0 ? "#fff" : p.acento,
+              fontSize: i === 0 ? 50 : 44,
+              lineHeight: 1,
+            }}
+          >
+            {t}
+          </div>
+        ))}
+        <Img
+          src={staticFile(p.cierre.insignia.imagen)}
+          style={{
+            width: Z.insignia.ancho,
+            height: (Z.insignia.ancho * p.cierre.insignia.alto) / p.cierre.insignia.ancho,
+          }}
+        />
+        {/* La línea legal de Google, debajo de su insignia (abajo al centro tocaba las botas de la presentadora). */}
+        <div
+          style={{
+            width: 320,
+            textAlign: "center",
+            color: "rgba(255,255,255,0.6)",
+            fontFamily: "Helvetica, Arial, sans-serif",
+            fontSize: 15,
+            lineHeight: 1.3,
+          }}
+        >
+          {p.cierre.insignia.legal}
+        </div>
+      </div>
+      <Figura p={p} dentroMs={p.cierre.desdeMs} alto={Z.alto} cx={Z.cx} />
+    </AbsoluteFill>
+  );
+}
+
 export const Campana: React.FC<PropsCampana> = (p) => {
   const { fps } = useVideoConfig();
   const f = (x: number) => Math.round((x / 1000) * fps);
@@ -718,8 +931,8 @@ export const Campana: React.FC<PropsCampana> = (p) => {
           <Figura
             p={p}
             dentroMs={brollDesde}
-            alto={zonas(p.ancho, p.alto).figura.lado.alto}
-            cx={zonas(p.ancho, p.alto).figura.lado.cx}
+            alto={zonas(p.ancho, p.alto, p.presentador.figura).figura.lado.alto}
+            cx={zonas(p.ancho, p.alto, p.presentador.figura).figura.lado.cx}
           />
         </Sequence>
       ) : null}
@@ -727,9 +940,9 @@ export const Campana: React.FC<PropsCampana> = (p) => {
         <Sequence from={f(brollDesde)} durationInFrames={Math.max(1, f(brollHasta) - f(brollDesde))}>
           <Logo
             p={p}
-            y={zonas(p.ancho, p.alto).logo.y}
-            alto={zonas(p.ancho, p.alto).logo.alto}
-            cx={zonas(p.ancho, p.alto).logo.cx}
+            y={zonas(p.ancho, p.alto, p.presentador.figura).logo.y}
+            alto={zonas(p.ancho, p.alto, p.presentador.figura).logo.alto}
+            cx={zonas(p.ancho, p.alto, p.presentador.figura).logo.cx}
           />
           {p.presentador.figura ? null : <Circulo p={p} desdeMs={brollDesde} />}
           <Subtitulos
@@ -754,7 +967,11 @@ export const Campana: React.FC<PropsCampana> = (p) => {
         </Sequence>
       ))}
       <Sequence from={f(p.cierre.desdeMs)}>
-        <Cierre p={p} />
+        {zonas(p.ancho, p.alto, p.presentador.figura).cierreFigura ? (
+          <CierreFigura p={p} />
+        ) : (
+          <Cierre p={p} />
+        )}
       </Sequence>
       <Audio src={staticFile(p.audio)} />
       {p.musica ? <Audio src={staticFile(p.musica)} volume={volumenMusica} loop /> : null}

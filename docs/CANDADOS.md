@@ -2502,14 +2502,21 @@ pruebas/podcast-estudio.test.tsx pruebas/podcast-avatares.test.ts`. Comprobado e
 - **Cómo comprobar:** transcribir la voz de un video que nombre a Windoce; no debe aparecer «Windows».
 - **Qué NO tocar:** no escribir la forma fonética a mano en los planes: el subtítulo saldría mal.
 
-## C-PRESENTADORA-1 — la presentadora siempre grande y de cuerpo completo (2 dic 2026)
+## C-PRESENTADORA-1 — la presentadora siempre grande, de cuerpo completo y en TODAS las escenas (2 dic 2026)
 
 - **Regla de Richard** (por Gerencia, video de Camila del 3 dic): en todo video con presentadora, ella sale EN GRANDE,
-  ocupando la pantalla y siempre de cuerpo completo. Nunca pequeña, nunca en una esquina ni recortada. Lo que
-  presenta (el teléfono, las pantallas) va de fondo, detrás de ella.
-- **En el código:** `estacion/src/remotion/Campana.tsx`, modo `figura`: en las pantallas la figura mide lo mismo que en
-  el gancho (1280 a 1330 de alto en 9:16 y 1040 en 16:9, de la cabeza a las botas y de mano a mano dentro del cuadro) y se dibuja DELANTE del teléfono
-  (`telefonoFigura`, a su lado y detrás). El círculo no se usa con presentadora de cuerpo entero.
-- **Cómo comprobar:** `--paso cuadros` en cada escena de los dos formatos: cabeza y botas dentro del cuadro, ella más
-  alta que el teléfono y por delante.
-- **Qué NO tocar:** no volver a la figura chica al lado del teléfono (versión del 2 dic, descartada).
+  casi toda la altura, de la cabeza a las botas, en primer plano y SIEMPRE visible, también en el cierre del QR.
+  Nunca pequeña, nunca en una esquina, nunca recortada ni de dos tercios al lado del teléfono. Lo que presenta (el
+  teléfono, los pasos, el QR) va de fondo: detrás de ella o a sus lados, nunca encima de su cuerpo.
+- **Qué pasó:** la primera versión la puso de 1140 de alto a un lado; la segunda, delante del teléfono pero a dos
+  tercios y sin ella en el cierre. Gerencia lo devolvió las dos veces.
+- **En el código:** `estacion/src/remotion/Campana.tsx`, `zonas(ancho, alto, figura)`: con figura mide 1540 de alto en
+  9:16 (cabe de mano a mano: sus brazos abiertos son 2/3 de su alto) y 1040 en 16:9, en el gancho, en las pantallas
+  y en el cierre (`CierreFigura`: fecha arriba, pasos a la izquierda, QR y Google Play a la derecha). El teléfono va
+  detrás (`telefonoFigura`, un poco desenfocado). El clip de la figura se alarga hasta el final del video.
+- **Ciudades:** las apps y los videos no listan ciudades (Gerencia, 2 dic): la tarjeta del regalo va sin «En Puerto
+  Ordaz y San Félix» (`graficos/regalo-sin-ciudades.png`). Solo se dice el lanzamiento del 12 de diciembre en
+  Ciudad Guayana.
+- **Cómo comprobar:** hoja de cuadros cada 1,5 s de los dos formatos: en cada cuadro ella entera (cabeza, manos y
+  botas dentro), grande y delante de todo; el QR del cierre se lee y no lo tapa nada.
+- **Qué NO tocar:** no achicarla para que se lea mejor el teléfono; lo que no se lea lo dicen el título y la voz.
