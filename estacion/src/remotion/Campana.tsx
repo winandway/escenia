@@ -173,10 +173,12 @@ function zonas(ancho: number, alto: number, figura?: boolean) {
   if (base.horizontal)
     return {
       ...base,
-      titulo: { y: 40, letra: 80, cx: 1100 },
-      subtitulos: { y: 470, letra: 84, izquierda: 1350, derecha: 40 },
-      figura: { completa: { alto: 1040, cx: 600 }, lado: { alto: 1040, cx: 560 } },
-      telefonoFigura: { y: 140, alto: 900, centroX: 1100 },
+      // El título va en la columna derecha, encima de los subtítulos: arriba tocaba su cabeza.
+      titulo: { y: 340, letra: 62, cx: 1600 },
+      subtitulos: { y: 480, letra: 84, izquierda: 1330, derecha: 40 },
+      // 16:9: ella a toda la altura y el teléfono DETRÁS de ella (su cuerpo y su brazo por delante), no al lado.
+      figura: { completa: { alto: 1040, cx: 600 }, lado: { alto: 1040, cx: 760 } },
+      telefonoFigura: { y: 140, alto: 900, centroX: 1010 },
       cierreFigura: {
         cx: 960,
         alto: 1040,
