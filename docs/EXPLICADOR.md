@@ -41,3 +41,15 @@ la dice la voz: las cifras en letras) y un `tipo`:
 Reglas: fotos reales con su crédito en pantalla (Wikimedia Commons con autor y licencia, o el material del propio
 cliente), mapas reales, cifras solo de la investigación con su fuente, y las pantallas de la app sin montos que
 no correspondan al país del video.
+
+## Hueco de canción (Caprichoso TV)
+
+Una parte de la voz puede ser `{ "silencio": 5, "cancion": "DtMF", "artista": "Bad Bunny" }`: la voz calla esos
+segundos y arriba a la izquierda sale el recuadro negro con el borde del canal y el nombre de la canción, donde
+Richard pega el pedacito en su editor (regla de los videos de música). Primer uso: «La canción que le quitó el
+récord a Despacito» (2 dic 2026, plan en `publicidad/caprichoso/dtmf/`).
+
+En el cierre, una imagen PNG (un producto recortado) se ve entera y una foto JPG llena la tarjeta.
+
+Para Metricool (subida máxima de 10 MB) se hace una copia liviana con ffmpeg a unos 1,25 Mbps, con las mismas
+marcas de color (yuv420p, rango tv, BT.709).

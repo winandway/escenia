@@ -49,3 +49,15 @@ describe("cifras y subtítulos", () => {
     expect(g.map((x) => x.length)).toEqual([3, 1, 3]);
   });
 });
+
+describe("hueco de canción", () => {
+  it("el plan admite una parte que es el hueco de una canción", () => {
+    const conHueco = esquemaPlanExplicador.parse({
+      archivo: "hueco",
+      logo: "logo.png",
+      partes: ["Llegó Bad Bunny.", { silencio: 5, cancion: "DtMF", artista: "Bad Bunny" }, "Y la empató."],
+      momentos: [{ frase: "Llegó Bad", tipo: "titulo", titulo: "Bad Bunny" }],
+    });
+    expect(conHueco.partes[1]).toEqual({ silencio: 5, cancion: "DtMF", artista: "Bad Bunny" });
+  });
+});
