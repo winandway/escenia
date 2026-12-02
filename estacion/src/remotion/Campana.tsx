@@ -94,7 +94,10 @@ function zonas(ancho: number, alto: number) {
       circulo: { x: 40, y: 700, d: 320 },
       subtitulos: { y: 470, letra: 84, izquierda: 1330, derecha: 40 },
       completo: { logoY: 40, logoAlto: 60, lineasY: 330, letra: 118, desplazarY: 0, cx: 1390 },
-      figura: { completa: { alto: 1040, cx: 600 }, lado: { alto: 1010, cx: 400 } },
+      // Regla de Richard (2 dic 2026): la presentadora SIEMPRE grande y de cuerpo completo; lo que presenta,
+      // detrás de ella.
+      figura: { completa: { alto: 1040, cx: 600 }, lado: { alto: 1040, cx: 560 } },
+      telefonoFigura: { y: 150, alto: 880, centroX: 1060 },
       cierre: {
         logoY: 170,
         logoAncho: 620,
@@ -117,7 +120,9 @@ function zonas(ancho: number, alto: number) {
       subtitulos: { y: 1384, letra: 76, izquierda: 360, derecha: 30 },
       completo: { logoY: 262, logoAlto: 56, lineasY: 338, letra: 104, desplazarY: 0, cx: ancho / 2 },
       // La figura de pie: su cabeza siempre debajo del gancho (y > 560) y del título (y > 450).
-      figura: { completa: { alto: 1330, cx: 540 }, lado: { alto: 1140, cx: 250 } },
+      // Entera de mano a mano (sus brazos abiertos miden 2/3 de su alto): nada se sale del cuadro.
+      figura: { completa: { alto: 1330, cx: 540 }, lado: { alto: 1280, cx: 452 } },
+      telefonoFigura: { y: 430, alto: 880, centroX: 822 },
       cierre: {
         logoY: 268,
         logoAncho: 640,
@@ -139,7 +144,8 @@ function zonas(ancho: number, alto: number) {
     subtitulos: { y: 1084, letra: 72, izquierda: 360, derecha: 30 },
     // El cuadro del presentador (pensado a 1920 de alto) se sube 235 puntos: su cabeza queda debajo del texto.
     completo: { logoY: 30, logoAlto: 50, lineasY: 96, letra: 80, desplazarY: -235, cx: ancho / 2 },
-    figura: { completa: { alto: 1030, cx: 540 }, lado: { alto: 900, cx: 240 } },
+    figura: { completa: { alto: 1030, cx: 540 }, lado: { alto: 1030, cx: 330 } },
+    telefonoFigura: { y: 214, alto: 830, centroX: 770 },
     cierre: {
       logoY: 40,
       logoAncho: 560,
@@ -389,7 +395,8 @@ function Telefono({
   const frame = useCurrentFrame();
   const { fps, width, height, durationInFrames } = useVideoConfig();
   const Z = zonas(width, height);
-  const alto = Z.telefono.alto;
+  const T = p.presentador.figura ? Z.telefonoFigura : Z.telefono;
+  const alto = T.alto;
   const bisel = 14;
   const pantallaAlto = alto - bisel * 2;
   const pantallaAncho = Math.round(pantallaAlto * 0.46);
@@ -402,8 +409,8 @@ function Telefono({
     <div
       style={{
         position: "absolute",
-        top: Z.telefono.y,
-        left: Z.telefono.centroX - ancho / 2,
+        top: T.y,
+        left: T.centroX - ancho / 2,
         width: ancho,
         height: alto,
         borderRadius: 64,
@@ -565,7 +572,7 @@ function Subtitulos({ p }: { p: PropsCampana }) {
       style={{
         position: "absolute",
         top: Z.subtitulos.y,
-        left: p.presentador.figura && !Z.horizontal ? Z.subtitulos.izquierda + 60 : Z.subtitulos.izquierda,
+        left: p.presentador.figura && !Z.horizontal ? Z.subtitulos.izquierda + 180 : Z.subtitulos.izquierda,
         right: Z.subtitulos.derecha,
         display: "flex",
         justifyContent: "center",
@@ -696,17 +703,6 @@ export const Campana: React.FC<PropsCampana> = (p) => {
   return (
     <AbsoluteFill style={{ backgroundColor: p.fondo[0] }}>
       <Fondo p={p} />
-      {p.presentador.figura && p.escenas.length ? (
-        // Detrás del teléfono: así su mano queda tapada por él, como quien lo presenta.
-        <Sequence from={f(brollDesde)} durationInFrames={Math.max(1, f(brollHasta) - f(brollDesde))}>
-          <Figura
-            p={p}
-            dentroMs={brollDesde}
-            alto={zonas(p.ancho, p.alto).figura.lado.alto}
-            cx={zonas(p.ancho, p.alto).figura.lado.cx}
-          />
-        </Sequence>
-      ) : null}
       {p.escenas.map((e, i) => (
         <Sequence
           key={`e${i}`}
@@ -716,6 +712,17 @@ export const Campana: React.FC<PropsCampana> = (p) => {
           <Escena p={p} escena={e} primera={i === 0} />
         </Sequence>
       ))}
+      {p.presentador.figura && p.escenas.length ? (
+        // Delante del teléfono, grande y de cuerpo completo: lo que presenta queda de fondo (regla de Richard).
+        <Sequence from={f(brollDesde)} durationInFrames={Math.max(1, f(brollHasta) - f(brollDesde))}>
+          <Figura
+            p={p}
+            dentroMs={brollDesde}
+            alto={zonas(p.ancho, p.alto).figura.lado.alto}
+            cx={zonas(p.ancho, p.alto).figura.lado.cx}
+          />
+        </Sequence>
+      ) : null}
       {p.escenas.length ? (
         <Sequence from={f(brollDesde)} durationInFrames={Math.max(1, f(brollHasta) - f(brollDesde))}>
           <Logo

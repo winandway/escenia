@@ -2501,3 +2501,15 @@ pruebas/podcast-estudio.test.tsx pruebas/podcast-avatares.test.ts`. Comprobado e
 - **Prueba:** `pruebas/pronunciacion.test.ts` («Divoox, de Windoce, es»). Comprobada en rojo quitando el arreglo.
 - **Cómo comprobar:** transcribir la voz de un video que nombre a Windoce; no debe aparecer «Windows».
 - **Qué NO tocar:** no escribir la forma fonética a mano en los planes: el subtítulo saldría mal.
+
+## C-PRESENTADORA-1 — la presentadora siempre grande y de cuerpo completo (2 dic 2026)
+
+- **Regla de Richard** (por Gerencia, video de Camila del 3 dic): en todo video con presentadora, ella sale EN GRANDE,
+  ocupando la pantalla y siempre de cuerpo completo. Nunca pequeña, nunca en una esquina ni recortada. Lo que
+  presenta (el teléfono, las pantallas) va de fondo, detrás de ella.
+- **En el código:** `estacion/src/remotion/Campana.tsx`, modo `figura`: en las pantallas la figura mide lo mismo que en
+  el gancho (1280 a 1330 de alto en 9:16 y 1040 en 16:9, de la cabeza a las botas y de mano a mano dentro del cuadro) y se dibuja DELANTE del teléfono
+  (`telefonoFigura`, a su lado y detrás). El círculo no se usa con presentadora de cuerpo entero.
+- **Cómo comprobar:** `--paso cuadros` en cada escena de los dos formatos: cabeza y botas dentro del cuadro, ella más
+  alta que el teléfono y por delante.
+- **Qué NO tocar:** no volver a la figura chica al lado del teléfono (versión del 2 dic, descartada).
