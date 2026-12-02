@@ -68,7 +68,22 @@ export const esquemaPlanExplicador = z.object({
   musica_volumen: z.number().min(0).max(0.3).default(0.1),
   cola_ms: z.number().min(0).max(10_000).default(4500),
   formatos: z.array(z.enum(["9x16", "16x9"])).default(["9x16", "16x9"]),
-  partes: z.array(z.string().min(1)).min(1),
+  /**
+   * La voz por partes. Una parte puede ser el hueco de una canción (videos de música de Caprichoso TV): la voz
+   * calla `silencio` segundos y arriba se ve el recuadro con el nombre, donde Richard pega el pedacito.
+   */
+  partes: z
+    .array(
+      z.union([
+        z.string().min(1),
+        z.object({
+          silencio: z.number().min(1).max(10),
+          cancion: z.string().min(1),
+          artista: z.string().min(1),
+        }),
+      ]),
+    )
+    .min(1),
   momentos: z.array(esquemaMomento).min(1),
 });
 export type PlanExplicador = z.infer<typeof esquemaPlanExplicador>;

@@ -76,6 +76,8 @@ export type PropsExplicador = {
   palabras: { t: string; ini: number; fin: number }[];
   momentos: MomentoExplicador[];
   efectos: { ms: number; archivo: string; volumen: number }[];
+  /** Los huecos de canción: la voz calla y arriba se ve el recuadro con su nombre (Caprichoso TV). */
+  huecos?: { inicioMs: number; finMs: number; cancion: string; artista: string }[];
 };
 
 /** Miles con punto, como se escriben en Paraguay y Venezuela (7.500.000; 1,5). */

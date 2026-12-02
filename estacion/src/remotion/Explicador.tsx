@@ -536,7 +536,12 @@ function Momento({ m, indice, props }: { m: MomentoExplicador; indice: number; p
       >
         <Img
           src={staticFile(m.imagenCierre)}
-          style={{ width: "100%", height: "100%", objectFit: "contain" }}
+          // Un producto recortado (PNG) se ve entero; una foto (JPG) llena la tarjeta.
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: /\.png$/i.test(m.imagenCierre) ? "contain" : "cover",
+          }}
         />
       </div>
     ) : null;
@@ -1337,6 +1342,43 @@ function Subtitulos({ palabras, desdeMs }: { palabras: PropsExplicador["palabras
   );
 }
 
+/**
+ * El hueco de una canción (videos de música de Caprichoso TV): un recuadro negro arriba a la izquierda, con el
+ * borde del color del canal y el nombre debajo, donde Richard pega el pedacito de la canción en su editor.
+ */
+function Hueco({ cancion, artista, acento }: { cancion: string; artista: string; acento: string }) {
+  const { u, vertical } = useMedidas();
+  const ancho = (vertical ? 560 : 640) * u;
+  return (
+    <div style={{ position: "absolute", left: 50 * u, top: (vertical ? 210 : 130) * u, width: ancho }}>
+      <div
+        style={{
+          width: ancho,
+          height: (ancho * 9) / 16,
+          background: "#000",
+          border: `${6 * u}px solid ${acento}`,
+          borderRadius: 14 * u,
+          boxSizing: "border-box",
+        }}
+      />
+      <div
+        style={{
+          marginTop: 10 * u,
+          background: "rgba(0,0,0,.78)",
+          borderRadius: 12 * u,
+          padding: `${8 * u}px ${16 * u}px`,
+          color: "#fff",
+          fontWeight: 900,
+          fontSize: 34 * u,
+          textAlign: "center",
+        }}
+      >
+        ♪ {cancion} · <span style={{ color: acento }}>{artista}</span>
+      </div>
+    </div>
+  );
+}
+
 export function Explicador(props: PropsExplicador) {
   const { u, vertical } = useMedidas();
   const cierre = props.momentos.find((m) => m.tipo === "cierre");
@@ -1363,6 +1405,15 @@ export function Explicador(props: PropsExplicador) {
         </div>
       </Sequence>
       <Subtitulos palabras={props.palabras} desdeMs={cierre?.inicioMs ?? props.duracionMs} />
+      {(props.huecos ?? []).map((h, i) => (
+        <Sequence
+          key={`hueco-${i}`}
+          from={fr(h.inicioMs)}
+          durationInFrames={Math.max(1, fr(h.finMs) - fr(h.inicioMs))}
+        >
+          <Hueco cancion={h.cancion} artista={h.artista} acento={props.acento} />
+        </Sequence>
+      ))}
       <Audio src={staticFile(props.audio)} />
       {props.musica ? (
         <Audio

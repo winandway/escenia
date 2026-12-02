@@ -25,6 +25,8 @@ const CORTES = ["whoosh-1.mp3", "corte-2.mp3", "whoosh-2.mp3", "corte-4.mp3", "w
 
 type VozGuardada = {
   firma: string;
+  /** Dónde empieza y termina cada parte en la voz (los huecos de canción salen de aquí). */
+  tramos?: { inicioMs: number; finMs: number }[];
   palabras: { t: string; ini: number; fin: number }[];
   duracionMs: number;
   costoUsd: number;
@@ -39,7 +41,7 @@ async function pasoVoz(plan: PlanExplicador, trabajo: string): Promise<VozGuarda
   }
   const carpeta = path.join(trabajo, "voz");
   const r = await generarVoz(
-    plan.partes.map((texto) => ({ texto })),
+    plan.partes.map((p) => (typeof p === "string" ? { texto: p } : { texto: "", silencioSeg: p.silencio })),
     carpeta,
     async () => {},
     plan.voz,
@@ -51,6 +53,7 @@ async function pasoVoz(plan: PlanExplicador, trabajo: string): Promise<VozGuarda
   const g: VozGuardada = {
     firma,
     palabras: r.palabras.map((p) => ({ t: p.text, ini: p.startMs, fin: p.endMs })),
+    tramos: r.tramos.map((t) => ({ inicioMs: t.inicioMs, finMs: t.finMs })),
     duracionMs: r.duracionMs,
     costoUsd: r.costoUsd,
   };
@@ -105,7 +108,23 @@ async function propsDe(
     palabras: voz.palabras,
     momentos,
     efectos,
+    huecos: plan.partes.flatMap((p, i) => {
+      const t = voz.tramos?.[i];
+      if (typeof p === "string" || !t) return [];
+      return [
+        {
+          inicioMs: t.inicioMs,
+          finMs: t.inicioMs + p.silencio * 1000,
+          cancion: p.cancion,
+          artista: p.artista,
+        },
+      ];
+    }),
   };
+  if (plan.partes.some((p) => typeof p !== "string") && !voz.tramos)
+    throw new Error(
+      "La voz guardada no trae sus tramos: hay que rehacerla para ubicar el hueco de la canción.",
+    );
   return props;
 }
 
