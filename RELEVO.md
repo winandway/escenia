@@ -24,6 +24,10 @@
   publicidad/divoox/tucani/avatar/. Nuevo en el motor: `persona.entera` (pizarra) mete la figura completa en el
   cuadro, sin brazos cortados, achicándola si hace falta (prueba en rojo en publicidad.test.ts). Costo 76 ¢
   (FlashTalk). Reemplazados los 8 archivos (las versiones sin cara ya no existen).
+- 2 dic (Gerencia): en Tucaní NO hay Carro al lanzar (Moto, Envíos y Comida). Quitado de todo: chips del mapa
+  (salían en los 4), pantalla de precio de carro del video 1 (ahora la de envíos) y la voz del video 1 («pides tu
+  moto desde el teléfono», parte rehecha, 0,7 ¢). Principales recomprimidos bajo 10 MB para Metricool. Publicación
+  pasada a escenia-metricool con el OK de Gerencia.
 
 ## 1 dic 2026 — HECHO: videos NEGROS en WhatsApp arreglados de raíz (C-COLOR-1, orden de Richard por Gerencia)
 
