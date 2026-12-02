@@ -76,6 +76,19 @@ export type PropsExplicador = {
   palabras: { t: string; ini: number; fin: number }[];
   momentos: MomentoExplicador[];
   efectos: { ms: number; archivo: string; volumen: number }[];
+  /**
+   * Presentadores de cuerpo completo delante de la pantalla (C-PRESENTADORA-1): grandes, uno a cada lado, y lo
+   * presentado detrás. `video` es su clip hablando (sin fondo); sin él, la foto quieta que respira.
+   */
+  presentadores?: {
+    imagen: string;
+    video?: string;
+    lado: "izquierda" | "derecha";
+    nombre: string;
+    rol: string;
+  }[];
+  /** Quién habla y cuándo (índice en `presentadores`). */
+  turnos?: { quien: number; inicioMs: number; finMs: number }[];
   /** Los huecos de canción: la voz calla y arriba se ve el recuadro con su nombre (Caprichoso TV). */
   huecos?: { inicioMs: number; finMs: number; cancion: string; artista: string }[];
 };

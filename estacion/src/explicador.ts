@@ -32,16 +32,20 @@ type VozGuardada = {
   costoUsd: number;
 };
 
-async function pasoVoz(plan: PlanExplicador, trabajo: string): Promise<VozGuardada> {
-  const firma = JSON.stringify([plan.voz, plan.letras_por_segundo, plan.partes]);
-  const json = path.join(trabajo, "voz.json");
-  if (existsSync(json)) {
-    const g = JSON.parse(await readFile(json, "utf8")) as VozGuardada;
-    if (g.firma === firma) return g;
-  }
-  const carpeta = path.join(trabajo, "voz");
+async function vozDeUnaSola(
+  plan: PlanExplicador,
+  carpeta: string,
+  trabajo: string,
+  firma: string,
+): Promise<VozGuardada> {
   const r = await generarVoz(
-    plan.partes.map((p) => (typeof p === "string" ? { texto: p } : { texto: "", silencioSeg: p.silencio })),
+    plan.partes.map((p) =>
+      typeof p === "string"
+        ? { texto: p }
+        : "silencio" in p
+          ? { texto: "", silencioSeg: p.silencio }
+          : { texto: p.texto },
+    ),
     carpeta,
     async () => {},
     plan.voz,
@@ -50,13 +54,116 @@ async function pasoVoz(plan: PlanExplicador, trabajo: string): Promise<VozGuarda
   );
   if (r.vozDePrueba) throw new Error("Falta la clave de ElevenLabs: la voz salió de prueba.");
   await copyFile(r.rutaMp3, path.join(trabajo, "voz.mp3"));
-  const g: VozGuardada = {
+  return {
     firma,
     palabras: r.palabras.map((p) => ({ t: p.text, ini: p.startMs, fin: p.endMs })),
     tramos: r.tramos.map((t) => ({ inicioMs: t.inicioMs, finMs: t.finMs })),
     duracionMs: r.duracionMs,
     costoUsd: r.costoUsd,
   };
+}
+
+/**
+ * Una conversación: cada línea con la voz de quien la dice, una tras otra con una pausa corta. Cada línea se
+ * guarda aparte (rehacer una no paga las demás) y la voz entera se junta al final.
+ */
+async function vozConversacion(
+  plan: PlanExplicador,
+  carpeta: string,
+  trabajo: string,
+  firma: string,
+): Promise<VozGuardada> {
+  const gente = plan.presentadores ?? [];
+  const palabras: VozGuardada["palabras"] = [];
+  const tramos: NonNullable<VozGuardada["tramos"]> = [];
+  const piezas: string[] = [];
+  let cursor = 0;
+  let costo = 0;
+  for (const [i, p] of plan.partes.entries()) {
+    const dir = path.join(carpeta, `linea-${i + 1}`);
+    const quien = typeof p !== "string" && "quien" in p ? gente[p.quien] : undefined;
+    const texto = typeof p === "string" ? p : "quien" in p ? p.texto : "";
+    const firmaLinea = JSON.stringify([quien?.voz ?? plan.voz, plan.letras_por_segundo, p]);
+    const guardada = path.join(dir, "linea.json");
+    type Linea = { palabras: VozGuardada["palabras"]; duracionMs: number; costoUsd: number; firma: string };
+    let linea: Linea | null = null;
+    if (existsSync(guardada)) {
+      const l = JSON.parse(await readFile(guardada, "utf8")) as Linea;
+      if (l.firma === firmaLinea) linea = { ...l, costoUsd: 0 };
+    }
+    if (!linea) {
+      const r = await generarVoz(
+        texto
+          ? [{ texto }]
+          : [{ texto: "", silencioSeg: typeof p !== "string" && "silencio" in p ? p.silencio : 1 }],
+        dir,
+        async () => {},
+        quien?.voz ?? plan.voz,
+        "es",
+        plan.letras_por_segundo,
+      );
+      if (r.vozDePrueba) throw new Error("Falta la clave de ElevenLabs: la voz salió de prueba.");
+      linea = {
+        firma: firmaLinea,
+        palabras: r.palabras.map((w) => ({ t: w.text, ini: w.startMs, fin: w.endMs })),
+        duracionMs: r.duracionMs,
+        costoUsd: r.costoUsd,
+      };
+      await writeFile(guardada, JSON.stringify(linea, null, 2));
+    }
+    costo += linea.costoUsd;
+    piezas.push(path.join(dir, "voz.mp3"));
+    for (const w of linea.palabras) palabras.push({ t: w.t, ini: w.ini + cursor, fin: w.fin + cursor });
+    tramos.push({ inicioMs: cursor, finMs: cursor + linea.duracionMs });
+    cursor += linea.duracionMs + plan.pausa_turno_ms;
+  }
+  // Se juntan las líneas con su pausa (un silencio de largo exacto entre una y otra).
+  const entradas = piezas.flatMap((p) => ["-i", p]);
+  const filtro =
+    piezas
+      .map(
+        (_, i) =>
+          `[${i}:a]aresample=44100,aformat=channel_layouts=mono,apad=pad_dur=${plan.pausa_turno_ms / 1000}[a${i}]`,
+      )
+      .join(";") +
+    ";" +
+    piezas.map((_, i) => `[a${i}]`).join("") +
+    `concat=n=${piezas.length}:v=0:a=1[out]`;
+  await exec("ffmpeg", [
+    "-y",
+    "-v",
+    "error",
+    ...entradas,
+    "-filter_complex",
+    filtro,
+    "-map",
+    "[out]",
+    "-c:a",
+    "libmp3lame",
+    "-b:a",
+    "192k",
+    path.join(trabajo, "voz.mp3"),
+  ]);
+  return { firma, palabras, tramos, duracionMs: cursor, costoUsd: costo };
+}
+
+async function pasoVoz(plan: PlanExplicador, trabajo: string): Promise<VozGuardada> {
+  const firma = JSON.stringify([
+    plan.voz,
+    plan.letras_por_segundo,
+    plan.partes,
+    plan.presentadores?.map((p) => p.voz),
+    plan.pausa_turno_ms,
+  ]);
+  const json = path.join(trabajo, "voz.json");
+  if (existsSync(json)) {
+    const g = JSON.parse(await readFile(json, "utf8")) as VozGuardada;
+    if (g.firma === firma) return g;
+  }
+  const carpeta = path.join(trabajo, "voz");
+  const g = plan.partes.some((p) => typeof p !== "string" && "quien" in p)
+    ? await vozConversacion(plan, carpeta, trabajo, firma)
+    : await vozDeUnaSola(plan, carpeta, trabajo, firma);
   await writeFile(json, JSON.stringify(g, null, 2));
   return g;
 }
@@ -108,9 +215,21 @@ async function propsDe(
     palabras: voz.palabras,
     momentos,
     efectos,
+    presentadores: plan.presentadores?.map((p) => ({
+      imagen: p.imagen,
+      video: p.video,
+      lado: p.lado,
+      nombre: p.nombre,
+      rol: p.rol,
+    })),
+    turnos: plan.partes.flatMap((p, i) => {
+      const t = voz.tramos?.[i];
+      if (typeof p === "string" || !("quien" in p) || !t) return [];
+      return [{ quien: p.quien, inicioMs: t.inicioMs, finMs: t.finMs }];
+    }),
     huecos: plan.partes.flatMap((p, i) => {
       const t = voz.tramos?.[i];
-      if (typeof p === "string" || !t) return [];
+      if (typeof p === "string" || !("silencio" in p) || !t) return [];
       return [
         {
           inicioMs: t.inicioMs,

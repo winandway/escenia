@@ -9,6 +9,7 @@ import {
   Easing,
   Img,
   interpolate,
+  OffthreadVideo,
   Sequence,
   spring,
   staticFile,
@@ -183,9 +184,15 @@ function Momento({ m, indice, props }: { m: MomentoExplicador; indice: number; p
   const { acento } = props;
   const rel = (ms?: number) => fr((ms ?? m.inicioMs) - m.inicioMs);
   // Zona libre para el contenido: en vertical, arriba de los subtítulos; en horizontal, todo menos la franja de abajo.
+  // Con presentadores, lo presentado va en el centro (horizontal) o arriba (vertical), detrás de ellos.
+  const conGente = Boolean(props.presentadores?.length);
   const zona = vertical
-    ? { top: 230 * u, bottom: height - 1380 * u, lados: 60 * u }
-    : { top: 130 * u, bottom: 190 * u, lados: 120 * u };
+    ? conGente
+      ? { top: 230 * u, bottom: height - 900 * u, lados: 50 * u }
+      : { top: 230 * u, bottom: height - 1380 * u, lados: 60 * u }
+    : conGente
+      ? { top: 120 * u, bottom: 200 * u, lados: 470 * u }
+      : { top: 130 * u, bottom: 190 * u, lados: 120 * u };
   const titulo = (estilo?: React.CSSProperties) =>
     m.titulo ? (
       <div
@@ -216,11 +223,16 @@ function Momento({ m, indice, props }: { m: MomentoExplicador; indice: number; p
                   texto={m.rotulo}
                   acento={acento}
                   u={u}
-                  estilo={{
-                    left: 40 * u,
-                    bottom: (vertical || dos ? 40 : 200) * u,
-                    ...(vertical || !dos ? {} : { bottom: undefined, top: 130 * u }),
-                  }}
+                  estilo={
+                    conGente
+                      ? // Con presentadores, el rótulo va arriba al centro: abajo están sus nombres.
+                        { left: "50%", top: zona.top, transform: "translateX(-50%)" }
+                      : {
+                          left: 40 * u,
+                          bottom: (vertical || dos ? 40 : 200) * u,
+                          ...(vertical || !dos ? {} : { bottom: undefined, top: 130 * u }),
+                        }
+                  }
                 />
               ) : null}
               {k === 1 && m.rotulo2 ? (
@@ -552,17 +564,20 @@ function Momento({ m, indice, props }: { m: MomentoExplicador; indice: number; p
           style={{
             position: "absolute",
             inset: 0,
-            padding: vertical
-              ? `${200 * u}px ${60 * u}px ${300 * u}px`
-              : `${80 * u}px ${110 * u}px ${110 * u}px`,
+            // Con presentadores, el cierre va entre ellos (o arriba, en vertical) y ellos son la imagen.
+            padding: conGente
+              ? `${zona.top}px ${zona.lados}px ${zona.bottom}px`
+              : vertical
+                ? `${200 * u}px ${60 * u}px ${300 * u}px`
+                : `${80 * u}px ${110 * u}px ${110 * u}px`,
             display: "flex",
-            flexDirection: vertical ? "column" : "row",
+            flexDirection: vertical || conGente ? "column" : "row",
             alignItems: "center",
             justifyContent: "center",
             gap: (vertical ? 50 : 80) * u,
           }}
         >
-          {foto}
+          {conGente ? null : foto}
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 34 * u }}>
             <div style={{ display: "flex", alignItems: "center", gap: 30 * u, transform: `scale(${s})` }}>
               {(m.logos ?? [props.logo]).map((l, k) => (
@@ -885,7 +900,7 @@ function Momento({ m, indice, props }: { m: MomentoExplicador; indice: number; p
 
   if (m.tipo === "pasos") {
     const items = m.items ?? [];
-    const R = (vertical ? 360 : 285) * u;
+    const R = Math.min((vertical ? 360 : 285) * u, (height - zona.top - zona.bottom - 240 * u) / 2);
     const vistos = items.filter((it, k) => visto(it, k)).length;
     const avance = interpolate(vistos, [0, items.length], [0, 1]);
     return (
@@ -923,7 +938,7 @@ function Momento({ m, indice, props }: { m: MomentoExplicador; indice: number; p
                 left: "50%",
                 top: "50%",
                 transform: "translate(-50%,-50%)",
-                width: R * 0.9,
+                width: R * 0.72,
                 textAlign: "center",
               }}
             >
@@ -933,7 +948,7 @@ function Momento({ m, indice, props }: { m: MomentoExplicador; indice: number; p
                   style={{ width: R * 0.72, display: "block", margin: "0 auto" }}
                 />
               ) : null}
-              {titulo({ fontSize: 50 * u })}
+              {titulo({ fontSize: 42 * u })}
             </div>
             {items.map((it, k) => {
               const ang = -Math.PI / 2 + (k / items.length) * Math.PI * 2;
@@ -1085,7 +1100,7 @@ function Momento({ m, indice, props }: { m: MomentoExplicador; indice: number; p
   if (m.tipo === "barras") {
     const items = m.items ?? [];
     const max = Math.max(...items.map((it) => it.valor ?? 0), 1);
-    const altoMax = (vertical ? 640 : 320) * u;
+    const altoMax = (vertical ? (conGente ? 330 : 640) : 320) * u;
     return (
       <AbsoluteFill>
         <Fondo acento={acento} oscuro={props.oscuro} />
@@ -1292,7 +1307,15 @@ function Momento({ m, indice, props }: { m: MomentoExplicador; indice: number; p
   );
 }
 
-function Subtitulos({ palabras, desdeMs }: { palabras: PropsExplicador["palabras"]; desdeMs: number }) {
+function Subtitulos({
+  palabras,
+  desdeMs,
+  conGente = false,
+}: {
+  palabras: PropsExplicador["palabras"];
+  desdeMs: number;
+  conGente?: boolean;
+}) {
   const f = useCurrentFrame();
   const { vertical, u, height } = useMedidas();
   const ms = (f / FPS) * 1000;
@@ -1307,9 +1330,9 @@ function Subtitulos({ palabras, desdeMs }: { palabras: PropsExplicador["palabras
     <div
       style={{
         position: "absolute",
-        left: 40 * u,
-        right: 40 * u,
-        top: vertical ? 1440 * u : height - 160 * u,
+        left: (conGente && !vertical ? 470 : 40) * u,
+        right: (conGente && !vertical ? 470 : 40) * u,
+        top: vertical ? (conGente ? 905 : 1440) * u : height - 160 * u,
         display: "flex",
         justifyContent: "center",
         flexWrap: "wrap",
@@ -1379,6 +1402,103 @@ function Hueco({ cancion, artista, acento }: { cancion: string; artista: string;
   );
 }
 
+/**
+ * Los presentadores (C-PRESENTADORA-1): de cuerpo completo, grandes, uno a cada lado y delante de lo presentado.
+ * Quien habla se ve entero y un poco más cerca; quien escucha, un poco atrás. Respiran aunque estén quietos.
+ */
+function Presentadores({
+  lista,
+  turnos,
+  acento,
+  hastaMs,
+}: {
+  lista: NonNullable<PropsExplicador["presentadores"]>;
+  turnos: NonNullable<PropsExplicador["turnos"]>;
+  acento: string;
+  hastaMs: number;
+}) {
+  const f = useCurrentFrame();
+  const { u, vertical, width, height } = useMedidas();
+  const ms = (f / FPS) * 1000;
+  if (ms >= hastaMs) return null;
+  const turno = turnos.find((t) => ms >= t.inicioMs - 150 && ms <= t.finMs + 250);
+  const alto = vertical ? 900 * u : 1010 * u;
+  return (
+    <AbsoluteFill>
+      {lista.map((p, i) => {
+        const habla = turno?.quien === i;
+        const primera = turnos.find((t) => t.quien === i);
+        const cerca = interpolate(habla ? 1 : 0, [0, 1], [0.95, 1]);
+        const respira = Math.sin((f + i * 23) / 22) * 4 * u;
+        const izquierda = p.lado === "izquierda";
+        const entra = spring({ frame: f - i * 6, fps: FPS, config: { damping: 18 } });
+        const desplaza = (1 - entra) * (izquierda ? -1 : 1) * 400 * u;
+        const nombreVisible = primera ? ms >= primera.inicioMs && ms <= primera.inicioMs + 3500 : false;
+        return (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              bottom: 0,
+              height: alto,
+              [izquierda ? "left" : "right"]: (vertical ? -40 : 10) * u,
+              transform: `translateX(${desplaza}px) translateY(${respira}px) scale(${cerca})`,
+              transformOrigin: "bottom center",
+              filter: habla || !turno ? "none" : "brightness(0.82)",
+              zIndex: habla ? 2 : 1,
+              display: "flex",
+              alignItems: "flex-end",
+            }}
+          >
+            {p.video ? (
+              <OffthreadVideo
+                src={staticFile(p.video)}
+                transparent
+                muted
+                style={{ height: alto, width: "auto" }}
+              />
+            ) : (
+              <Img src={staticFile(p.imagen)} style={{ height: alto, width: "auto", display: "block" }} />
+            )}
+            {nombreVisible ? (
+              <div
+                style={{
+                  position: "absolute",
+                  bottom: (vertical ? 80 : 140) * u,
+                  [izquierda ? "left" : "right"]: (vertical ? 70 : 40) * u,
+                  background: "rgba(16,16,16,.9)",
+                  borderLeft: `${8 * u}px solid ${acento}`,
+                  borderRadius: 12 * u,
+                  padding: `${10 * u}px ${20 * u}px`,
+                  color: "#fff",
+                  opacity: interpolate(ms - (primera?.inicioMs ?? 0), [0, 250, 3200, 3500], [0, 1, 1, 0]),
+                }}
+              >
+                <div style={{ fontWeight: 900, fontSize: 40 * u, lineHeight: 1 }}>{p.nombre}</div>
+                <div style={{ fontWeight: 600, fontSize: 24 * u, opacity: 0.85 }}>{p.rol}</div>
+              </div>
+            ) : null}
+          </div>
+        );
+      })}
+      {/* Una sombra suave en el piso, para que no floten. */}
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 60 * u,
+          background: "linear-gradient(0deg, rgba(0,0,0,.55), rgba(0,0,0,0))",
+          pointerEvents: "none",
+          width,
+          top: height - 60 * u,
+        }}
+      />
+    </AbsoluteFill>
+  );
+}
+
 export function Explicador(props: PropsExplicador) {
   const { u, vertical } = useMedidas();
   const cierre = props.momentos.find((m) => m.tipo === "cierre");
@@ -1404,7 +1524,19 @@ export function Explicador(props: PropsExplicador) {
           <Img src={staticFile(props.logo)} style={{ height: 52 * u, display: "block" }} />
         </div>
       </Sequence>
-      <Subtitulos palabras={props.palabras} desdeMs={cierre?.inicioMs ?? props.duracionMs} />
+      {props.presentadores?.length ? (
+        <Presentadores
+          lista={props.presentadores}
+          turnos={props.turnos ?? []}
+          acento={props.acento}
+          hastaMs={props.duracionMs}
+        />
+      ) : null}
+      <Subtitulos
+        palabras={props.palabras}
+        desdeMs={cierre?.inicioMs ?? props.duracionMs}
+        conGente={Boolean(props.presentadores?.length)}
+      />
       {(props.huecos ?? []).map((h, i) => (
         <Sequence
           key={`hueco-${i}`}

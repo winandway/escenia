@@ -81,9 +81,26 @@ export const esquemaPlanExplicador = z.object({
           cancion: z.string().min(1),
           artista: z.string().min(1),
         }),
+        // Una línea de un presentador (conversación): `quien` es su lugar en `presentadores`.
+        z.object({ quien: z.number().int().min(0).max(3), texto: z.string().min(1) }),
       ]),
     )
     .min(1),
+  /** Presentadores de cuerpo completo (conversación), cada uno con su voz del banco. */
+  presentadores: z
+    .array(
+      z.object({
+        imagen: z.string(),
+        video: z.string().optional(),
+        lado: z.enum(["izquierda", "derecha"]),
+        nombre: z.string(),
+        rol: z.string(),
+        voz: z.enum(VOCES),
+      }),
+    )
+    .optional(),
+  /** Silencio entre una línea y la siguiente en una conversación. */
+  pausa_turno_ms: z.number().min(0).max(1500).default(300),
   momentos: z.array(esquemaMomento).min(1),
 });
 export type PlanExplicador = z.infer<typeof esquemaPlanExplicador>;

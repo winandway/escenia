@@ -53,3 +53,13 @@ En el cierre, una imagen PNG (un producto recortado) se ve entera y una foto JPG
 
 Para Metricool (subida máxima de 10 MB) se hace una copia liviana con ffmpeg a unos 1,25 Mbps, con las mismas
 marcas de color (yuv420p, rango tv, BT.709).
+
+## Conversación con presentadores (2 dic 2026, propuesta Bajaj v2 con Camila y Juan)
+
+- `presentadores` en el plan: cada uno con su foto de cuerpo completo sin fondo, su lado, su nombre, su rol y su voz
+  del banco. Las `partes` pasan a ser líneas `{ "quien": 0, "texto": "…" }`; cada línea se hace con la voz de quien
+  la dice y se guarda aparte (cambiar una no paga las otras); `pausa_turno_ms` es el silencio entre líneas.
+- En pantalla (C-PRESENTADORA-1): los dos de cuerpo completo y grandes, uno a cada lado, delante de lo presentado;
+  quien habla se ve un poco más cerca y quien escucha un poco atrás y más oscuro; respiran aunque estén quietos; su
+  nombre aparece la primera vez que hablan. Lo presentado va al centro (horizontal) o arriba (vertical).
+- El clip hablando de cada uno (`video`, FlashTalk sobre verde y croma) se agrega cuando se aprueba el guion.
