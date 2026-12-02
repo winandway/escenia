@@ -44,6 +44,12 @@ export type PlanCampana = {
   qr_url: string;
   qr_texto: string[];
   cola_ms: number;
+  /** Foto real detrás de la presentadora (1080×1920), con movimiento de cámara; ella en `cx` (puntos). */
+  escenario?: { imagen: string; cx: number };
+  /** El cierre con presentadora: los tres pasos, la línea de arriba y si va sin la insignia de Google Play. */
+  cierre_pasos?: string[];
+  cierre_cabecera?: string;
+  sin_insignia?: boolean;
 };
 
 async function duracionSeg(ruta: string): Promise<number> {
@@ -244,7 +250,18 @@ async function armarProps(rutaPlan: string, formato: Formato) {
       },
       qr: await copiar(path.resolve(carpeta, plan.qr), "qr.png"),
       qrTexto: plan.qr_texto,
+      ...(plan.cierre_pasos ? { pasosTexto: plan.cierre_pasos } : {}),
+      ...(plan.cierre_cabecera ? { cabecera: plan.cierre_cabecera } : {}),
+      ...(plan.sin_insignia ? { sinInsignia: true } : {}),
     },
+    ...(plan.escenario
+      ? {
+          escenario: {
+            imagen: await copiar(path.resolve(carpeta, plan.escenario.imagen), "escenario.png"),
+            cx: plan.escenario.cx,
+          },
+        }
+      : {}),
     duracionMs: cierreMs + plan.cola_ms,
   };
   await writeFile(path.join(trabajo, `props-${formato}.json`), JSON.stringify(props, null, 2));

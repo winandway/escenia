@@ -67,6 +67,11 @@ export type PropsCampana = {
     senales: { x: number; y: number; ancho: number; alto: number; texto?: string }[];
   }[];
   subtitulos: BloqueSubtitulo[];
+  /**
+   * Un lugar REAL detrás de la presentadora (foto con licencia, con un vehículo genérico al lado), con movimiento
+   * de cámara lento todo el video: acercamiento y paneo. Ella va delante, en `cx` (El Vigía, 2 dic 2026).
+   */
+  escenario?: { imagen: string; cx: number };
   cierre: {
     desdeMs: number;
     pasos: string;
@@ -78,6 +83,8 @@ export type PropsCampana = {
     /** Con presentadora en el cierre (vertical): los tres pasos en píldoras y la fecha arriba. */
     pasosTexto?: string[];
     cabecera?: string;
+    /** Sin la insignia de la tienda (la app de conductores no está en Google Play; El Vigía, 2 dic 2026). */
+    sinInsignia?: boolean;
   };
   duracionMs: number;
 };
@@ -219,7 +226,38 @@ function zonas(ancho: number, alto: number, figura?: boolean) {
 
 const ms = (frame: number, fps: number) => (frame / fps) * 1000;
 
-function Fondo({ p }: { p: PropsCampana }) {
+function Fondo({ p, desdeMs = 0 }: { p: PropsCampana; desdeMs?: number }) {
+  const frame = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  if (p.escenario) {
+    // La cámara se acerca despacio y se corre un poco a la izquierda en todo el video (el tiempo es el del video,
+    // no el del tramo: no salta entre escenas). La presentadora no se mueve con el fondo: da profundidad.
+    const t = Math.min(1, (desdeMs + ms(frame, fps)) / Math.max(1, p.duracionMs));
+    const escala = 1.04 + 0.12 * t;
+    const x = 18 - 46 * t;
+    return (
+      <AbsoluteFill style={{ backgroundColor: p.fondo[0], overflow: "hidden" }}>
+        <Img
+          src={staticFile(p.escenario.imagen)}
+          style={{
+            position: "absolute",
+            width,
+            height,
+            objectFit: "cover",
+            transform: `translateX(${x}px) scale(${escala})`,
+            transformOrigin: "50% 62%",
+          }}
+        />
+        {/* Sombra arriba (logo y títulos) y abajo (subtítulos), para leer sobre la foto. */}
+        <AbsoluteFill
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 24%, rgba(0,0,0,0) 68%, rgba(0,0,0,0.45) 100%)",
+          }}
+        />
+      </AbsoluteFill>
+    );
+  }
   return (
     <AbsoluteFill
       style={{
@@ -385,8 +423,13 @@ function PantallaCompleta({ p, tramo }: { p: PropsCampana; tramo: PropsCampana["
     <AbsoluteFill style={{ backgroundColor: figura ? "transparent" : "#e9dcc6", overflow: "hidden" }}>
       {figura ? (
         <>
-          <Fondo p={p} />
-          <Figura p={p} dentroMs={tramo.desdeMs} alto={Z.figura.completa.alto} cx={Z.figura.completa.cx} />
+          <Fondo p={p} desdeMs={tramo.desdeMs} />
+          <Figura
+            p={p}
+            dentroMs={tramo.desdeMs}
+            alto={Z.figura.completa.alto}
+            cx={p.escenario?.cx ?? Z.figura.completa.cx}
+          />
         </>
       ) : (
         <Presentador
@@ -671,7 +714,7 @@ function Cierre({ p }: { p: PropsCampana }) {
   const izq = Z.columnas?.izquierda ?? width / 2;
   return (
     <AbsoluteFill>
-      <Fondo p={p} />
+      <Fondo p={p} desdeMs={p.cierre.desdeMs} />
       <Logo p={p} y={Z.logoY} ancho={Z.logoAncho} cx={izq} />
       <Img
         src={staticFile(p.cierre.pasos)}
@@ -758,7 +801,7 @@ function CierreFigura({ p }: { p: PropsCampana }) {
   const pasos = p.cierre.pasosTexto ?? ["Descárgala hoy", "Crea tu cuenta", "Tus 5 $ listos"];
   return (
     <AbsoluteFill>
-      <Fondo p={p} />
+      <Fondo p={p} desdeMs={p.cierre.desdeMs} />
       <Logo p={p} y={Z.logo.y} ancho={Z.logo.ancho} cx={Z.logo.cx} />
       {Z.pasos ? (
         <Img
@@ -878,13 +921,15 @@ function CierreFigura({ p }: { p: PropsCampana }) {
             {t}
           </div>
         ))}
-        <Img
-          src={staticFile(p.cierre.insignia.imagen)}
-          style={{
-            width: Z.insignia.ancho,
-            height: (Z.insignia.ancho * p.cierre.insignia.alto) / p.cierre.insignia.ancho,
-          }}
-        />
+        {p.cierre.sinInsignia ? null : (
+          <Img
+            src={staticFile(p.cierre.insignia.imagen)}
+            style={{
+              width: Z.insignia.ancho,
+              height: (Z.insignia.ancho * p.cierre.insignia.alto) / p.cierre.insignia.ancho,
+            }}
+          />
+        )}
         {/* La línea legal de Google, debajo de su insignia (abajo al centro tocaba las botas de la presentadora). */}
         <div
           style={{
@@ -896,7 +941,7 @@ function CierreFigura({ p }: { p: PropsCampana }) {
             lineHeight: 1.3,
           }}
         >
-          {p.cierre.insignia.legal}
+          {p.cierre.sinInsignia ? "" : p.cierre.insignia.legal}
         </div>
       </div>
       <Figura p={p} dentroMs={p.cierre.desdeMs} alto={Z.alto} cx={Z.cx} />
@@ -934,7 +979,7 @@ export const Campana: React.FC<PropsCampana> = (p) => {
             p={p}
             dentroMs={brollDesde}
             alto={zonas(p.ancho, p.alto, p.presentador.figura).figura.lado.alto}
-            cx={zonas(p.ancho, p.alto, p.presentador.figura).figura.lado.cx}
+            cx={p.escenario?.cx ?? zonas(p.ancho, p.alto, p.presentador.figura).figura.lado.cx}
           />
         </Sequence>
       ) : null}
