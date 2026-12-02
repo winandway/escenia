@@ -3,7 +3,7 @@
 Orden de Richard del 2 dic 2026 (vía Gerencia, y su «sí, publica» en el chat de Escenia): cada día un video
 vertical de alrededor de un minuto sobre música (historias de canciones, récords, biografías), barato, que enganche
 desde el primer segundo, programado en Metricool (marca Caprichoso TV, la de la zorrita: Facebook Reel, Instagram
-Reel, TikTok y YouTube Short) a las 9:00 de Michigan del día siguiente. Richard no necesita verlo.
+Reel, TikTok y YouTube Short) a las 9:00 de Michigan, un día tras otro y sin huecos (2 dic, 3 dic, 4 dic…). Richard no necesita verlo.
 
 ## Cómo se hace
 
@@ -27,4 +27,4 @@ Costo esperado: unos 7 centavos de voz por video.
 
 | Fecha de salida | Tema                                                                                    | Archivo                     |
 | --------------- | --------------------------------------------------------------------------------------- | --------------------------- |
-| 3 dic 2026 9:00 | «DtMF» de Bad Bunny le quitó a «Despacito» el récord de semanas en el número uno latino | publicidad/caprichoso/dtmf/ |
+| 2 dic 2026 9:00 | «DtMF» de Bad Bunny le quitó a «Despacito» el récord de semanas en el número uno latino | publicidad/caprichoso/dtmf/ |
