@@ -44,3 +44,15 @@ El encargo completo está en Documentos → Entregas → Divoox → Videos de Di
    cuadros revisados (nada sobre la cara), cara del clip comparada con la foto, transcripción y volumen.
 
 El QR se hace con `herramientas/hacer-qr.swift` (CoreImage, gratis, nivel L para menos módulos).
+
+## Presentadora de pie y formato horizontal (Camila, 2 dic 2026)
+
+- `figura` en el plan: la persona de cuerpo entero SIN fondo, ya hablando (WebM con alfa). Sale grande y de pie
+  en el gancho y el llamado (con el texto arriba en vertical y a la derecha en horizontal) y, en las pantallas,
+  a un lado del teléfono y detrás de él (su mano queda tapada, como quien lo presenta). Sin círculo.
+- Cómo se hace la figura: plan base de Publicidad con `avatar` (la foto PNG sin fondo) → `publicidad.ts --paso
+avatar` (FlashTalk sobre verde, 2 ¢/s) → mejorar el verde a 1080p (`avatar-mejorar`, 0,72 ¢/s) → `quitarCroma`
+  a 1600 de alto → alargar un segundo el último cuadro (que no se vaya antes del cierre).
+- `--formatos 9x16,16x9`: el 16:9 (1920×1080) pone a la persona a la izquierda, el teléfono al centro y los
+  subtítulos a la derecha; el cierre en dos columnas (logo y pasos | QR y Google Play).
+- Primer uso: «Camila presenta Divoox» (plan `publicidad/divoox/campana-meta/plan-camila.json`), 22,6 s, 51 ¢.

@@ -26,6 +26,11 @@ export type PlanCampana = {
   archivo: string;
   /** La foto 9:16 del presentador (la MISMA en todos los videos de la campaña). */
   foto: string;
+  /**
+   * La persona de cuerpo entero SIN fondo, ya hablando (WebM con alfa, relativo al plan). Si está, sale de pie
+   * (gancho, llamado y al lado del teléfono) en vez de a pantalla completa y en el círculo (Camila, 2 dic 2026).
+   */
+  figura?: string;
   gancho: Linea[];
   /** Tramos a pantalla completa después de las pantallas: empiezan en su `frase`. */
   llamados: { frase: string; lineas: Linea[] }[];
@@ -140,7 +145,9 @@ async function caraDelPresentador(trabajo: string, video: string, m: { ancho: nu
   return cara;
 }
 
-async function armarProps(rutaPlan: string, formato: "9x16" | "4x5") {
+type Formato = "9x16" | "4x5" | "16x9";
+
+async function armarProps(rutaPlan: string, formato: Formato) {
   const { carpeta, plan, base, carpetaBase, voz, trabajo } = await cargar(rutaPlan);
   const publica = path.join(trabajo, "publico");
   await mkdir(publica, { recursive: true });
@@ -148,10 +155,11 @@ async function armarProps(rutaPlan: string, formato: "9x16" | "4x5") {
     await copyFile(origen, path.join(publica, nombre));
     return nombre;
   };
-  const video = path.join(trabajo, "presentador-1080.mp4");
+  const video = plan.figura ? path.resolve(carpeta, plan.figura) : path.join(trabajo, "presentador-1080.mp4");
   if (!existsSync(video)) throw new Error("Falta el presentador: corre --paso presentador.");
   const m = await medidas(video);
-  const cara = await caraDelPresentador(trabajo, video, m);
+  // Con la figura no hay círculo: la cara no se busca.
+  const cara = plan.figura ? { x: 0, y: 0, lado: 1 } : await caraDelPresentador(trabajo, video, m);
 
   const ps = voz.palabras;
   const finVoz = Math.max(...ps.map((w) => w.endMs));
@@ -182,8 +190,8 @@ async function armarProps(rutaPlan: string, formato: "9x16" | "4x5") {
   }
 
   const props: PropsCampana = {
-    ancho: 1080,
-    alto: formato === "9x16" ? 1920 : 1350,
+    ancho: formato === "16x9" ? 1920 : 1080,
+    alto: formato === "9x16" ? 1920 : formato === "16x9" ? 1080 : 1350,
     acento: base.acento,
     fondo: base.paleta?.fondo ?? ["#140608", "#2a0407"],
     logo: await copiar(path.resolve(carpetaBase, base.logo), "logo.png"),
@@ -196,10 +204,11 @@ async function armarProps(rutaPlan: string, formato: "9x16" | "4x5") {
       ? await copiar(path.join(RECURSOS, "sfx", "whoosh-1.mp3"), "whoosh.mp3")
       : null,
     presentador: {
-      video: await copiar(video, "presentador.mp4"),
+      video: await copiar(video, plan.figura ? "presentador.webm" : "presentador.mp4"),
       ancho: m.ancho,
       alto: m.alto,
       cara,
+      figura: Boolean(plan.figura),
     },
     completos: [
       { desdeMs: 0, hastaMs: brollDesde, lineas: plan.gancho, encender: encender(plan.gancho, 0) },
@@ -242,7 +251,7 @@ async function armarProps(rutaPlan: string, formato: "9x16" | "4x5") {
   return { props, publica, trabajo, plan, carpeta, voz };
 }
 
-async function pasoArmar(rutaPlan: string, formatos: ("9x16" | "4x5")[], cuadros: number[] | null) {
+async function pasoArmar(rutaPlan: string, formatos: Formato[], cuadros: number[] | null) {
   const { empaquetar } = await import("./render");
   const { renderMedia, renderStill, selectComposition } = await import("@remotion/renderer");
   const { COLOR_REMOTION, COLOR_FFMPEG, comprobarFormatoDeVideo } = await import("./formato-video");
@@ -339,14 +348,19 @@ async function pasoArmar(rutaPlan: string, formatos: ("9x16" | "4x5")[], cuadros
 async function main() {
   const rutaPlan = process.argv[2];
   if (!rutaPlan)
-    throw new Error("Uso: campana.ts plan.json --paso presentador|armar|cuadros [--formato 9x16|4x5]");
+    throw new Error(
+      "Uso: campana.ts plan.json --paso presentador|armar|cuadros [--formato 9x16|4x5|16x9] [--formatos 9x16,16x9]",
+    );
   const opcion = (n: string) => {
     const i = process.argv.indexOf(n);
     return i === -1 ? null : (process.argv[i + 1] ?? null);
   };
   const paso = opcion("--paso") ?? "armar";
   const f = opcion("--formato");
-  const formatos: ("9x16" | "4x5")[] = f === "9x16" || f === "4x5" ? [f] : ["9x16", "4x5"];
+  const formatos: Formato[] =
+    f === "9x16" || f === "4x5" || f === "16x9"
+      ? [f]
+      : ((opcion("--formatos") ?? "9x16,4x5").split(",") as Formato[]);
   if (paso === "presentador") return pasoPresentador(rutaPlan);
   if (paso === "armar") return pasoArmar(rutaPlan, formatos, null);
   if (paso === "cuadros")
