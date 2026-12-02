@@ -63,3 +63,14 @@ marcas de color (yuv420p, rango tv, BT.709).
   quien habla se ve un poco más cerca y quien escucha un poco atrás y más oscuro; respiran aunque estén quietos; su
   nombre aparece la primera vez que hablan. Lo presentado va al centro (horizontal) o arriba (vertical).
 - El clip hablando de cada uno (`video`, FlashTalk sobre verde y croma) se agrega cuando se aprueba el guion.
+
+### Planos, clips y subtítulos (2 dic 2026, v2 aprobada por Gerencia)
+
+- Cada línea puede llevar `plano`: «dos» (los dos de cuerpo entero), «solo» (quien habla, entero y más cerca) o
+  «medio» (de la cintura para arriba, corrido hacia su borde). Entre una línea y otra la cámara cambia con un golpe
+  corto; quien escucha se gira hacia quien habla y asiente.
+- `--paso presentadores`: cada línea con su clip (FlashTalk sobre verde, mejora a 1080p y croma), de a cuatro a la
+  vez; quien escucha usa el primer cuadro de su clip. Unos 3,2 dólares para 2 minutos de conversación.
+- La firma de cada línea de voz es quién, ritmo y texto: cambiar un plano no vuelve a pagar la voz.
+- Subtítulos: una cifra dicha en palabras no se parte; las cifras y las barras salen ya completas (nunca un número
+  a medias en una hoja de cuadros).

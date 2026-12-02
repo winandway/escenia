@@ -88,7 +88,15 @@ export type PropsExplicador = {
     rol: string;
   }[];
   /** Quién habla y cuándo (índice en `presentadores`). */
-  turnos?: { quien: number; inicioMs: number; finMs: number }[];
+  turnos?: {
+    quien: number;
+    inicioMs: number;
+    finMs: number;
+    /** «dos»: los dos de cuerpo entero; «solo»: quien habla, entero y solo; «medio»: quien habla, de medio cuerpo. */
+    plano?: "dos" | "solo" | "medio";
+    /** Su clip hablando en esta línea (FlashTalk sin fondo); sin él, su foto quieta. */
+    video?: string;
+  }[];
   /** Los huecos de canción: la voz calla y arriba se ve el recuadro con su nombre (Caprichoso TV). */
   huecos?: { inicioMs: number; finMs: number; cancion: string; artista: string }[];
 };
@@ -107,9 +115,18 @@ export function cifraConPuntos(n: number, decimales = 0): string {
 export function gruposDeSubtitulos(palabras: PropsExplicador["palabras"]): PropsExplicador["palabras"][] {
   const grupos: PropsExplicador["palabras"][] = [];
   let actual: PropsExplicador["palabras"] = [];
-  for (const p of palabras) {
+  for (const [i, p] of palabras.entries()) {
     const anterior = actual[actual.length - 1];
-    if (actual.length >= 3 || (anterior && (p.ini - anterior.fin > 280 || /[.,;:!?]$/.test(anterior.t)))) {
+    const pausa = anterior && (p.ini - anterior.fin > 280 || /[.,;:!?]$/.test(anterior.t.trim()));
+    // Una cifra dicha en palabras va entera («ciento setenta y una motos», no «setenta» | «y una motos»).
+    // La «y» solo une dentro de una cifra después de una decena («setenta y una»); «veintitrés y ciento» son dos.
+    const antesEsCifra =
+      anterior && (esCifra(anterior.t) || (y(anterior.t) && esDecena(actual[actual.length - 2]?.t ?? "")));
+    const sigueLaCifra =
+      antesEsCifra &&
+      !pausa &&
+      (esCifra(p.t) || (y(p.t) && esDecena(anterior.t) && esCifra(palabras[i + 1]?.t ?? "")));
+    if (pausa || (actual.length >= 3 && !sigueLaCifra) || actual.length >= 6) {
       grupos.push(actual);
       actual = [];
     }
@@ -118,3 +135,19 @@ export function gruposDeSubtitulos(palabras: PropsExplicador["palabras"]): Props
   if (actual.length) grupos.push(actual);
   return grupos;
 }
+
+const CIFRAS = new Set(
+  "cero un uno una dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiuno veintiuna veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete veintiocho veintinueve treinta cuarenta cincuenta sesenta setenta ochenta noventa cien ciento doscientos doscientas trescientos trescientas cuatrocientos cuatrocientas quinientos quinientas seiscientos seiscientas setecientos setecientas ochocientos ochocientas novecientos novecientas mil millón millones".split(
+    " ",
+  ),
+);
+const limpiaPalabra = (t: string) =>
+  t
+    .trim()
+    .toLowerCase()
+    .replace(/[.,;:!?¡¿«»"]/g, "");
+/** Una palabra que forma parte de una cifra dicha en letras. */
+export const esCifra = (t: string) => CIFRAS.has(limpiaPalabra(t));
+const y = (t: string) => limpiaPalabra(t) === "y";
+const DECENAS = new Set("treinta cuarenta cincuenta sesenta setenta ochenta noventa".split(" "));
+const esDecena = (t: string) => DECENAS.has(limpiaPalabra(t));

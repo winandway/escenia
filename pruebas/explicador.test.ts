@@ -46,7 +46,8 @@ describe("cifras y subtítulos", () => {
 
   it("los subtítulos van de a tres palabras como máximo y cortan en el punto", () => {
     const g = gruposDeSubtitulos(palabras);
-    expect(g.map((x) => x.length)).toEqual([3, 1, 3]);
+    // «seis millones» va junto: la cifra no se parte.
+    expect(g.map((x) => x.length)).toEqual([4, 3]);
   });
 });
 
@@ -59,5 +60,15 @@ describe("hueco de canción", () => {
       momentos: [{ frase: "Llegó Bad", tipo: "titulo", titulo: "Bad Bunny" }],
     });
     expect(conHueco.partes[1]).toEqual({ silencio: 5, cancion: "DtMF", artista: "Bad Bunny" });
+  });
+});
+
+describe("subtítulos con cifras", () => {
+  it("una cifra dicha en palabras no se parte entre dos subtítulos", () => {
+    const texto = "entre veintitrés y ciento setenta y una motos Bajaj".split(" ");
+    const palabras = texto.map((t, i) => ({ t: ` ${t}`, ini: i * 300, fin: i * 300 + 250 }));
+    const grupos = gruposDeSubtitulos(palabras).map((g) => g.map((p) => p.t.trim()).join(" "));
+    expect(grupos.some((g) => g.includes("ciento setenta y una"))).toBe(true);
+    expect(grupos.some((g) => g.startsWith("y una"))).toBe(false);
   });
 });

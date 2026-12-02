@@ -83,7 +83,8 @@ async function vozConversacion(
     const dir = path.join(carpeta, `linea-${i + 1}`);
     const quien = typeof p !== "string" && "quien" in p ? gente[p.quien] : undefined;
     const texto = typeof p === "string" ? p : "quien" in p ? p.texto : "";
-    const firmaLinea = JSON.stringify([quien?.voz ?? plan.voz, plan.letras_por_segundo, p]);
+    // Solo lo que cambia la voz: quién, a qué ritmo y qué dice (el plano no).
+    const firmaLinea = JSON.stringify([quien?.voz ?? plan.voz, plan.letras_por_segundo, texto]);
     const guardada = path.join(dir, "linea.json");
     type Linea = { palabras: VozGuardada["palabras"]; duracionMs: number; costoUsd: number; firma: string };
     let linea: Linea | null = null;
@@ -145,6 +146,97 @@ async function vozConversacion(
     path.join(trabajo, "voz.mp3"),
   ]);
   return { firma, palabras, tramos, duracionMs: cursor, costoUsd: costo };
+}
+
+/**
+ * Los presentadores hablando: cada línea con su clip (FlashTalk sobre verde, 2 ¢/s), mejorado a 1080p
+ * (0,72 ¢/s) y sin fondo. Se paga una sola vez por línea: si el clip ya está, se salta. Quien escucha usa su
+ * primer cuadro quieto, así no cambia de tamaño al pasar de hablar a escuchar.
+ */
+async function pasoPresentadores(plan: PlanExplicador, carpetaPlan: string, trabajo: string): Promise<void> {
+  const sharp = (await import("sharp")).default;
+  const { telaParaFigura } = await import("@compartido/croma");
+  const { generarAvatar } = await import("./avatar");
+  const { mejorarClip } = await import("./avatar-mejorar");
+  const { detectarCroma, medidasDeVideo, quitarCroma } = await import("./croma");
+  const gente = plan.presentadores ?? [];
+  const dir = path.join(trabajo, "hablando");
+  await mkdir(dir, { recursive: true });
+  // La foto de cada uno sobre su verde, una sola vez.
+  const verdes: string[] = [];
+  for (const [i, p] of gente.entries()) {
+    const verde = path.join(dir, `verde-${i}.png`);
+    if (!existsSync(verde)) {
+      const lienzo = { ancho: 896, alto: 1536 };
+      const figura = await sharp(path.join(carpetaPlan, p.imagen))
+        .resize({ width: lienzo.ancho - 40, height: lienzo.alto - 40, fit: "inside" })
+        .png()
+        .toBuffer();
+      const meta = await sharp(figura).metadata();
+      const px = await sharp(figura).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      const tela = telaParaFigura(px.data, px.info.width, px.info.height);
+      await sharp({ create: { width: lienzo.ancho, height: lienzo.alto, channels: 3, background: tela } })
+        .composite([
+          {
+            input: figura,
+            left: Math.round((lienzo.ancho - (meta.width ?? 0)) / 2),
+            top: lienzo.alto - (meta.height ?? 0),
+          },
+        ])
+        .png()
+        .toFile(verde);
+    }
+    verdes.push(verde);
+  }
+  const lineas = plan.partes.flatMap((p, i) =>
+    typeof p !== "string" && "quien" in p ? [{ i, quien: p.quien }] : [],
+  );
+  let costo = 0;
+  const unaLinea = async ({ i, quien }: { i: number; quien: number }) => {
+    const webm = path.join(dir, `linea-${i + 1}.webm`);
+    if (existsSync(webm)) return;
+    const audio = path.join(trabajo, "voz", `linea-${i + 1}`, "voz.mp3");
+    const crudo = path.join(dir, `linea-${i + 1}-verde.mp4`);
+    if (!existsSync(crudo)) {
+      const r = await generarAvatar({
+        imagen: verdes[quien] as string,
+        audio,
+        modelo: "fal-ai/flashtalk",
+        salida: crudo,
+      });
+      costo += r.costoUsd;
+    }
+    const hd = path.join(dir, `linea-${i + 1}-hd.mp4`);
+    if (!existsSync(hd)) {
+      const r = await mejorarClip({ clip: crudo, salida: hd });
+      costo += r.costoUsd;
+    }
+    const m = await medidasDeVideo(hd);
+    const croma = await detectarCroma(hd, m.duracionSeg);
+    await quitarCroma(hd, webm, croma?.color ?? "#00b140", { alto: 1600 });
+    console.log(`  línea ${i + 1}: lista`);
+  };
+  // De a cuatro a la vez: cada clip tarda unos minutos en la nube.
+  for (let k = 0; k < lineas.length; k += 4) await Promise.all(lineas.slice(k, k + 4).map(unaLinea));
+  // El cuadro quieto de cada uno: el primero de su primera línea, con su transparencia.
+  for (const [q] of gente.entries()) {
+    const primera = lineas.find((l) => l.quien === q);
+    const quieto = path.join(dir, `quieto-${q}.png`);
+    if (primera && !existsSync(quieto))
+      await exec("ffmpeg", [
+        "-y",
+        "-v",
+        "error",
+        "-c:v",
+        "libvpx-vp9",
+        "-i",
+        path.join(dir, `linea-${primera.i + 1}.webm`),
+        "-frames:v",
+        "1",
+        quieto,
+      ]);
+  }
+  console.log(`presentadores: ${lineas.length} líneas · nuevo $${costo.toFixed(2)}`);
 }
 
 async function pasoVoz(plan: PlanExplicador, trabajo: string): Promise<VozGuardada> {
@@ -215,8 +307,10 @@ async function propsDe(
     palabras: voz.palabras,
     momentos,
     efectos,
-    presentadores: plan.presentadores?.map((p) => ({
-      imagen: p.imagen,
+    presentadores: plan.presentadores?.map((p, q) => ({
+      imagen: existsSync(path.join(trabajo, "hablando", `quieto-${q}.png`))
+        ? rel(path.join(trabajo, "hablando", `quieto-${q}.png`))
+        : p.imagen,
       video: p.video,
       lado: p.lado,
       nombre: p.nombre,
@@ -225,7 +319,17 @@ async function propsDe(
     turnos: plan.partes.flatMap((p, i) => {
       const t = voz.tramos?.[i];
       if (typeof p === "string" || !("quien" in p) || !t) return [];
-      return [{ quien: p.quien, inicioMs: t.inicioMs, finMs: t.finMs }];
+      // Su clip hablando, si ya se hizo (--paso presentadores).
+      const clip = path.join(trabajo, "hablando", `linea-${i + 1}.webm`);
+      return [
+        {
+          quien: p.quien,
+          inicioMs: t.inicioMs,
+          finMs: t.finMs,
+          plano: p.plano,
+          video: existsSync(clip) ? rel(clip) : undefined,
+        },
+      ];
     }),
     huecos: plan.partes.flatMap((p, i) => {
       const t = voz.tramos?.[i];
@@ -299,6 +403,10 @@ async function principal() {
   await mkdir(trabajo, { recursive: true });
   const voz = await pasoVoz(plan, trabajo);
   console.log(`voz: ${(voz.duracionMs / 1000).toFixed(1)} s · $${voz.costoUsd.toFixed(3)}`);
+  if (paso === "presentadores") {
+    await pasoPresentadores(plan, carpetaPlan, trabajo);
+    return;
+  }
   if (paso === "voz") {
     console.log(voz.palabras.map((p) => p.t).join(" "));
     return;

@@ -82,7 +82,11 @@ export const esquemaPlanExplicador = z.object({
           artista: z.string().min(1),
         }),
         // Una línea de un presentador (conversación): `quien` es su lugar en `presentadores`.
-        z.object({ quien: z.number().int().min(0).max(3), texto: z.string().min(1) }),
+        z.object({
+          quien: z.number().int().min(0).max(3),
+          texto: z.string().min(1),
+          plano: z.enum(["dos", "solo", "medio"]).optional(),
+        }),
       ]),
     )
     .min(1),
