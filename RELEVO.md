@@ -28,6 +28,9 @@
   (salían en los 4), pantalla de precio de carro del video 1 (ahora la de envíos) y la voz del video 1 («pides tu
   moto desde el teléfono», parte rehecha, 0,7 ¢). Principales recomprimidos bajo 10 MB para Metricool. Publicación
   pasada a escenia-metricool con el OK de Gerencia.
+- 2 dic, minutos después (Richard por Gerencia): SÍ hay carros en Tucaní. Revertido: voz «pides tu moto o tu carro»
+  (la original, gratis), título, pantalla de carro y chips «Moto · Carro · Envíos · Comida». Bajo 10 MB. Publicación
+  pasada a escenia-metricool con esta versión.
 
 ## 1 dic 2026 — HECHO: videos NEGROS en WhatsApp arreglados de raíz (C-COLOR-1, orden de Richard por Gerencia)
 
