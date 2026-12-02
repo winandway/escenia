@@ -149,3 +149,9 @@ género gana siempre) y la deja lista. Después se vuelve a armar con
 Richard aprobó este formato el 2 de octubre de 2026 para todos los videos. La
 receta completa (reglas, pasos, revisión y correcciones) está en el skill del
 proyecto: `.claude/skills/formato-escenia/SKILL.md`.
+
+## La voz entra pegada (C-VOZ-PEGADA, 2 dic 2026)
+
+Entre una voz y la siguiente (otra escena, otra parte, otra persona) nunca quedan más de 0,15 s de silencio; el
+corte de imagen y su golpe de sonido caen justo ahí. La única excepción son los silencios a propósito (el hueco de
+5 s de una canción, un interludio). Detalle y prueba en `docs/CANDADOS.md`.

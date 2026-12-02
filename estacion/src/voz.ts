@@ -13,7 +13,13 @@ import {
 } from "@compartido/subtitulos";
 import type { Voz } from "@compartido/guion";
 import { emparejarConLetras, numerosEnLetras } from "@compartido/numeros";
-import { cortesDePausas, tiempoTrasCortes, trozosQueQuedan, type Silencio } from "@compartido/pausas";
+import {
+  cortesDePausas,
+  PAUSA_ENTRE_PIEZAS_MS,
+  tiempoTrasCortes,
+  trozosQueQuedan,
+  type Silencio,
+} from "@compartido/pausas";
 import { textoParaLaVoz } from "@compartido/pronunciacion";
 import { escalarAlineacion, factorDeRitmo, LETRAS_POR_SEGUNDO_OBJETIVO } from "@compartido/ritmo";
 import { asegurarModeloVoz, costoVozUsd } from "@compartido/modelos";
@@ -21,7 +27,8 @@ import { elegirIdDeVoz, modeloDeVoz } from "@compartido/voces";
 import { config } from "./config";
 
 const exec = promisify(execFile);
-const PAUSA_ENTRE_ESCENAS_MS = 350;
+// Entre escenas la voz entra pegada (C-VOZ-PEGADA): la pausa vive en compartido/pausas.ts.
+const PAUSA_ENTRE_ESCENAS_MS = PAUSA_ENTRE_PIEZAS_MS;
 
 export type ResultadoVoz = {
   rutaMp3: string;

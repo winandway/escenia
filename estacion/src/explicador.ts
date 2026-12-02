@@ -13,7 +13,14 @@ import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { generarVoz } from "./voz";
-import { esquemaPlanExplicador, momentosConHora, type PlanExplicador } from "./explicador-plan";
+import {
+  esquemaPlanExplicador,
+  MARGEN_LINEA,
+  momentosConHora,
+  unirLineas,
+  type PlanExplicador,
+} from "./explicador-plan";
+import { huecosDeMas } from "@compartido/pausas";
 import type { MapaExplicador, PropsExplicador } from "./remotion/explicador-tipos";
 
 const exec = promisify(execFile);
@@ -25,42 +32,52 @@ const CORTES = ["whoosh-1.mp3", "corte-2.mp3", "whoosh-2.mp3", "corte-4.mp3", "w
 
 type VozGuardada = {
   firma: string;
-  /** Dónde empieza y termina cada parte en la voz (los huecos de canción salen de aquí). */
-  tramos?: { inicioMs: number; finMs: number }[];
+  /** Dónde empieza y termina cada parte en la voz (los huecos de canción salen de aquí) y cuánto se le recortó. */
+  tramos?: { inicioMs: number; finMs: number; recorteMs?: number }[];
   palabras: { t: string; ini: number; fin: number }[];
   duracionMs: number;
   costoUsd: number;
 };
 
-async function vozDeUnaSola(
-  plan: PlanExplicador,
-  carpeta: string,
-  trabajo: string,
-  firma: string,
-): Promise<VozGuardada> {
-  const r = await generarVoz(
-    plan.partes.map((p) =>
-      typeof p === "string"
-        ? { texto: p }
-        : "silencio" in p
-          ? { texto: "", silencioSeg: p.silencio }
-          : { texto: p.texto },
-    ),
-    carpeta,
-    async () => {},
-    plan.voz,
-    "es",
-    plan.letras_por_segundo,
-  );
-  if (r.vozDePrueba) throw new Error("Falta la clave de ElevenLabs: la voz salió de prueba.");
-  await copyFile(r.rutaMp3, path.join(trabajo, "voz.mp3"));
-  return {
-    firma,
-    palabras: r.palabras.map((p) => ({ t: p.text, ini: p.startMs, fin: p.endMs })),
-    tramos: r.tramos.map((t) => ({ inicioMs: t.inicioMs, finMs: t.finMs })),
-    duracionMs: r.duracionMs,
-    costoUsd: r.costoUsd,
-  };
+/**
+ * Dónde empieza y termina el sonido de una línea (lo que no es silencio ni respiración: −34 dB). Los tiempos de las palabras que
+ * devuelve la voz no son exactos en los bordes: para pegar las líneas manda el audio (C-VOZ-PEGADA).
+ */
+async function bordesDelSonido(ruta: string): Promise<{ inicioMs: number; finMs: number }> {
+  const r = await exec("ffmpeg", [
+    "-hide_banner",
+    "-nostats",
+    "-i",
+    ruta,
+    "-af",
+    "silencedetect=noise=-34dB:d=0.03",
+    "-f",
+    "null",
+    "-",
+  ]);
+  const dur = await exec("ffprobe", [
+    "-v",
+    "error",
+    "-show_entries",
+    "format=duration",
+    "-of",
+    "csv=p=0",
+    ruta,
+  ]);
+  const total = Number(dur.stdout.trim()) * 1000;
+  const inicios = [...r.stderr.matchAll(/silence_start: ([\d.]+)/g)].map((m) => Number(m[1]) * 1000);
+  const fines = [...r.stderr.matchAll(/silence_end: ([\d.]+)/g)].map((m) => Number(m[1]) * 1000);
+  // Silencio al arrancar: el primero que empieza en 0. Silencio al terminar: uno que empieza y no termina (o llega al final).
+  const inicioMs = inicios[0] !== undefined && inicios[0] < 15 ? (fines[0] ?? 0) : 0;
+  const ultimoInicio = inicios[inicios.length - 1];
+  const ultimoFin = fines[fines.length - 1];
+  const finMs =
+    ultimoInicio !== undefined &&
+    (fines.length < inicios.length || (ultimoFin ?? 0) >= total - 20) &&
+    ultimoInicio > inicioMs
+      ? ultimoInicio
+      : total;
+  return { inicioMs, finMs };
 }
 
 /**
@@ -77,6 +94,7 @@ async function vozConversacion(
   const palabras: VozGuardada["palabras"] = [];
   const tramos: NonNullable<VozGuardada["tramos"]> = [];
   const piezas: string[] = [];
+  const lineas: Parameters<typeof unirLineas>[0] = [];
   let cursor = 0;
   let costo = 0;
   for (const [i, p] of plan.partes.entries()) {
@@ -114,22 +132,41 @@ async function vozConversacion(
     }
     costo += linea.costoUsd;
     piezas.push(path.join(dir, "voz.mp3"));
-    for (const w of linea.palabras) palabras.push({ t: w.t, ini: w.ini + cursor, fin: w.fin + cursor });
-    tramos.push({ inicioMs: cursor, finMs: cursor + linea.duracionMs });
-    cursor += linea.duracionMs + plan.pausa_turno_ms;
+    const aProposito = typeof p !== "string" && "silencio" in p;
+    lineas.push({
+      palabras: linea.palabras,
+      duracionMs: linea.duracionMs,
+      aProposito,
+      sonido: aProposito ? undefined : await bordesDelSonido(path.join(dir, "voz.mp3")),
+    });
   }
-  // Se juntan las líneas con su pausa (un silencio de largo exacto entre una y otra).
+  // Las líneas se pegan (C-VOZ-PEGADA): cada una recortada a sus palabras y la siguiente a `pausa_turno_ms`.
+  const unidas = unirLineas(lineas, plan.pausa_turno_ms);
+  const malos = huecosDeMas(
+    unidas.tramos
+      .filter((t) => !t.aProposito)
+      .map((t) => ({ inicioMs: t.inicioMs + MARGEN_LINEA.antesMs, finMs: t.finMs - MARGEN_LINEA.despuesMs })),
+    unidas.tramos.filter((t) => t.aProposito),
+  );
+  if (malos.length)
+    throw new Error(
+      `Quedan silencios de más entre voces (C-VOZ-PEGADA): ${malos.map((m) => `${m.huecoMs} ms en ${(m.despuesDeMs / 1000).toFixed(1)} s`).join(", ")}`,
+    );
   const entradas = piezas.flatMap((p) => ["-i", p]);
   const filtro =
-    piezas
+    unidas.tramos
       .map(
-        (_, i) =>
-          `[${i}:a]aresample=44100,aformat=channel_layouts=mono,apad=pad_dur=${plan.pausa_turno_ms / 1000}[a${i}]`,
+        (t, i) =>
+          `[${i}:a]atrim=start=${t.recorteMs / 1000}:duration=${t.largoMs / 1000},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=mono,afade=t=in:d=0.01,afade=t=out:st=${Math.max(0, t.largoMs / 1000 - 0.015)}:d=0.015,apad=pad_dur=${i < unidas.tramos.length - 1 ? plan.pausa_turno_ms / 1000 : 0}[a${i}]`,
       )
       .join(";") +
     ";" +
     piezas.map((_, i) => `[a${i}]`).join("") +
     `concat=n=${piezas.length}:v=0:a=1[out]`;
+  palabras.push(...unidas.palabras);
+  for (const t of unidas.tramos)
+    tramos.push({ inicioMs: t.inicioMs, finMs: t.finMs, recorteMs: t.recorteMs });
+  cursor = unidas.duracionMs;
   await exec("ffmpeg", [
     "-y",
     "-v",
@@ -253,9 +290,8 @@ async function pasoVoz(plan: PlanExplicador, trabajo: string): Promise<VozGuarda
     if (g.firma === firma) return g;
   }
   const carpeta = path.join(trabajo, "voz");
-  const g = plan.partes.some((p) => typeof p !== "string" && "quien" in p)
-    ? await vozConversacion(plan, carpeta, trabajo, firma)
-    : await vozDeUnaSola(plan, carpeta, trabajo, firma);
+  // Toda voz se hace por líneas y se pega sin huecos (C-VOZ-PEGADA), sea de una persona o de una conversación.
+  const g = await vozConversacion(plan, carpeta, trabajo, firma);
   await writeFile(json, JSON.stringify(g, null, 2));
   return g;
 }
@@ -328,6 +364,7 @@ async function propsDe(
           finMs: t.finMs,
           plano: p.plano,
           video: existsSync(clip) ? rel(clip) : undefined,
+          recorteMs: t.recorteMs ?? 0,
         },
       ];
     }),

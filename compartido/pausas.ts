@@ -11,9 +11,39 @@ export const PAUSA_MAXIMA_SEG = 0.34;
 /** Un silencio más corto que esto es respiración normal: no se toca. */
 export const PAUSA_QUE_SE_TOCA_SEG = 0.42;
 
-/** Lo que se deja de silencio al arrancar y al terminar una pieza (entre escenas ya hay su pausa). */
-const BORDE_INICIO_SEG = 0.06;
-const BORDE_FINAL_SEG = 0.12;
+/**
+ * REGLA DEL MOTOR (C-VOZ-PEGADA, Richard, 2 dic 2026: «entre una escena y otra un espacio de silencio… se siente
+ * como una duda»): entre una voz y la siguiente (otra escena, otra parte u otra persona) nunca quedan más de
+ * 0,15 s de silencio. La única excepción es un silencio a propósito: el hueco de 5 s de una canción o un interludio.
+ */
+export const HUECO_MAXIMO_ENTRE_VOCES_MS = 150;
+
+/** Lo que se deja de silencio al arrancar y al terminar una pieza. Sumado a la pausa entre piezas, ≤ 0,15 s. */
+export const BORDE_INICIO_SEG = 0.04;
+export const BORDE_FINAL_SEG = 0.06;
+/** El silencio que se agrega entre una pieza y la siguiente (escenas, partes o personas). */
+export const PAUSA_ENTRE_PIEZAS_MS = 40;
+
+/**
+ * Los huecos de más entre una voz y la siguiente: dónde termina la última palabra de una pieza y empieza la primera
+ * de la otra. `aProposito` son los tramos que callan a propósito (huecos de canción, interludios): no cuentan.
+ */
+export function huecosDeMas(
+  piezas: { inicioMs: number; finMs: number }[],
+  aProposito: { inicioMs: number; finMs: number }[] = [],
+): { despuesDeMs: number; huecoMs: number }[] {
+  const ordenadas = [...piezas].sort((a, b) => a.inicioMs - b.inicioMs);
+  const malos: { despuesDeMs: number; huecoMs: number }[] = [];
+  for (let k = 1; k < ordenadas.length; k++) {
+    const antes = ordenadas[k - 1] as { inicioMs: number; finMs: number };
+    const ahora = ordenadas[k] as { inicioMs: number; finMs: number };
+    const hueco = ahora.inicioMs - antes.finMs;
+    const tapado = aProposito.some((a) => a.inicioMs >= antes.finMs - 1 && a.finMs <= ahora.inicioMs + 1);
+    if (hueco > HUECO_MAXIMO_ENTRE_VOCES_MS && !tapado)
+      malos.push({ despuesDeMs: antes.finMs, huecoMs: hueco });
+  }
+  return malos;
+}
 
 /**
  * De cada silencio largo se quita el centro y se deja `PAUSA_MAXIMA_SEG`

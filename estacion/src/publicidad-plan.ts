@@ -89,7 +89,8 @@ export const esquemaPlanPublicidad = z
      * parte al principio y al final (se recorta: Richard, 25 oct 2026, «en los cambios de escena hay una
      * pausa, como que se queda un poquito allí»).
      */
-    pausa_ms: z.number().min(0).max(1000).default(150),
+    // Entre partes la voz entra pegada (C-VOZ-PEGADA): con los márgenes de cada parte, el hueco queda ≤ 0,15 s.
+    pausa_ms: z.number().min(0).max(1000).default(40),
     /** El volumen de la voz (LUFS integrados); las redes suenan a −14. Solo se sube o baja, sin efectos. */
     voz_lufs: z.number().min(-24).max(-10).default(-14),
     /**

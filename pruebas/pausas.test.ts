@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { cortesDePausas, PAUSA_MAXIMA_SEG, tiempoTrasCortes, trozosQueQuedan } from "@compartido/pausas";
+import {
+  BORDE_FINAL_SEG,
+  BORDE_INICIO_SEG,
+  cortesDePausas,
+  PAUSA_MAXIMA_SEG,
+  tiempoTrasCortes,
+  trozosQueQuedan,
+} from "@compartido/pausas";
+
+// Lo que se quita del silencio de arranque (0,5 s) según el borde de la regla C-VOZ-PEGADA.
+const ARRANQUE = 0.5 - BORDE_INICIO_SEG;
 
 describe("pausas parejas en la voz (C-VOZ-6)", () => {
   // Una pieza de 20 s con un arranque en silencio, una pausa normal, dos largas y un final en silencio.
@@ -24,17 +34,18 @@ describe("pausas parejas en la voz (C-VOZ-6)", () => {
   });
 
   it("el silencio del arranque y el del final casi desaparecen", () => {
-    expect(cortes[0]).toEqual({ desdeSeg: 0, hastaSeg: 0.44 });
+    expect(cortes[0]!.desdeSeg).toBe(0);
+    expect(cortes[0]!.hastaSeg).toBeCloseTo(ARRANQUE, 5);
     expect(cortes[cortes.length - 1]!.hastaSeg).toBe(20);
-    expect(cortes[cortes.length - 1]!.desdeSeg).toBeCloseTo(19.52, 5);
+    expect(cortes[cortes.length - 1]!.desdeSeg).toBeCloseTo(19.4 + BORDE_FINAL_SEG, 5);
   });
 
   it("las palabras se corren lo mismo que el audio", () => {
     // Una palabra dicha en el segundo 10 queda antes: se quitó el arranque y casi toda la primera pausa larga.
-    const quitadoAntes = 0.44 + (1.2 - PAUSA_MAXIMA_SEG);
+    const quitadoAntes = ARRANQUE + (1.2 - PAUSA_MAXIMA_SEG);
     expect(tiempoTrasCortes(10, cortes)).toBeCloseTo(10 - quitadoAntes, 5);
     // Lo dicho antes del primer corte largo solo se corre por el arranque.
-    expect(tiempoTrasCortes(3, cortes)).toBeCloseTo(3 - 0.44, 5);
+    expect(tiempoTrasCortes(3, cortes)).toBeCloseTo(3 - ARRANQUE, 5);
     // Un instante dentro de un corte cae en su borde: nunca hacia atrás.
     expect(tiempoTrasCortes(8.6, cortes)).toBeCloseTo(tiempoTrasCortes(cortes[1]!.desdeSeg, cortes), 5);
     expect(tiempoTrasCortes(0.2, cortes)).toBe(0);
@@ -46,7 +57,7 @@ describe("pausas parejas en la voz (C-VOZ-6)", () => {
     const quitado = cortes.reduce((s, c) => s + (c.hastaSeg - c.desdeSeg), 0);
     expect(queda).toBeCloseTo(20 - quitado, 5);
     expect(tiempoTrasCortes(20, cortes)).toBeCloseTo(queda, 5);
-    expect(trozos[0]!.desdeSeg).toBeCloseTo(0.44, 5);
+    expect(trozos[0]!.desdeSeg).toBeCloseTo(ARRANQUE, 5);
   });
 
   it("sin silencios largos no se corta nada", () => {

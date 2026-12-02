@@ -72,3 +72,67 @@ describe("subtítulos con cifras", () => {
     expect(grupos.some((g) => g.startsWith("y una"))).toBe(false);
   });
 });
+
+// C-VOZ-PEGADA (Richard, 2 dic 2026): entre una voz y la siguiente nunca más de 0,15 s de silencio.
+import { unirLineas } from "../estacion/src/explicador-plan";
+import {
+  BORDE_FINAL_SEG,
+  BORDE_INICIO_SEG,
+  HUECO_MAXIMO_ENTRE_VOCES_MS,
+  huecosDeMas,
+  PAUSA_ENTRE_PIEZAS_MS,
+} from "../compartido/pausas";
+
+describe("voz pegada entre líneas (C-VOZ-PEGADA)", () => {
+  // Dos líneas como las devuelve la voz: con silencio antes de la primera palabra y después de la última.
+  const linea = (n: number) => ({
+    palabras: [
+      { t: `uno${n}`, ini: 220, fin: 600 },
+      { t: `dos${n}`, ini: 650, fin: 1100 },
+    ],
+    duracionMs: 1450,
+  });
+
+  it("entre la última palabra de una línea y la primera de la otra quedan 0,15 s o menos", () => {
+    const { palabras, tramos } = unirLineas([linea(1), linea(2), linea(3)], 40);
+    for (let k = 1; k < 3; k++) {
+      const fin = palabras[k * 2 - 1]!.fin;
+      const inicio = palabras[k * 2]!.ini;
+      expect(inicio - fin).toBeLessThanOrEqual(HUECO_MAXIMO_ENTRE_VOCES_MS);
+    }
+    // El clip de quien habla arranca donde se recortó la voz.
+    expect(tramos[0]!.recorteMs).toBe(180);
+  });
+
+  it("el hueco de una canción se deja entero", () => {
+    const { tramos } = unirLineas(
+      [linea(1), { palabras: [], duracionMs: 5000, aProposito: true }, linea(2)],
+      40,
+    );
+    expect(tramos[1]!.largoMs).toBe(5000);
+    expect(
+      huecosDeMas(
+        [
+          { inicioMs: 0, finMs: 1000 },
+          { inicioMs: 6100, finMs: 7000 },
+        ],
+        [{ inicioMs: 1040, finMs: 6040 }],
+      ),
+    ).toEqual([]);
+  });
+
+  it("un silencio de más entre voces se detecta", () => {
+    expect(
+      huecosDeMas([
+        { inicioMs: 0, finMs: 1000 },
+        { inicioMs: 1400, finMs: 2000 },
+      ]),
+    ).toHaveLength(1);
+  });
+
+  it("en los documentales, la pausa entre escenas más los bordes no pasa de 0,15 s", () => {
+    expect(BORDE_INICIO_SEG * 1000 + BORDE_FINAL_SEG * 1000 + PAUSA_ENTRE_PIEZAS_MS).toBeLessThanOrEqual(
+      HUECO_MAXIMO_ENTRE_VOCES_MS,
+    );
+  });
+});

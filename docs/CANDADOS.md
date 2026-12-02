@@ -2520,3 +2520,24 @@ pruebas/podcast-estudio.test.tsx pruebas/podcast-avatares.test.ts`. Comprobado e
 - **Cómo comprobar:** hoja de cuadros cada 1,5 s de los dos formatos: en cada cuadro ella entera (cabeza, manos y
   botas dentro), grande y delante de todo; el QR del cierre se lee y no lo tapa nada.
 - **Qué NO tocar:** no achicarla para que se lea mejor el teléfono; lo que no se lea lo dicen el título y la voz.
+
+## C-VOZ-PEGADA — Entre una voz y la siguiente, nunca más de 0,15 s de silencio (2 dic 2026)
+
+- **Qué se rompía:** en el video de la propuesta Bajaj v2, entre una línea y la otra quedaban silencios de 0,3 a
+  0,5 s. Richard: «entre una escena y otra un espacio de silencio… esos espacios aburren al cliente… se siente como
+  una duda». En los documentales, entre escenas había 0,35 s de pausa más los bordes de cada pieza (más de 0,5 s).
+- **Causa real:** cada pieza de voz guardaba su silencio de arranque y de cierre, y además se agregaba una pausa
+  fija entre piezas (350 ms en documentales, 150 ms en publicidad, 250 ms en la conversación). Los tiempos de las
+  palabras que da la voz no marcan bien los bordes, así que recortar por palabras no alcanzaba.
+- **Qué se hizo:** la regla vive en `compartido/pausas.ts` (`HUECO_MAXIMO_ENTRE_VOCES_MS = 150`, bordes de 40 y
+  60 ms, `PAUSA_ENTRE_PIEZAS_MS = 40`, y `huecosDeMas`). Documentales (`voz.ts`) y publicidad (`pausa_ms` 40 por
+  defecto) usan esos valores. El formato Explicador hace toda voz por líneas, recorta cada una por su sonido real
+  (−34 dB, también las respiraciones) y las pega a 40 ms; si queda un hueco de más, el paso de voz se detiene con
+  el error. El clip de quien habla arranca donde se recortó su voz, así la boca sigue coincidiendo.
+- **Excepción:** los silencios a propósito: el hueco de 5 s de las canciones de Caprichoso y los interludios.
+- **Prueba:** `pruebas/explicador.test.ts`, bloque «voz pegada entre líneas (C-VOZ-PEGADA)». Comprobada en rojo
+  volviendo a la pausa de 350 ms y quitando el recorte. Medido en el video Bajaj v2: todas las uniones entre 0,12 y
+  0,14 s con el detector de silencios de ffmpeg.
+- **Cómo comprobar:** `ffmpeg -i voz.mp3 -af silencedetect=noise=-38dB:d=0.12 -f null -` y mirar los silencios
+  junto a los cambios de línea.
+- **Qué NO tocar:** no subir `PAUSA_ENTRE_PIEZAS_MS` ni los bordes para «dar aire»; el aire lo da la música.

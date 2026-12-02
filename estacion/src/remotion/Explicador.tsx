@@ -1437,12 +1437,12 @@ function estadoDe(
   if (!habla) return { escala: 1, x: signo * width * 0.75, y: 0, giro: haciaElOtro, luz: 0.85 };
   if (plano === "solo")
     return { escala: 1.12, x: -signo * width * (vertical ? 0.18 : 0.06), y: 0, giro: 0, luz: 1 };
-  // «medio»: de la cintura para arriba. Se agranda desde los pies y se baja hasta que la cabeza queda arriba;
-  // en horizontal se corre hacia su borde para que lo presentado siga a la vista.
+  // «medio»: de la cintura para arriba. Se agranda desde los pies y se baja hasta que la cabeza queda arriba,
+  // sin correrlo hacia el borde (así quedaba cortado).
   const escala = vertical ? 1.5 : 1.45;
   const arriba = vertical ? 1000 : 30; // dónde queda su cabeza (en puntos del cuadro)
   const y = arriba - (height - alto * escala);
-  return { escala, x: vertical ? 0 : signo * width * 0.1, y: Math.max(0, y), giro: 0, luz: 1 };
+  return { escala, x: 0, y: Math.max(0, y), giro: 0, luz: 1 };
 }
 
 function Presentadores({
@@ -1511,18 +1511,30 @@ function Presentadores({
               alignItems: "flex-end",
             }}
           >
+            {/* Su foto quieta siempre debajo: el primer cuadro de un clip puede venir vacío y la persona no
+                debe desaparecer ni un instante al cambiar de línea. */}
+            <Img
+              src={staticFile(p.imagen)}
+              style={{
+                height: alto,
+                width: "auto",
+                display: "block",
+                position: clip ? "absolute" : "relative",
+                bottom: 0,
+                [izquierda ? "left" : "right"]: 0,
+              }}
+            />
             {clip && turno ? (
               <Sequence from={fr(turno.inicioMs)} layout="none">
                 <OffthreadVideo
                   src={staticFile(clip)}
                   transparent
                   muted
-                  style={{ height: alto, width: "auto" }}
+                  startFrom={fr(turno.recorteMs ?? 0)}
+                  style={{ height: alto, width: "auto", position: "relative" }}
                 />
               </Sequence>
-            ) : (
-              <Img src={staticFile(p.imagen)} style={{ height: alto, width: "auto", display: "block" }} />
-            )}
+            ) : null}
             {nombreVisible ? (
               <div
                 style={{

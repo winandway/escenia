@@ -104,7 +104,7 @@ export const esquemaPlanExplicador = z.object({
     )
     .optional(),
   /** Silencio entre una línea y la siguiente en una conversación. */
-  pausa_turno_ms: z.number().min(0).max(1500).default(300),
+  pausa_turno_ms: z.number().min(0).max(50).default(40),
   momentos: z.array(esquemaMomento).min(1),
 });
 export type PlanExplicador = z.infer<typeof esquemaPlanExplicador>;
@@ -151,4 +151,52 @@ export function momentosConHora(
     void mapa;
     return { ...resto, items, inicioMs, finMs };
   });
+}
+
+/** Lo que se deja antes de la primera palabra y después de la última de cada línea al pegarlas (C-VOZ-PEGADA). */
+export const MARGEN_LINEA = { antesMs: 40, despuesMs: 60 } as const;
+
+type LineaDeVoz = {
+  palabras: { t: string; ini: number; fin: number }[];
+  duracionMs: number;
+  aProposito?: boolean;
+  /** Dónde empieza y termina el sonido de verdad (medido en el audio); manda sobre los tiempos de las palabras. */
+  sonido?: { inicioMs: number; finMs: number };
+};
+
+/**
+ * Pega las líneas de la voz una tras otra: cada una se recorta a sus palabras (con un margen corto) y la siguiente
+ * entra a `pausaMs`. Así, entre una voz y la otra nunca quedan más de 0,15 s (salvo un silencio a propósito, como
+ * el hueco de una canción, que se deja entero). Devuelve dónde queda cada línea, cuánto se le recortó al principio
+ * (el clip de quien habla arranca ahí) y las palabras en su hora nueva.
+ */
+export function unirLineas(lineas: LineaDeVoz[], pausaMs: number) {
+  let cursor = 0;
+  const tramos: {
+    inicioMs: number;
+    finMs: number;
+    recorteMs: number;
+    largoMs: number;
+    aProposito: boolean;
+  }[] = [];
+  const palabras: { t: string; ini: number; fin: number }[] = [];
+  for (const l of lineas) {
+    const primera = l.palabras[0];
+    const ultima = l.palabras[l.palabras.length - 1];
+    const aProposito = Boolean(l.aProposito) || !primera || !ultima;
+    const empieza = l.sonido?.inicioMs ?? primera?.ini ?? 0;
+    const termina = l.sonido?.finMs ?? ultima?.fin ?? 0;
+    const recorte = aProposito ? 0 : Math.max(0, empieza - MARGEN_LINEA.antesMs);
+    const fin = aProposito ? l.duracionMs : Math.min(l.duracionMs, termina + MARGEN_LINEA.despuesMs);
+    const largo = Math.max(1, fin - recorte);
+    for (const w of l.palabras)
+      palabras.push({
+        t: w.t,
+        ini: Math.min(largo, Math.max(0, w.ini - recorte)) + cursor,
+        fin: Math.min(largo, Math.max(0, w.fin - recorte)) + cursor,
+      });
+    tramos.push({ inicioMs: cursor, finMs: cursor + largo, recorteMs: recorte, largoMs: largo, aProposito });
+    cursor += largo + pausaMs;
+  }
+  return { tramos, palabras, duracionMs: Math.max(0, cursor - pausaMs) };
 }

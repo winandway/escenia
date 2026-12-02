@@ -96,6 +96,8 @@ export type PropsExplicador = {
     plano?: "dos" | "solo" | "medio";
     /** Su clip hablando en esta línea (FlashTalk sin fondo); sin él, su foto quieta. */
     video?: string;
+    /** Lo que se le recortó a la voz de esta línea al principio: el clip arranca ahí para que la boca coincida. */
+    recorteMs?: number;
   }[];
   /** Los huecos de canción: la voz calla y arriba se ve el recuadro con su nombre (Caprichoso TV). */
   huecos?: { inicioMs: number; finMs: number; cancion: string; artista: string }[];
