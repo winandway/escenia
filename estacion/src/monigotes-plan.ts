@@ -4,7 +4,6 @@
 // (C-CI-1: el build de la nube revisa los tipos de las pruebas y ahí no está Remotion).
 import { z } from "zod";
 
-export const HUECO_CANCION_SEG = 5;
 /** El color de cada canal en la plantilla: rojo para Caprichoso TV, el verde del logo para Full Código. */
 export const COLOR_CAPRICHOSO = "#ff2a2a";
 export const COLOR_FULL_CODIGO = "#10f08c";
@@ -33,12 +32,22 @@ export const esquemaPlanMonigotes = z
           dibujoExistente: z.string().optional(),
           /** Solo con «poses»: cada cambio de postura del mismo dibujo, en orden (una imagen cada ~3 s). */
           poses: z.array(z.string().min(1)).default([]),
-          cancion: z.object({ titulo: z.string(), artista: z.string() }).optional(),
+          /** Retirado (C-SIN-HUECO, 2 dic 2026): si viene, el plan no pasa. */
+          cancion: z.unknown().optional(),
         }),
       )
       .min(1),
   })
   .superRefine((plan, ctx) => {
+    plan.partes.forEach((p, i) => {
+      if (p.cancion !== undefined)
+        ctx.addIssue({
+          code: "custom",
+          path: ["partes", i, "cancion"],
+          message:
+            "C-SIN-HUECO: ningún video lleva hueco ni recuadro para pegar una canción. Quita «cancion» y nómbrala con la voz.",
+        });
+    });
     if (plan.animacion !== "kling") return;
     plan.partes.forEach((p, i) => {
       if (!p.movimiento.trim())
@@ -106,38 +115,22 @@ export function encuadreDeDibujo(caja: Caja): { subir: number; zoom: number } {
   return { subir, zoom };
 }
 
-/** Las piezas de voz: cada parte, y después de cada canción un silencio del largo del hueco. */
-export function piezasDeVoz(plan: PlanMonigotes): { texto: string; silencioSeg?: number }[] {
-  return plan.partes.flatMap((p) =>
-    p.cancion ? [{ texto: p.texto }, { texto: "", silencioSeg: HUECO_CANCION_SEG }] : [{ texto: p.texto }],
-  );
+/** Las piezas de voz: una por parte, de corrido (sin huecos de canción, C-SIN-HUECO). */
+export function piezasDeVoz(plan: PlanMonigotes): { texto: string }[] {
+  return plan.partes.map((p) => ({ texto: p.texto }));
 }
 
-/**
- * Cuánto dura la escena de cada parte: su voz más el hueco de la canción que la sigue. Los tramos
- * vienen de la voz (uno por pieza, en orden: parte, [hueco], parte, …).
- */
+/** Cuánto dura la escena de cada parte: su voz. Los tramos vienen de la voz (uno por parte, en orden). */
 export function escenasDePartes(
   plan: PlanMonigotes,
   tramos: { inicioMs: number; finMs: number }[],
   duracionTotalMs: number,
-): { inicioMs: number; finMs: number; hueco: { inicioMs: number; finMs: number } | null }[] {
-  const escenas: { inicioMs: number; finMs: number; hueco: { inicioMs: number; finMs: number } | null }[] =
-    [];
-  let t = 0;
-  for (const parte of plan.partes) {
-    const voz = tramos[t++];
+): { inicioMs: number; finMs: number }[] {
+  const escenas = plan.partes.map((_, k) => {
+    const voz = tramos[k];
     if (!voz) throw new Error("Faltan tramos de voz para el plan.");
-    let fin = voz.finMs;
-    let hueco: { inicioMs: number; finMs: number } | null = null;
-    if (parte.cancion) {
-      const h = tramos[t++];
-      if (!h) throw new Error("Falta el hueco de una canción en los tramos de voz.");
-      hueco = { inicioMs: h.inicioMs, finMs: h.finMs };
-      fin = h.finMs;
-    }
-    escenas.push({ inicioMs: voz.inicioMs, finMs: fin, hueco });
-  }
+    return { inicioMs: voz.inicioMs, finMs: voz.finMs };
+  });
   // La primera arranca en 0 y cada una llega hasta donde empieza la siguiente (sin negro entre medio).
   return escenas.map((e, i) => ({
     ...e,

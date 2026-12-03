@@ -20,30 +20,23 @@ const plan: PlanMonigotes = {
       brillo: "red",
       movimiento: "m",
       poses: [],
-      cancion: { titulo: "X", artista: "Y" },
     },
     { texto: "cierre", dibujo: "d", brillo: "red", movimiento: "m", poses: [] },
   ],
 };
 
-describe("monigotes: el hueco de cada canción, las escenas, los clips y los subtítulos", () => {
-  it("después de cada parte con canción va un silencio de 5 s para pegar la canción", () => {
-    expect(piezasDeVoz(plan)).toEqual([
-      { texto: "gancho" },
-      { texto: "uno" },
-      { texto: "", silencioSeg: 5 },
-      { texto: "cierre" },
-    ]);
+describe("monigotes: las escenas, los clips y los subtítulos", () => {
+  it("una pieza de voz por parte, de corrido (sin huecos de canción, C-SIN-HUECO)", () => {
+    expect(piezasDeVoz(plan)).toEqual([{ texto: "gancho" }, { texto: "uno" }, { texto: "cierre" }]);
   });
-  it("la escena con canción incluye su hueco y las escenas van pegadas, sin negro entre medio", () => {
+  it("cada escena dura su voz y van pegadas, sin negro entre medio", () => {
     const tramos = [
       { inicioMs: 0, finMs: 8000 },
       { inicioMs: 8000, finMs: 20000 },
-      { inicioMs: 20000, finMs: 25000 },
-      { inicioMs: 25000, finMs: 31000 },
+      { inicioMs: 20000, finMs: 31000 },
     ];
     const e = escenasDePartes(plan, tramos, 31000);
-    expect(e[1]).toEqual({ inicioMs: 8000, finMs: 25000, hueco: { inicioMs: 20000, finMs: 25000 } });
+    expect(e[1]).toEqual({ inicioMs: 8000, finMs: 20000 });
     expect(e[0]?.finMs).toBe(e[1]?.inicioMs);
     expect(e[2]?.finMs).toBe(31000);
   });
@@ -190,7 +183,6 @@ describe("monigotes baratos: poses en vez de clips de pago (Richard, 13 oct 2026
           inicioMs: 0,
           finMs: 1000,
           clips: [{ ruta: "x.png", duracionMs: 1000, tipo: "imagen" }],
-          hueco: null,
         },
       ],
       subtitulos: [],

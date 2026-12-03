@@ -1594,7 +1594,10 @@ https://escenia.sitios.dev` en un navegador de teléfono real.
 - **Qué NO tocar:** no volver a buscar clip de reserva detrás de una foto; no borrar
   `cache/clips/recientes.json` (se limpia solo).
 
-## C-HUECO-1 — Las biografías y videos de música llevan huecos de 5 s para la canción original (17 oct 2026)
+## C-HUECO-1 — RETIRADO el 2 dic 2026 (lo reemplaza C-SIN-HUECO). Antes: huecos de 5 s para la canción original (17 oct 2026)
+
+> **Ya no vale.** Richard (vía Gerencia, 2 dic 2026): ningún video sale con un recuadro vacío ni con una pausa
+> para pegar algo, en ningún formato. Lo de abajo queda como historia; no se vuelve a poner.
 
 - **Qué se pidió:** Richard, al pedir la biografía de Juan Gabriel: espacios de cinco segundos para
   pegar la canción original, como en los monigotes (el de Diomedes se hizo viral). _«Me ha funcionado
@@ -2560,9 +2563,22 @@ pruebas/podcast-estudio.test.tsx pruebas/podcast-avatares.test.ts`. Comprobado e
   ROJO devolviendo los cuatro archivos a la versión anterior (2 de 12 pruebas fallan).
 - **Cómo comprobar:** en un video armado, `ffmpeg -i video.mp4 -af silencedetect=noise=-30dB:d=0.5 -f null -` no
   muestra silencios; los cuadros donde se nombra la canción no tienen recuadro negro.
-- **Qué NO tocar:** no devolver la parte `silencio` al plan ni el recuadro a la plantilla. Ojo: los documentales
-  (C-HUECO-1, formato Cómic/Documental del panel) siguen con su hueco; si Richard también lo quiere fuera allí, es
-  otro trabajo.
+- **Qué NO tocar:** no devolver la parte `silencio` al plan ni el recuadro a la plantilla.
+- **Ampliado a TODOS los formatos (2 dic 2026, segunda orden de Richard vía Gerencia: «La orden vale para todos»):**
+  - Documentales del panel (Documental, Cómic, Neón): el formato de la IA ya no tiene `cancion`/`cancion_artista`
+    (`compartido/guion-ia.ts`); `guionDesdeLaIA` no convierte nada en hueco; `src/lib/prompt.ts` PROHÍBE dejar
+    huecos; las temáticas de música ya no los piden (`compartido/tematicas/index.ts`). Un guion viejo de la base
+    que traiga un interludio con `cancion` PIERDE esa escena al leerse (`sinHuecosDeCancion` en
+    `compartido/guion.ts`, dentro de `esquemaGuionGenerado`), así que al reproducirlo no sale pausa.
+  - Plantilla `TechExplainer.tsx`: sin `HuecoCancion` ni `RECUADRO_HUECO`; la música ya no se apaga en ningún
+    tramo (`volumenMusica` sin `huecos`) y los sonidos de corte suenan en todos los interludios. El editor del
+    panel ya no muestra «♪ Hueco de canción».
+  - Monigotes: el plan rechaza `cancion` con el error C-SIN-HUECO, la voz va de corrido (`piezasDeVoz` sin
+    silencios) y `Monigotes.tsx` no dibuja el recuadro.
+  - **Prueba:** `pruebas/sin-huecos.test.ts` (reemplaza a `huecos-cancion.test.ts`): seis pruebas, las seis en
+    ROJO con los 16 archivos de antes y en verde con los nuevos (comprobado el 2 dic 2026).
+  - Lo que sigue igual: los interludios normales (respiro musical de 3 a 15 s con imágenes y la música arriba)
+    y el formato Canción (Richard cantando), que no es un hueco.
 
 ## C-ARMADO-FRESCO — El armado del Explicador no reusa un video viejo después de corregir el plan (2 dic 2026)
 

@@ -1,8 +1,7 @@
 // Plantilla de los videos de monigotes animados (docs/MONIGOTES.md), en el estilo del reel viral de
 // referencia: fondo negro, el dibujo animado a pantalla completa, el título arriba en dos líneas
 // (color del canal y blanco), subtítulos en mayúsculas con la palabra clave en una caja del color del
-// canal, el nombre de la canción en cada hueco (Richard pega ahí el pedacito en su editor) y la marca
-// abajo. El color es el del canal: rojo en Caprichoso TV, el verde del logo en Full Código.
+// canal y la marca abajo. Sin huecos ni recuadros de canción (C-SIN-HUECO, 2 dic 2026). El color es el del canal: rojo en Caprichoso TV, el verde del logo en Full Código.
 import {
   AbsoluteFill,
   Audio,
@@ -15,7 +14,7 @@ import {
   useCurrentFrame,
 } from "remotion";
 import { loadFont } from "@remotion/google-fonts/Anton";
-import { type PropsMonigotes, tamanoDeLinea, tamanoDeTarjeta, textoSobre, ZONA } from "./monigotes-diseno";
+import { type PropsMonigotes, tamanoDeLinea, textoSobre, ZONA } from "./monigotes-diseno";
 
 export * from "./monigotes-diseno";
 
@@ -134,7 +133,6 @@ export const Monigotes: React.FC<PropsMonigotes> = (p) => {
   const frame = useCurrentFrame();
   const ms = (frame / FPS) * 1000;
   const sub = p.subtitulos.find((s) => ms >= s.inicioMs && ms < s.finMs);
-  const hueco = p.escenas.map((e) => e.hueco).find((h) => h && ms >= h.inicioMs && ms < h.finMs) ?? null;
   const acento = p.acento;
   const letraSobreAcento = textoSobre(acento);
   return (
@@ -150,38 +148,6 @@ export const Monigotes: React.FC<PropsMonigotes> = (p) => {
           </Sequence>
         );
       })}
-      {hueco ? (
-        // En el hueco de una canción: el recuadro pequeño para el video de la canción; el dibujo sigue igual.
-        <AbsoluteFill>
-          <div
-            style={{
-              position: "absolute",
-              left: ZONA.recuadro.x,
-              top: ZONA.recuadro.y,
-              width: ZONA.recuadro.ancho,
-              height: ZONA.recuadro.alto,
-              background: "#000",
-              border: `5px solid ${acento}`,
-              borderRadius: 12,
-              boxSizing: "border-box",
-            }}
-          />
-          <div
-            style={{
-              position: "absolute",
-              left: ZONA.recuadro.x,
-              top: ZONA.recuadro.y + ZONA.recuadro.alto + 8,
-              width: ZONA.recuadro.ancho,
-              textAlign: "center",
-              color: "#fff",
-              fontSize: 40,
-              textShadow: sombra,
-            }}
-          >
-            {hueco.artista}
-          </div>
-        </AbsoluteFill>
-      ) : null}
       {/* Sombra negra arriba y abajo: el título, los subtítulos y la marca se leen aunque el dibujo pase por debajo. */}
       <AbsoluteFill
         style={{
@@ -214,32 +180,16 @@ export const Monigotes: React.FC<PropsMonigotes> = (p) => {
           {p.titulo[1]}
         </div>
       </AbsoluteFill>
-      {/* Subtítulo: la palabra clave en una caja del color del canal. En el hueco de una canción, su nombre. */}
+      {/* Subtítulo: la palabra clave en una caja del color del canal (sin huecos de canción, C-SIN-HUECO). */}
       <AbsoluteFill
         style={{
-          top: hueco ? ZONA.tarjetaCancion : ZONA.subtitulos,
+          top: ZONA.subtitulos,
           alignItems: "center",
           justifyContent: "flex-start",
           padding: `0 ${ZONA.margenLados}px`,
         }}
       >
-        {hueco ? (
-          <div style={{ textAlign: "center" }}>
-            <div
-              style={{
-                display: "inline-block",
-                background: acento,
-                color: letraSobreAcento,
-                fontSize: tamanoDeTarjeta(hueco.cancion),
-                whiteSpace: "nowrap",
-                padding: "6px 26px",
-                borderRadius: 10,
-              }}
-            >
-              ♪ {hueco.cancion}
-            </div>
-          </div>
-        ) : sub ? (
+        {sub ? (
           <div
             style={{
               display: "flex",

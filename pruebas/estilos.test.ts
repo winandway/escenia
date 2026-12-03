@@ -129,10 +129,8 @@ describe("del formato de la IA al guion de verdad (C-GUION-3)", () => {
     diagrama: vacio,
     ...extra,
   });
-  // Las escenas de prueba no traen los campos del hueco de canción: van vacíos, como los manda la IA.
-  type EscenaSinCancion = Omit<GuionDeLaIA["escenas"][number], "cancion" | "cancion_artista">;
-  const guionIA = (escenasSinCancion: EscenaSinCancion[]): GuionDeLaIA => ({
-    escenas: escenasSinCancion.map((e) => ({ cancion: "", cancion_artista: "", ...e })),
+  const guionIA = (escenas: GuionDeLaIA["escenas"]): GuionDeLaIA => ({
+    escenas,
     titulo: "  Así se mueve una venta por el sistema  ",
     gancho: "¿Qué pasa por dentro cada vez que vendes?",
     hechos_a_verificar: ["", "El inventario se descuenta al dar salida."],

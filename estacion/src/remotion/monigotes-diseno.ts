@@ -37,9 +37,6 @@ export const esquemaMonigotes = z.object({
           encuadre: z.object({ subir: z.number(), zoom: z.number() }).optional(),
         }),
       ),
-      hueco: z
-        .object({ inicioMs: z.number(), finMs: z.number(), cancion: z.string(), artista: z.string() })
-        .nullable(),
     }),
   ),
   subtitulos: z.array(

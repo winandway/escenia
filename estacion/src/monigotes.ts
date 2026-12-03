@@ -1,6 +1,6 @@
 // Videos de monigotes animados (docs/MONIGOTES.md), de punta a punta desde un plan:
-//   voz      → la narración de cada parte, con un hueco de 5 s después de cada canción (para que
-//              Richard pegue el pedacito en su editor), con los tiempos de cada palabra;
+//   voz      → la narración de cada parte, de corrido (sin huecos de canción, C-SIN-HUECO), con los
+//              tiempos de cada palabra;
 //   dibujos  → un dibujo por parte en el estilo fijo de monigote (3 ¢ cada uno);
 //   animar   → cada dibujo animado con Kling 2.5 Turbo Pro, del largo que necesita su parte (unos
 //              5 $ por video). Con `"animacion": "poses"` NO se paga animación: cada parte lleva su
@@ -8,7 +8,7 @@
 //              (cámara lenta, línea que tiembla como dibujada a mano, brillo que respira). Unos 0,75 $;
 
 //   armar    → el video con Remotion: título arriba en el color del canal y blanco, subtítulos con
-//              la palabra clave en caja de ese color, el nombre de la canción en cada hueco y la marca.
+//              la palabra clave en caja de ese color y la marca.
 // Uso (desde estacion/): npx tsx src/monigotes.ts ../monigotes/<proyecto>/plan.json --paso voz|dibujos|animar|armar
 import { existsSync } from "node:fs";
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
@@ -72,10 +72,7 @@ async function pasoVoz(plan: PlanMonigotes, carpeta: string) {
   const escenas = escenasDePartes(plan, r.tramos, r.duracionMs);
   escenas.forEach((e, i) =>
     console.log(
-      `  parte ${i + 1}: ${(e.inicioMs / 1000).toFixed(1)}–${(e.finMs / 1000).toFixed(1)} s (${((e.finMs - e.inicioMs) / 1000).toFixed(1)} s)` +
-        (e.hueco
-          ? ` · hueco de canción ${(e.hueco.inicioMs / 1000).toFixed(1)}–${(e.hueco.finMs / 1000).toFixed(1)} s`
-          : ""),
+      `  parte ${i + 1}: ${(e.inicioMs / 1000).toFixed(1)}–${(e.finMs / 1000).toFixed(1)} s (${((e.finMs - e.inicioMs) / 1000).toFixed(1)} s)`,
     ),
   );
   console.log(`  voz total ${(r.duracionMs / 1000).toFixed(1)} s · $${r.costoUsd.toFixed(3)}`);
@@ -234,10 +231,6 @@ async function pasoArmar(plan: PlanMonigotes, carpeta: string) {
       inicioMs: e.inicioMs,
       finMs: e.finMs,
       clips,
-      hueco:
-        e.hueco && parte?.cancion
-          ? { ...e.hueco, cancion: parte.cancion.titulo, artista: parte.cancion.artista }
-          : null,
     });
   }
   const props = {

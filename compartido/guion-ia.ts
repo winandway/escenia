@@ -17,7 +17,6 @@
 import { z } from "zod";
 import {
   DURACION_INTERLUDIO,
-  HUECO_CANCION_SEG,
   esquemaGuionGenerado,
   ICONOS_DIAGRAMA,
   NODOS_POR_DIAGRAMA,
@@ -38,9 +37,6 @@ export const esquemaGuionDeLaIA = z.object({
       narracion: z.string(),
       // Solo cuenta en un interludio; en las demás escenas va 0.
       duracion_seg: z.number(),
-      // Solo en un hueco de canción (un interludio): el título exacto y el artista. Si no, vacíos.
-      cancion: z.string(),
-      cancion_artista: z.string(),
       visual: z.object({
         tipo: z.string(),
         busqueda: z.string(),
@@ -138,17 +134,6 @@ export function iconoDeDiagrama(nombre: string): (typeof ICONOS_DIAGRAMA)[number
 }
 
 /** La parte de la escena: la que escribió la IA si existe; si no, una escena normal de contexto. */
-/** Si el texto de una escena es solo el título de la canción (o nada): entonces es un hueco, no narración. */
-function esSoloElTitulo(narracion: string, titulo: string): boolean {
-  const limpio = (t: string) =>
-    sinTildes(t)
-      .replace(/[^a-z0-9ñ ]/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-  const n = limpio(narracion);
-  return n === "" || n === limpio(titulo);
-}
-
 export function parteValida(valor: string): (typeof PARTES)[number] {
   const pedida = sinTildes(valor);
   return PARTES.find((p) => p === pedida) ?? (pedida.includes("opini") ? "opinion" : "contexto");
@@ -184,15 +169,7 @@ function texto(valor: string, maximo: number): string | undefined {
 export function guionDesdeLaIA(crudo: GuionDeLaIA): GuionGenerado {
   const escenas = crudo.escenas.map((e) => {
     const v = { ...e.visual, tipo: tipoVisualValido(e.visual.tipo) };
-    // Un hueco de canción se reconoce aunque la IA lo etiquete mal (guion 20: lo puso como «dato» con el
-    // título de la canción por narración): trae canción y su texto está vacío o es solo el título.
-    const tituloCancion = texto(e.cancion, 80);
-    const esHueco =
-      Boolean(tituloCancion) &&
-      (parteValida(e.parte) === "interludio" ||
-        /hueco|cancion/.test(sinTildes(e.parte)) ||
-        esSoloElTitulo(e.narracion, tituloCancion ?? ""));
-    const parte = esHueco ? "interludio" : parteValida(e.parte);
+    const parte = parteValida(e.parte);
     const nodos =
       v.tipo === "diagrama"
         ? v.diagrama.nodos
@@ -229,18 +206,13 @@ export function guionDesdeLaIA(crudo: GuionDeLaIA): GuionGenerado {
       (esDiagrama
         ? (texto(v.diagrama.seccion, 90) ?? texto(e.narracion.split(/\s+/).slice(0, 5).join(" "), 90))
         : undefined);
-    // Un hueco de canción es un interludio con su canción: dura siempre 5 s (regla de Richard).
-    const cancion = parte === "interludio" ? tituloCancion : undefined;
     return {
       parte,
-      narracion: esHueco ? "" : (texto(e.narracion, 1500) ?? ""),
+      narracion: texto(e.narracion, 1500) ?? "",
       duracion_seg:
         parte === "interludio"
-          ? cancion
-            ? HUECO_CANCION_SEG
-            : Math.min(DURACION_INTERLUDIO.maximo, Math.max(DURACION_INTERLUDIO.minimo, e.duracion_seg || 0))
+          ? Math.min(DURACION_INTERLUDIO.maximo, Math.max(DURACION_INTERLUDIO.minimo, e.duracion_seg || 0))
           : undefined,
-      cancion: cancion ? { titulo: cancion, artista: texto(e.cancion_artista, 60) ?? "" } : undefined,
       visual: {
         // Un diagrama sin objetos no explica nada: queda como frase en grande.
         tipo: v.tipo === "diagrama" && !esDiagrama ? ("texto" as const) : v.tipo,

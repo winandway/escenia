@@ -1,5 +1,8 @@
 # Monigotes animados: videos de intriga con dibujos que se mueven
 
+> **Desde el 2 dic 2026 los monigotes no llevan huecos de canción** (C-SIN-HUECO en docs/CANDADOS.md): el plan
+> rechaza `cancion` y la voz va de corrido. Lo que se cuenta abajo de los huecos es historia.
+
 Formato pedido por Richard el 11 oct 2026, con la referencia de un reel viral de «señales de que le
 gustas» (monigotes de línea blanca sobre negro, un brillo de color, título en rojo y blanco,
 subtítulo con la palabra clave en una caja roja, y los dibujos en movimiento; 268 mil me gusta).
