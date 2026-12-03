@@ -2534,10 +2534,45 @@ pruebas/podcast-estudio.test.tsx pruebas/podcast-avatares.test.ts`. Comprobado e
   defecto) usan esos valores. El formato Explicador hace toda voz por líneas, recorta cada una por su sonido real
   (−34 dB, también las respiraciones) y las pega a 40 ms; si queda un hueco de más, el paso de voz se detiene con
   el error. El clip de quien habla arranca donde se recortó su voz, así la boca sigue coincidiendo.
-- **Excepción:** los silencios a propósito: el hueco de 5 s de las canciones de Caprichoso y los interludios.
+- **Excepción:** los interludios de los documentales. En el Explicador no hay ninguna desde el 2 dic 2026
+  (C-SIN-HUECO).
 - **Prueba:** `pruebas/explicador.test.ts`, bloque «voz pegada entre líneas (C-VOZ-PEGADA)». Comprobada en rojo
   volviendo a la pausa de 350 ms y quitando el recorte. Medido en el video Bajaj v2: todas las uniones entre 0,12 y
   0,14 s con el detector de silencios de ffmpeg.
 - **Cómo comprobar:** `ffmpeg -i voz.mp3 -af silencedetect=noise=-38dB:d=0.12 -f null -` y mirar los silencios
   junto a los cambios de línea.
 - **Qué NO tocar:** no subir `PAUSA_ENTRE_PIEZAS_MS` ni los bordes para «dar aire»; el aire lo da la música.
+
+## C-SIN-HUECO — Ningún video del Explicador lleva hueco ni recuadro para pegar la canción (2 dic 2026)
+
+- **Qué se rompía:** los videos diarios de Caprichoso TV (formato Explicador) callaban 5 s después de nombrar la
+  canción y mostraban un recuadro negro con «♪ canción · artista» para pegar el pedacito. Richard no pega nada en
+  esos videos, así que el recuadro salía vacío. Orden de Richard por Gerencia: «se ve muy feo… no quiere verlo nunca
+  más». Pasó en «DtMF» (2 dic) y en la primera versión de «Celia Cruz» (3 dic).
+- **Causa real:** el plan del Explicador admitía una parte `{silencio, cancion, artista}` y la plantilla dibujaba el
+  recuadro (`Hueco` en `Explicador.tsx`); la tarea diaria copiaba el plan de DtMF, que traía esa parte.
+- **Qué se hizo:** `esquemaPlanExplicador` rechaza cualquier parte con `silencio` o `cancion` con el mensaje
+  C-SIN-HUECO; se borró el recuadro de la plantilla y el campo `huecos` de las propiedades; la voz ya no tiene
+  silencios a propósito (C-VOZ-PEGADA sin excepciones en el Explicador). El plan molde de DtMF quedó sin la parte.
+  El video de Celia Cruz se rehizo (57 s, de corrido) y se cambió en las cuatro publicaciones de Metricool del 3 dic.
+- **Prueba:** `pruebas/explicador.test.ts`, bloque «sin hueco de canción (C-SIN-HUECO)»: el plan con hueco falla,
+  la canción nombrada con texto pasa, y la plantilla no puede tener `function Hueco` ni `props.huecos`. Comprobada en
+  ROJO devolviendo los cuatro archivos a la versión anterior (2 de 12 pruebas fallan).
+- **Cómo comprobar:** en un video armado, `ffmpeg -i video.mp4 -af silencedetect=noise=-30dB:d=0.5 -f null -` no
+  muestra silencios; los cuadros donde se nombra la canción no tienen recuadro negro.
+- **Qué NO tocar:** no devolver la parte `silencio` al plan ni el recuadro a la plantilla. Ojo: los documentales
+  (C-HUECO-1, formato Cómic/Documental del panel) siguen con su hueco; si Richard también lo quiere fuera allí, es
+  otro trabajo.
+
+## C-ARMADO-FRESCO — El armado del Explicador no reusa un video viejo después de corregir el plan (2 dic 2026)
+
+- **Qué se rompía:** al rehacer el video de Celia Cruz sin hueco, `--paso armar` entregó el video VIEJO (62 s, con
+  el recuadro) aunque la voz y los cuadros ya eran los nuevos.
+- **Causa real:** el armado reusaba el crudo si `props-*.json` no había cambiado, pero el paso `cuadros` escribe ese
+  mismo archivo antes; después de mirar cuadros, el armado creía que nada había cambiado.
+- **Qué se hizo:** la firma del crudo vive aparte (`<crudo>.props.json`, se escribe solo al terminar de armar) y
+  `crudoAlDia` en `explicador-plan.ts` decide si se reusa.
+- **Prueba:** `pruebas/explicador.test.ts`, bloque «armado fresco (C-ARMADO-FRESCO)». En ROJO con el
+  `explicador.ts` anterior.
+- **Cómo comprobar:** después de armar, la duración del MP4 (ffprobe) es la que imprime el paso.
+- **Qué NO tocar:** no volver a comparar contra `props-*.json` para decidir el reuso.

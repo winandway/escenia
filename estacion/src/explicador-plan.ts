@@ -69,25 +69,33 @@ export const esquemaPlanExplicador = z.object({
   cola_ms: z.number().min(0).max(10_000).default(4500),
   formatos: z.array(z.enum(["9x16", "16x9"])).default(["9x16", "16x9"]),
   /**
-   * La voz por partes. Una parte puede ser el hueco de una canción (videos de música de Caprichoso TV): la voz
-   * calla `silencio` segundos y arriba se ve el recuadro con el nombre, donde Richard pega el pedacito.
+   * La voz por partes: texto, o una línea de un presentador. NUNCA un hueco para pegar algo después (C-SIN-HUECO,
+   * Richard, 2 dic 2026): el recuadro negro con el nombre de la canción salía vacío y «se ve muy feo». La canción se
+   * nombra con la voz y, si se quiere, con un momento `titulo`; la narración sigue de corrido.
    */
   partes: z
     .array(
-      z.union([
-        z.string().min(1),
-        z.object({
-          silencio: z.number().min(1).max(10),
-          cancion: z.string().min(1),
-          artista: z.string().min(1),
-        }),
-        // Una línea de un presentador (conversación): `quien` es su lugar en `presentadores`.
-        z.object({
-          quien: z.number().int().min(0).max(3),
-          texto: z.string().min(1),
-          plano: z.enum(["dos", "solo", "medio"]).optional(),
-        }),
-      ]),
+      z
+        .unknown()
+        .superRefine((v, ctx) => {
+          if (v && typeof v === "object" && ("silencio" in v || "cancion" in v))
+            ctx.addIssue({
+              code: "custom",
+              message:
+                "C-SIN-HUECO: el video no lleva huecos ni recuadros para pegar una canción. Quita la parte con «silencio»/«cancion» y nombra la canción con la voz o con un momento «titulo».",
+            });
+        })
+        .pipe(
+          z.union([
+            z.string().min(1),
+            // Una línea de un presentador (conversación): `quien` es su lugar en `presentadores`.
+            z.object({
+              quien: z.number().int().min(0).max(3),
+              texto: z.string().min(1),
+              plano: z.enum(["dos", "solo", "medio"]).optional(),
+            }),
+          ]),
+        ),
     )
     .min(1),
   /** Presentadores de cuerpo completo (conversación), cada uno con su voz del banco. */
@@ -199,4 +207,12 @@ export function unirLineas(lineas: LineaDeVoz[], pausaMs: number) {
     cursor += largo + pausaMs;
   }
   return { tramos, palabras, duracionMs: Math.max(0, cursor - pausaMs) };
+}
+
+/**
+ * ¿Se puede reusar el video crudo ya armado? Solo si existe y se armó con exactamente las mismas propiedades
+ * (C-ARMADO-FRESCO). `firmaDelCrudo` es lo que se guardó al armarlo; `null` si no hay firma (se arma de nuevo).
+ */
+export function crudoAlDia(hayCrudo: boolean, firmaDelCrudo: string | null, propsAhora: string): boolean {
+  return hayCrudo && firmaDelCrudo !== null && firmaDelCrudo === propsAhora;
 }

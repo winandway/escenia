@@ -51,15 +51,46 @@ describe("cifras y subtítulos", () => {
   });
 });
 
-describe("hueco de canción", () => {
-  it("el plan admite una parte que es el hueco de una canción", () => {
-    const conHueco = esquemaPlanExplicador.parse({
-      archivo: "hueco",
-      logo: "logo.png",
-      partes: ["Llegó Bad Bunny.", { silencio: 5, cancion: "DtMF", artista: "Bad Bunny" }, "Y la empató."],
-      momentos: [{ frase: "Llegó Bad", tipo: "titulo", titulo: "Bad Bunny" }],
+// C-SIN-HUECO (Richard vía Gerencia, 2 dic 2026): el recuadro negro de la canción salía vacío y se veía feo.
+// Ningún video del Explicador vuelve a tener un hueco ni un recuadro para pegar algo después.
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+describe("sin hueco de canción (C-SIN-HUECO)", () => {
+  const conHueco = {
+    archivo: "hueco",
+    logo: "logo.png",
+    partes: ["Llegó Bad Bunny.", { silencio: 5, cancion: "DtMF", artista: "Bad Bunny" }, "Y la empató."],
+    momentos: [{ frase: "Llegó Bad", tipo: "titulo", titulo: "Bad Bunny" }],
+  };
+
+  it("el plan rechaza una parte que sea un hueco de canción", () => {
+    expect(() => esquemaPlanExplicador.parse(conHueco)).toThrow(/C-SIN-HUECO/);
+    expect(() =>
+      esquemaPlanExplicador.parse({
+        ...conHueco,
+        partes: ["Hola.", { cancion: "DtMF", artista: "Bad Bunny" }],
+      }),
+    ).toThrow(/C-SIN-HUECO/);
+  });
+
+  it("la canción se nombra con texto y la narración sigue de corrido", () => {
+    const bien = esquemaPlanExplicador.parse({
+      ...conHueco,
+      partes: ["Llegó Bad Bunny con DtMF.", "Y la empató."],
+      momentos: [{ frase: "Llegó Bad", tipo: "titulo", titulo: "«*DtMF*»" }],
     });
-    expect(conHueco.partes[1]).toEqual({ silencio: 5, cancion: "DtMF", artista: "Bad Bunny" });
+    expect(bien.partes.every((p) => typeof p === "string")).toBe(true);
+  });
+
+  it("la plantilla no dibuja ningún recuadro de hueco ni recibe huecos", () => {
+    const raiz = path.join(__dirname, "..", "estacion", "src");
+    const plantilla = readFileSync(path.join(raiz, "remotion", "Explicador.tsx"), "utf8");
+    const tipos = readFileSync(path.join(raiz, "remotion", "explicador-tipos.ts"), "utf8");
+    const pasos = readFileSync(path.join(raiz, "explicador.ts"), "utf8");
+    expect(plantilla).not.toMatch(/function Hueco|props\.huecos/);
+    expect(tipos).not.toMatch(/huecos\??:/);
+    expect(pasos).not.toMatch(/huecos:|silencioSeg|aProposito/);
   });
 });
 
@@ -104,7 +135,7 @@ describe("voz pegada entre líneas (C-VOZ-PEGADA)", () => {
     expect(tramos[0]!.recorteMs).toBe(180);
   });
 
-  it("el hueco de una canción se deja entero", () => {
+  it("un silencio a propósito (interludio de los documentales) se deja entero", () => {
     const { tramos } = unirLineas(
       [linea(1), { palabras: [], duracionMs: 5000, aProposito: true }, linea(2)],
       40,
@@ -134,5 +165,23 @@ describe("voz pegada entre líneas (C-VOZ-PEGADA)", () => {
     expect(BORDE_INICIO_SEG * 1000 + BORDE_FINAL_SEG * 1000 + PAUSA_ENTRE_PIEZAS_MS).toBeLessThanOrEqual(
       HUECO_MAXIMO_ENTRE_VOCES_MS,
     );
+  });
+});
+
+// C-ARMADO-FRESCO (2 dic 2026): después de corregir un plan y mirar cuadros, el armado reusaba el video viejo.
+import { crudoAlDia } from "../estacion/src/explicador-plan";
+
+describe("armado fresco (C-ARMADO-FRESCO)", () => {
+  it("se reusa el crudo solo si se armó con las mismas propiedades", () => {
+    expect(crudoAlDia(true, '{"a":1}', '{"a":1}')).toBe(true);
+    expect(crudoAlDia(true, '{"a":1}', '{"a":2}')).toBe(false);
+    expect(crudoAlDia(true, null, '{"a":1}')).toBe(false);
+    expect(crudoAlDia(false, '{"a":1}', '{"a":1}')).toBe(false);
+  });
+
+  it("la firma del crudo no es el archivo de propiedades que también escribe el paso de cuadros", () => {
+    const pasos = readFileSync(path.join(__dirname, "..", "estacion", "src", "explicador.ts"), "utf8");
+    expect(pasos).toMatch(/crudoAlDia\(/);
+    expect(pasos).not.toMatch(/const igual = existsSync\(rutaProps\)/);
   });
 });

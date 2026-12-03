@@ -99,8 +99,7 @@ export type PropsExplicador = {
     /** Lo que se le recortó a la voz de esta línea al principio: el clip arranca ahí para que la boca coincida. */
     recorteMs?: number;
   }[];
-  /** Los huecos de canción: la voz calla y arriba se ve el recuadro con su nombre (Caprichoso TV). */
-  huecos?: { inicioMs: number; finMs: number; cancion: string; artista: string }[];
+  // Sin `huecos` (C-SIN-HUECO): ningún recuadro vacío ni pausa para pegar algo después.
 };
 
 /** Miles con punto, como se escriben en Paraguay y Venezuela (7.500.000; 1,5). */

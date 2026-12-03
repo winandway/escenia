@@ -42,12 +42,14 @@ Reglas: fotos reales con su crédito en pantalla (Wikimedia Commons con autor y 
 cliente), mapas reales, cifras solo de la investigación con su fuente, y las pantallas de la app sin montos que
 no correspondan al país del video.
 
-## Hueco de canción (Caprichoso TV)
+## Sin hueco de canción (C-SIN-HUECO, 2 dic 2026)
 
-Una parte de la voz puede ser `{ "silencio": 5, "cancion": "DtMF", "artista": "Bad Bunny" }`: la voz calla esos
-segundos y arriba a la izquierda sale el recuadro negro con el borde del canal y el nombre de la canción, donde
-Richard pega el pedacito en su editor (regla de los videos de música). Primer uso: «La canción que le quitó el
-récord a Despacito» (2 dic 2026, plan en `publicidad/caprichoso/dtmf/`).
+Hasta el 2 dic 2026 una parte de la voz podía ser `{ "silencio": 5, "cancion": …, "artista": … }`: la voz callaba y
+arriba a la izquierda salía un recuadro negro para pegar la canción. Richard nunca pega nada ahí en estos videos, el
+recuadro salía vacío y «se ve muy feo»: se quitó. El plan ya no admite esa parte (el error dice C-SIN-HUECO), la
+plantilla no tiene recuadro y la voz va pegada de punta a punta (C-VOZ-PEGADA sin excepciones). La canción se nombra
+con la voz y, si se quiere, con un momento `titulo` («La vida es un _carnaval_»). Prueba: `pruebas/explicador.test.ts`,
+bloque «sin hueco de canción (C-SIN-HUECO)».
 
 En el cierre, una imagen PNG (un producto recortado) se ve entera y una foto JPG llena la tarjeta.
 

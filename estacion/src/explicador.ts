@@ -14,6 +14,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { generarVoz } from "./voz";
 import {
+  crudoAlDia,
   esquemaPlanExplicador,
   MARGEN_LINEA,
   momentosConHora,
@@ -32,7 +33,7 @@ const CORTES = ["whoosh-1.mp3", "corte-2.mp3", "whoosh-2.mp3", "corte-4.mp3", "w
 
 type VozGuardada = {
   firma: string;
-  /** Dónde empieza y termina cada parte en la voz (los huecos de canción salen de aquí) y cuánto se le recortó. */
+  /** Dónde empieza y termina cada parte en la voz (los clips de los presentadores salen de aquí) y cuánto se le recortó. */
   tramos?: { inicioMs: number; finMs: number; recorteMs?: number }[];
   palabras: { t: string; ini: number; fin: number }[];
   duracionMs: number;
@@ -100,7 +101,7 @@ async function vozConversacion(
   for (const [i, p] of plan.partes.entries()) {
     const dir = path.join(carpeta, `linea-${i + 1}`);
     const quien = typeof p !== "string" && "quien" in p ? gente[p.quien] : undefined;
-    const texto = typeof p === "string" ? p : "quien" in p ? p.texto : "";
+    const texto = typeof p === "string" ? p : p.texto;
     // Solo lo que cambia la voz: quién, a qué ritmo y qué dice (el plano no).
     const firmaLinea = JSON.stringify([quien?.voz ?? plan.voz, plan.letras_por_segundo, texto]);
     const guardada = path.join(dir, "linea.json");
@@ -112,9 +113,7 @@ async function vozConversacion(
     }
     if (!linea) {
       const r = await generarVoz(
-        texto
-          ? [{ texto }]
-          : [{ texto: "", silencioSeg: typeof p !== "string" && "silencio" in p ? p.silencio : 1 }],
+        [{ texto }],
         dir,
         async () => {},
         quien?.voz ?? plan.voz,
@@ -132,21 +131,20 @@ async function vozConversacion(
     }
     costo += linea.costoUsd;
     piezas.push(path.join(dir, "voz.mp3"));
-    const aProposito = typeof p !== "string" && "silencio" in p;
+    // Sin silencios a propósito (C-SIN-HUECO): cada línea se recorta a su sonido real y se pega a la siguiente.
     lineas.push({
       palabras: linea.palabras,
       duracionMs: linea.duracionMs,
-      aProposito,
-      sonido: aProposito ? undefined : await bordesDelSonido(path.join(dir, "voz.mp3")),
+      sonido: await bordesDelSonido(path.join(dir, "voz.mp3")),
     });
   }
   // Las líneas se pegan (C-VOZ-PEGADA): cada una recortada a sus palabras y la siguiente a `pausa_turno_ms`.
   const unidas = unirLineas(lineas, plan.pausa_turno_ms);
   const malos = huecosDeMas(
-    unidas.tramos
-      .filter((t) => !t.aProposito)
-      .map((t) => ({ inicioMs: t.inicioMs + MARGEN_LINEA.antesMs, finMs: t.finMs - MARGEN_LINEA.despuesMs })),
-    unidas.tramos.filter((t) => t.aProposito),
+    unidas.tramos.map((t) => ({
+      inicioMs: t.inicioMs + MARGEN_LINEA.antesMs,
+      finMs: t.finMs - MARGEN_LINEA.despuesMs,
+    })),
   );
   if (malos.length)
     throw new Error(
@@ -368,23 +366,9 @@ async function propsDe(
         },
       ];
     }),
-    huecos: plan.partes.flatMap((p, i) => {
-      const t = voz.tramos?.[i];
-      if (typeof p === "string" || !("silencio" in p) || !t) return [];
-      return [
-        {
-          inicioMs: t.inicioMs,
-          finMs: t.inicioMs + p.silencio * 1000,
-          cancion: p.cancion,
-          artista: p.artista,
-        },
-      ];
-    }),
   };
   if (plan.partes.some((p) => typeof p !== "string") && !voz.tramos)
-    throw new Error(
-      "La voz guardada no trae sus tramos: hay que rehacerla para ubicar el hueco de la canción.",
-    );
+    throw new Error("La voz guardada no trae sus tramos: hay que rehacerla para ubicar a cada presentador.");
   return props;
 }
 
@@ -458,7 +442,6 @@ async function principal() {
     const props = await propsDe(plan, carpetaPlan, trabajo, voz, formato);
     const rutaProps = path.join(trabajo, `props-${formato}.json`);
     const textoProps = JSON.stringify(props, null, 2);
-    const igual = existsSync(rutaProps) && (await readFile(rutaProps, "utf8")) === textoProps;
     await writeFile(rutaProps, textoProps);
     const comp = await selectComposition({ serveUrl, id: "Explicador", inputProps: props });
     if (paso === "cuadros") {
@@ -479,8 +462,17 @@ async function principal() {
       continue;
     }
     const crudo = path.join(trabajo, `${plan.archivo}-${formato}-crudo.mp4`);
-    // Si nada cambió desde el último armado, se reusa (armar tarda varios minutos).
-    if (!(igual && existsSync(crudo)))
+    // Si nada cambió desde el último ARMADO, se reusa (armar tarda varios minutos). La firma es la del crudo, no la
+    // de `props-*.json`: el paso de cuadros también escribe ese archivo, y comparar con él reusaba un crudo viejo
+    // después de corregir el plan (C-ARMADO-FRESCO, 2 dic 2026).
+    const firmaCrudo = `${crudo}.props.json`;
+    if (
+      !crudoAlDia(
+        existsSync(crudo),
+        existsSync(firmaCrudo) ? await readFile(firmaCrudo, "utf8") : null,
+        textoProps,
+      )
+    ) {
       await renderMedia({
         composition: comp,
         serveUrl,
@@ -491,6 +483,8 @@ async function principal() {
         inputProps: props,
         chromiumOptions: { gl: "angle" },
       });
+      await writeFile(firmaCrudo, textoProps);
+    }
     const final = path.join(trabajo, `${plan.archivo}-${formato}.mp4`);
     await nivelarAudio(crudo, final);
     await comprobarFormatoDeVideo(final);

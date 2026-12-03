@@ -1373,43 +1373,6 @@ function Subtitulos({
 }
 
 /**
- * El hueco de una canción (videos de música de Caprichoso TV): un recuadro negro arriba a la izquierda, con el
- * borde del color del canal y el nombre debajo, donde Richard pega el pedacito de la canción en su editor.
- */
-function Hueco({ cancion, artista, acento }: { cancion: string; artista: string; acento: string }) {
-  const { u, vertical } = useMedidas();
-  const ancho = (vertical ? 560 : 640) * u;
-  return (
-    <div style={{ position: "absolute", left: 50 * u, top: (vertical ? 210 : 130) * u, width: ancho }}>
-      <div
-        style={{
-          width: ancho,
-          height: (ancho * 9) / 16,
-          background: "#000",
-          border: `${6 * u}px solid ${acento}`,
-          borderRadius: 14 * u,
-          boxSizing: "border-box",
-        }}
-      />
-      <div
-        style={{
-          marginTop: 10 * u,
-          background: "rgba(0,0,0,.78)",
-          borderRadius: 12 * u,
-          padding: `${8 * u}px ${16 * u}px`,
-          color: "#fff",
-          fontWeight: 900,
-          fontSize: 34 * u,
-          textAlign: "center",
-        }}
-      >
-        ♪ {cancion} · <span style={{ color: acento }}>{artista}</span>
-      </div>
-    </div>
-  );
-}
-
-/**
  * Los presentadores (C-PRESENTADORA-1): de cuerpo completo y grandes, delante de lo presentado. La cámara cambia de
  * plano con cada línea («dos», «solo», «medio») y se mueve con un golpe corto; quien escucha se gira hacia quien
  * habla y asiente; quien habla mira a cámara y se mueve con su clip. Su nombre sale la primera vez que hablan.
@@ -1604,15 +1567,6 @@ export function Explicador(props: PropsExplicador) {
         desdeMs={cierre?.inicioMs ?? props.duracionMs}
         conGente={Boolean(props.presentadores?.length)}
       />
-      {(props.huecos ?? []).map((h, i) => (
-        <Sequence
-          key={`hueco-${i}`}
-          from={fr(h.inicioMs)}
-          durationInFrames={Math.max(1, fr(h.finMs) - fr(h.inicioMs))}
-        >
-          <Hueco cancion={h.cancion} artista={h.artista} acento={props.acento} />
-        </Sequence>
-      ))}
       <Audio src={staticFile(props.audio)} />
       {props.musica ? (
         <Audio

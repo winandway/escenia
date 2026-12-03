@@ -13,7 +13,9 @@ Reel, TikTok y YouTube Short) a las 9:00 de Michigan, un día tras otro y sin hu
    persona). Nada de dibujos de fans ni logos de otros canales.
 3. Plan en `publicidad/caprichoso/<tema>/plan-<tema>.json` con el formato Explicador (`docs/EXPLICADOR.md`),
    copiando el de `publicidad/caprichoso/dtmf/`: voz «neutra», música de bombo y bajo si no hay pista del género,
-   hueco de 5 s tras nombrar la canción, cierre «SUSCRÍBETE» con la pregunta para comentarios.
+   SIN hueco ni recuadro para la canción (C-SIN-HUECO, orden de Richard del 2 dic 2026: «se ve muy feo»; la
+   canción se nombra con la voz y, si se quiere, con un momento `titulo`), cierre «SUSCRÍBETE» con la pregunta para
+   comentarios. El plan con una parte `silencio`/`cancion` ya no pasa: el paso de voz se detiene con el error.
 4. `--paso voz`, `--paso cuadros` (revisar), `--paso armar`; copia liviana de menos de 10 MB para Metricool.
 5. Entrega en Documentos → Entregas → Motor-Escenia → Caprichoso TV → «<fecha> <tema>», con «Textos-por-red.md».
 6. Metricool: marca Caprichoso TV → Crear publicación → las cuatro redes (FB Reel, IG Reel, TikTok, YT Short) →
