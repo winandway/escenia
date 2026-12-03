@@ -55,7 +55,7 @@
 
 - **Antes de hacer un video se confirma el formato por su nombre** (Documental, Cómic, Neón, Neón con personajes, Canción, y si va con Presentador). Lo pidió Richard el 5 oct 2026. Si ya lo dijo, no se pregunta.
 
-- **Los videos de música llevan huecos de 5 segundos para la canción original** (biografías, historias y monigotes de Caprichoso TV): la voz se calla 5 segundos después de nombrar la canción, se ve el recuadro pequeño arriba a la izquierda con el nombre, y Richard pega ahí el pedacito en su editor. A él le funciona: **no se le vuelve a advertir nada sobre derechos ni Content ID**; se hace y punto (dictado el 17 oct 2026).
+- **Ningún video lleva huecos ni recuadros para pegar la canción** (candado C-SIN-HUECO, orden de Richard del 2 dic 2026: «está dejando un espacio muy feo… no debe de estar allí»). La canción se nombra con la voz o con un texto sobre la imagen, y todo va de corrido. No se le advierte a Richard sobre derechos ni Content ID. Siguen permitidos los interludios normales (respiro musical con imágenes) y el formato Canción, que no son huecos.
 
 - **El tema de cada video se acuerda primero con Richard.** No se crea un guion, un borrador ni un video «de muestra» en el panel con un tema que él no eligió. Un tema vale si es información importante, que la gente quiera compartir, y si dentro se puede vender un producto suyo. Lo que él dice «para poner un ejemplo» es un ejemplo de la forma, no un tema. Para probar una función se usa material sintético en la Mac y, si pasa por el panel, se saca de sus listas al terminar. (Dictado el 5 oct 2026 al leer el guion 9.)
 
