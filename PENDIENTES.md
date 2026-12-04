@@ -71,6 +71,9 @@
 
 ## Fila (lo hace la IA)
 
+- [x] **Consejos Divoox 01** («¿Por qué a veces no te toca tu moto de siempre?», 39 s, 4,5 MB): programado el 4 dic a las 12:00 en Facebook, Instagram, TikTok y YouTube Short, cada uno con su título. Material en `publicidad/divoox/consejos/01-moto-de-siempre/` y en Entregas. La moto es la de calle con la marca Divoox. Correcciones: sin título sobre las caras y el tramo de solo letras cambiado por el mapa con pines que laten.
+- [ ] Consejos Divoox: el video del 5 (saldo deudor), el del 6 (casco) y el robot diario a las 8:00 (subir el video y crear las cuatro publicaciones con títulos distintos).
+
 - [ ] **Caprichoso TV, cadena diaria (4 dic 2026)**: el video del **4 dic** ya está hecho («Feliz Navidad», 66 s, 9,1 MB para Metricool, 10 ¢, en `publicidad/caprichoso/feliz-navidad/` y en Entregas); ya está **programado** en las cuatro redes para el 4 dic a las 11:00 de Detroit (una sola publicación con Facebook, Instagram, TikTok y YouTube Short; la copia subida es la de 720p porque el navegador no acepta más de 5 MB) cuando la sesión de Metricool esté abierta. El **4 dic** se salva con ese video si se programa antes de las 9:00.
 
 - [ ] **Caprichoso TV, cadena diaria (4 dic 2026)**: (1) llenar el hueco del 4 de diciembre y armar el del 5 (temas verificados en docs/AUDITORIA-CAPRICHOSO.md: «La Bamba» y «Feliz Navidad»); (2) `estacion/src/caprichoso.ts` que hace voz, armado, copia liviana, textos y entrega de un tirón; (3) cola de 30 temas con fuentes; (4) vigilante diario a las 7:00 que avisa si mañana no hay video; (5) candado C-CAPRICHOSO-1 con prueba en rojo; (6) publicación por la API de Metricool cuando esté el token.

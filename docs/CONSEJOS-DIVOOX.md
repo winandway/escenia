@@ -155,11 +155,12 @@ completo queda en este documento y la cola de temas ya está lista.
 ## Primer video hecho (4 dic 2026)
 
 - **«¿Por qué a veces no te toca tu moto de siempre?»**, 39 s, 1080x1920, 4,5 MB, 5,9 ¢ de voz.
-- Cuatro publicaciones separadas para el **5 de diciembre a las 8:00 de Detroit**, cada una con su título y su texto:
-  - **Facebook Reel** (id 454243505): pregunta a la comunidad.
-  - **Instagram Reel** (id 454243978): las tres cosas que pasan.
-  - **YouTube Short** (id 454243992): «¿Por qué a veces no te toca tu moto de siempre? | Consejos Divoox», categoría Autos y Vehículos.
-  - **TikTok** (id 454244419): «No es que te rechacen 🛵».
+- Cuatro publicaciones separadas para el **4 de diciembre a las 12:00 de Detroit**, cada una con su título y su texto:
+  - **Facebook Reel** (id 454260052): pregunta a la comunidad.
+  - **Instagram Reel** (id 454260652): las tres cosas que pasan.
+  - **YouTube Short** (id 454260663): «¿Por qué a veces no te toca tu moto de siempre? | Consejos Divoox», categoría Autos y Vehículos.
+  - **TikTok** (id 454260679): «No es que te rechacen 🛵».
 - El video quedó alojado en Metricool; las cuatro publicaciones usan el mismo archivo.
 - Material: publicidad/divoox/consejos/01-moto-de-siempre. Entrega: Documentos → Entregas → Divoox → Consejos Divoox → «2026-12-05 01 - Moto de siempre».
 - La moto que se usa es la **moto de calle con la marca Divoox** (la de «Viaje en motocicleta Divoox»), no el scooter rojo de la app.
+- **Correcciones del 4 dic:** las fotos de Juan y Camila van sin título encima (el título tapaba la cabeza) y el tramo de solo letras se cambió por un mapa con pines que laten, con los títulos debajo.
