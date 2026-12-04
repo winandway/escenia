@@ -11,6 +11,8 @@
 
 ## 👤 Esperando por Richard
 
+- 👤 Token de la API de Metricool (Ajustes de cuenta → API) y confirmar que el plan es Advanced o Custom: con eso el video diario de Caprichoso TV se programa solo en las cuatro redes a las 9:00 de Detroit; sin eso, la publicación sigue siendo manual (docs/AUDITORIA-CAPRICHOSO.md, sección 9).
+
 - 👤 Campaña Meta de Divoox, piloto «Se acabó el regateo» (9:16 y 4:5, 21,1 s, 47 ¢): verlo en Entregas → Divoox → Videos de Divoox → «5 - Campana Meta clientes» y aprobarlo → con el mismo molde se hacen los otros tres (unos 47 ¢ cada uno; docs/CAMPANA.md).
 
 - 👤 Microdramas verticales (novelas por capítulos tipo DramaWave) para Caprichoso TV: leer la investigación de Laboratorio AI (Laboratorio-AI/investigaciones/2026-11-24-microdramas-verticales-ia.md) y decir si se hace el piloto → si dice que sí, se construye en Escenia lo de su sección 9: modo Serie con personajes fijos, guion por capítulos, diálogo con varias voces, tope de gasto por capítulo y salida a series de Shorts.
@@ -62,6 +64,10 @@
 - 👤 YouTube desde la Mac (docs/YOUTUBE.md, «Lo que hace falta»): en Google Cloud, proyecto Escenia, crear un «ID de cliente de OAuth» tipo App de escritorio y dejar el JSON en Descargas → la Estación lo ve sola, abre el navegador de la Mac y Richard toca «Permitir» una vez (C-YOUTUBE-2); desde ahí los videos suben solos en privado, con su miniatura y sus enlaces con UTM.
 
 ## Fila (lo hace la IA)
+
+- [ ] **Caprichoso TV, cadena diaria (4 dic 2026)**: (1) llenar el hueco del 4 de diciembre y armar el del 5 (temas verificados en docs/AUDITORIA-CAPRICHOSO.md: «La Bamba» y «Feliz Navidad»); (2) `estacion/src/caprichoso.ts` que hace voz, armado, copia liviana, textos y entrega de un tirón; (3) cola de 30 temas con fuentes; (4) vigilante diario a las 7:00 que avisa si mañana no hay video; (5) candado C-CAPRICHOSO-1 con prueba en rojo; (6) publicación por la API de Metricool cuando esté el token.
+
+- [ ] Caprichoso TV: la copia liviana de menos de 10 MB se hace a mano y en el video de Celia no quedó guardada; pasarla a un paso del comando (docs/AUDITORIA-CAPRICHOSO.md, G4).
 
 - Divoox, videos en Docs (19 nov 2026): meta de Gerencia hecha y entregada a la sesión de Docs. Socios y «Así arrancamos» en español e inglés, con MP4 de 720, portada WebP y texto, en Entregas → Divoox → Videos de Divoox → «3 - Para Docs». Pendiente: Gerencia confirma si cambia algún paso de «Así arrancamos» cuando se publiquen las líneas, y entran a Docs cuando Richard encienda el programa de equipos. Costó 23 ¢.
 
