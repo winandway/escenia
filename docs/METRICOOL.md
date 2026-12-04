@@ -79,3 +79,11 @@ La pantalla que guardó Richard: **«Acceso anticipado: publica Posts de YouTube
 2. Aparece un input de tipo file oculto. Ponerle un aria-label y display:block !important, sin moverlo de su sitio.
 3. Tomar la instantánea: aparece como un botón «SUBIR VIDEO…». Usar files.upload con ese ref.
 4. No hacer clic fuera de la ventana del editor: se cierra y se pierde lo armado. La fecha se cambia y se cierra con el mismo botón de la fecha, no con un clic en el fondo.
+
+## Crear una publicación con el MCP
+
+- La llamada es `createScheduledPost({ date, blogId, info, data })`.
+- **`info` es obligatorio y es el MISMO objeto de `data` convertido a texto JSON.** Sin `info` el servidor responde «Missing key»; con un objeto vacío responde «At least one provider is required».
+- TikTok exige `tiktokData.title` además del texto.
+- El `media` puede ser una URL pública; Metricool la copia y devuelve una URL propia en `static.metricool.com`.
+- Para varias redes con títulos distintos se crean **publicaciones separadas**, una por red, a la misma hora.
