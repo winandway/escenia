@@ -1,5 +1,9 @@
 # Pendientes — Motor Escenia
 
+## La fila (lo hago yo, sin esperar a Richard)
+
+- [ ] Producir y programar el video 1 de Consejos Divoox («¿Por qué a veces no te toca tu moto de siempre?») para el 5 de diciembre a las 8:00 de Detroit en las cuatro redes: la cola del 4 al 7 de diciembre está vacía (docs/CONSEJOS-DIVOOX.md).
+
 ## Para otros puestos
 
 - [para: revisor-calidad] Revisar el paquete del «Tutorial en bloques» del 22 nov 2026 (compartido/bloques.ts, estacion/src/remotion/TutorialBloques.tsx y Telefono3D.tsx con three.js, estacion/src/tutorial-bloques.ts, estacion/herramientas/pantalla-verde.py y leer-texto.swift; docs/TUTORIAL-BLOQUES.md y C-BLOQUES-1): se publicó por orden de Gerencia con `npm run verify` en verde; falta la revisión de calidad del paquete.
@@ -12,6 +16,8 @@
 ## 👤 Esperando por Richard
 
 - ✅ MCP de Metricool conectado el 4 dic 2026 (OAuth, 9 herramientas): ya se pueden crear y programar publicaciones desde OpenCode sin entrar al navegador (docs/METRICOOL.md).
+
+- 👤 Conectar la cuenta publicitaria de Meta a Metricool (Ajustes → Conexiones → Meta Ads, con la cuenta de Facebook que administra la campaña de Divoox) → sin eso no se puede leer gasto, alcance pagado ni resultados de la campaña; el repaso diario de Facebook la lee sola en cuanto esté (docs/METRICAS-FACEBOOK.md).
 
 - 👤 Campaña Meta de Divoox, piloto «Se acabó el regateo» (9:16 y 4:5, 21,1 s, 47 ¢): verlo en Entregas → Divoox → Videos de Divoox → «5 - Campana Meta clientes» y aprobarlo → con el mismo molde se hacen los otros tres (unos 47 ¢ cada uno; docs/CAMPANA.md).
 
