@@ -65,6 +65,8 @@
 
 ## Fila (lo hace la IA)
 
+- [ ] **Caprichoso TV, cadena diaria (4 dic 2026)**: el video del **4 dic** ya está hecho («Feliz Navidad», 66 s, 9,1 MB para Metricool, 10 ¢, en `publicidad/caprichoso/feliz-navidad/` y en Entregas); falta programarlo en las cuatro redes para las 9:00 de hoy cuando la sesión de Metricool esté abierta. El **4 dic** se salva con ese video si se programa antes de las 9:00.
+
 - [ ] **Caprichoso TV, cadena diaria (4 dic 2026)**: (1) llenar el hueco del 4 de diciembre y armar el del 5 (temas verificados en docs/AUDITORIA-CAPRICHOSO.md: «La Bamba» y «Feliz Navidad»); (2) `estacion/src/caprichoso.ts` que hace voz, armado, copia liviana, textos y entrega de un tirón; (3) cola de 30 temas con fuentes; (4) vigilante diario a las 7:00 que avisa si mañana no hay video; (5) candado C-CAPRICHOSO-1 con prueba en rojo; (6) publicación por la API de Metricool cuando esté el token.
 
 - [ ] Caprichoso TV: la copia liviana de menos de 10 MB se hace a mano y en el video de Celia no quedó guardada; pasarla a un paso del comando (docs/AUDITORIA-CAPRICHOSO.md, G4).
