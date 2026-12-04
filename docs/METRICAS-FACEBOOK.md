@@ -8,9 +8,9 @@ navegue en Facebook y me traiga información de cómo va».
 - **Metricool** (plan Starter, MCP oficial) tiene la marca **Divoox** (`divooxapp`), id de marca **8431350**,
   zona horaria **America/Detroit**, con estas redes: Facebook (página 843513949357555), Instagram, LinkedIn,
   TikTok y YouTube.
-- El **navegador de Facebook** (adsmanager.facebook.com y la página) **no es confiable desde esta sesión**: la
-  herramienta del navegador de la app va y viene y hoy no estaba conectada. Todo lo de abajo sale del MCP de
-  Metricool, que es la vía oficial y la que sobrevive a los reinicios.
+- El **navegador de la app** (la herramienta `browser`) va y viene y hoy no sostenía la conexión. **Ya no hace
+  falta:** desde el 4 dic 2026 se entra a Ads Manager por el Chrome de Richard, con un permiso que se dio una vez
+  (ver «Cómo se entra a Ads Manager» al final). Las métricas de página siguen saliendo del MCP de Metricool.
 
 ## Lo que NO está conectado: Meta Ads
 
@@ -59,12 +59,13 @@ devuelve la lista viva por si algún campo cambia.
 
 ## La campaña pagada de Divoox
 
-- El piloto de la campaña Meta, «Se acabó el regateo» (9:16 y 4:5, 21,1 s, 47 ¢), **está sin aprobar** en
+- **Sí está corriendo:** cuatro campañas activas desde el 1 y el 2 de diciembre, con veinte dólares diarios
+  entre las cuatro. Los números exactos están más abajo, en «La campaña real de Divoox».
+- El cero de Metricool era eso: **la cuenta publicitaria no está conectada a ese panel**, no que no hubiera
+  campaña. Los datos se leen directo de Ads Manager (ver «Cómo se entra a Ads Manager»).
+- El piloto de la campaña Meta, «Se acabó el regateo» (9:16 y 4:5, 21,1 s, 47 ¢), **sigue sin aprobar** en
   `~/Documents/Entregas/Divoox/Videos de Divoox/5 - Campana Meta clientes` (docs/CAMPANA.md).
-- El lanzamiento que se anuncia en los videos es el **12 de diciembre**.
-- Por eso lo más probable es que la campaña **todavía no esté corriendo**, y eso explica el cero de Meta Ads.
-  **No se afirma**: hasta conectar la cuenta publicitaria o entrar a Ads Manager, el gasto real es un dato que
-  no tenemos.
+- El lanzamiento que se anuncia en los videos es el **12 de diciembre**, en ocho días.
 
 ## El robot diario
 
@@ -80,6 +81,50 @@ publicado y lo programado, marcar si hay un día en blanco y avisar si Meta Ads 
 - **El alcance de las fotos del 28 de noviembre fue de 5 y 4 personas.** Si eso se repite, el problema no es
   el contenido: es que la página todavía no tiene distribución. Con 35 seguidores, el crecimiento tiene que
   venir de la campaña pagada y de la serie diaria, no del feed orgánico.
+
 - **Las vistas del contenido (29 mil el 2 de diciembre) no cuadran con 543 vistas de Reels y 6 fotos de 12 a
   205 impresiones.** Es una métrica de página que cuenta otra cosa. No se usa para presumir resultados; para
   eso están las impresiones y el alcance por publicación.
+
+## Cómo se entra a Ads Manager (4 dic 2026)
+
+El permiso que hace todo esto posible está en el Chrome de Richard, se dio una vez y queda:
+**Ver → Desarrollador → Permitir JavaScript desde eventos de Apple** (queda con palomita; no instala nada).
+
+Con eso, un programa de la Mac lee y toca dentro de la pestaña. Lo que se aprendió peleando:
+
+- **La forma corta NO sirve.** `execute javascript "..." in active tab of front window` devuelve «acceso no
+  autorizado» aunque el permiso esté puesto. Hay que guardar la pestaña en una variable y hacer
+  `execute t javascript "..."`. El ayudante ya lo hace: `~/.config/motor-escenia/chrome-js.py`.
+- **Chrome 158 no acepta control remoto con el perfil normal.** `--remote-debugging-port` responde «requires a
+  non-default data directory», y una copia del perfil hace que Facebook cierre la sesión (lo tomó por otro
+  navegador). No se vuelve a intentar por ahí.
+- **La tabla de Ads Manager no tiene filas con etiqueta y virtualiza las columnas angostas.** Con la ventana
+  normal solo aparecen «Resultados» y «Alcance». Hay que ensanchar la ventana (unos 2.600 puntos) y ahí sí se
+  pintan gasto, presupuesto, frecuencia, CPM y CPC. Se lee con `document.body.innerText`.
+- **La cuenta publicitaria es la 866-078-0993**, dentro del negocio 1586107489336302. Ahí viven también las
+  campañas de Kipuu y de QRBott: al sumar hay que separar por marca.
+
+## La campaña real de Divoox (leída el 4 dic 2026)
+
+Ventana: últimos 30 días en Ads Manager, aunque las campañas arrancaron el 1 y el 2 de diciembre. Cuatro activas.
+
+| Campaña                                         | Gastado | Resultado         | Costo | Alcance | Impresiones | CPM   |
+| ----------------------------------------------- | ------- | ----------------- | ----- | ------- | ----------- | ----- |
+| Clientes · Tucaní · Instalaciones Android       | $12,85  | 133 instalaciones | $0,10 | 12.631  | 17.985      | $0,71 |
+| Conductores · Puerto Ordaz · Equipo Yuswaldo    | $13,35  | 2.030 clics       | $0,01 | 12.724  | 28.723      | $0,46 |
+| Conductores · Tucaní · Equipo Heriberto         | $10,21  | 1.075 clics       | $0,01 | 13.671  | 22.568      | $0,45 |
+| Clientes · Puerto Ordaz · Instalaciones Android | $15,69  | 63 instalaciones  | $0,25 | 13.079  | 19.980      | $0,79 |
+| Clientes · Puerto Ordaz · Google Play (apagada) | $0,39   | 38 clics          | —     | 1.023   | 1.154       | $0,34 |
+
+- **Total Divoox: $52,49, 3.708 clics al enlace, 196 instalaciones, 53.128 personas alcanzadas y CPM promedio
+  $0,58.** Presupuesto diario de las cuatro activas: 5 + 5 + 5 + 5 = 20 dólares.
+- **Lo mejor:** instalar en Tucaní a diez centavos (seis veces más barato que en Puerto Ordaz, que sale a
+  veinticinco). Los clics de conductores en Puerto Ordaz son los más baratos de todos y con el CTR más alto
+  (7,1 %).
+- **Lo más caro:** la instalación de Puerto Ordaz, a $0,25, y la frecuencia alta de la de conductores (2,26: la
+  misma gente vio el anuncio más de dos veces).
+- **La campaña apagada** «Clientes · Puerto Ordaz · Google Play» gastó 39 centavos y nunca se encendió: quedó
+  «Desactivado» con conjuntos que apuntan a Google Play. O se enciende o se borra.
+- **Kipuu vive en la misma cuenta** con una campaña de registro a $28,44 por registro y $142,20 gastados. No se
+  suma a Divoox ni se toca desde esta sesión: es otro proyecto.

@@ -2,6 +2,8 @@
 
 ## La fila (lo hago yo, sin esperar a Richard)
 
+- [ ] Decidir con Richard qué pasa con la campaña «Clientes · Puerto Ordaz · Google Play», que quedó desactivada con 39 centavos gastados y los conjuntos apuntando a Google Play: o se enciende o se borra.
+- [ ] Revisar el reparto de la campaña con los datos del 4 dic: instalar en Tucaní cuesta $0,10 y en Puerto Ordaz $0,25; los clics de conductores en Puerto Ordaz salen a $0,01.
 - [ ] Producir y programar el video 1 de Consejos Divoox («¿Por qué a veces no te toca tu moto de siempre?») para el 5 de diciembre a las 8:00 de Detroit en las cuatro redes: la cola del 4 al 7 de diciembre está vacía (docs/CONSEJOS-DIVOOX.md).
 
 ## Para otros puestos
@@ -17,7 +19,7 @@
 
 - ✅ MCP de Metricool conectado el 4 dic 2026 (OAuth, 9 herramientas): ya se pueden crear y programar publicaciones desde OpenCode sin entrar al navegador (docs/METRICOOL.md).
 
-- 👤 Conectar la cuenta publicitaria de Meta a Metricool (Ajustes → Conexiones → Meta Ads, con la cuenta de Facebook que administra la campaña de Divoox) → sin eso no se puede leer gasto, alcance pagado ni resultados de la campaña; el repaso diario de Facebook la lee sola en cuanto esté (docs/METRICAS-FACEBOOK.md).
+- ✅ Ads Manager ya se lee desde la sesión: el 4 dic Richard dio el permiso en su Chrome (Ver → Desarrollador → Permitir JavaScript desde eventos de Apple) y se leen gasto, CPM, CPC y resultados de la cuenta 866-078-0993 (docs/METRICAS-FACEBOOK.md). No hace falta conectar nada a Metricool ni pedir un token.
 
 - 👤 Campaña Meta de Divoox, piloto «Se acabó el regateo» (9:16 y 4:5, 21,1 s, 47 ¢): verlo en Entregas → Divoox → Videos de Divoox → «5 - Campana Meta clientes» y aprobarlo → con el mismo molde se hacen los otros tres (unos 47 ¢ cada uno; docs/CAMPANA.md).
 
