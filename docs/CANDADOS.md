@@ -27,6 +27,8 @@ pieza, la prueba se pone en rojo antes de que llegue a producción.
 
 | C-LICENCIA-1 | Solo entran fotos con licencia libre para uso comercial (CC BY, CC BY-SA, CC0, dominio público); NC/ND se rechazan | `compartido/licencias.ts` + `estacion/src/fotos.ts` | `pruebas/licencias.test.ts` |
 
+| C-CAMPANA-1 | Los anuncios de Divoox apuntan **directo a Google Play**; nunca a una página web con varias opciones (se necesitaban 2 o 3 clics y el enlace ya no se puede cambiar con la campaña andando) | proceso de campañas (docs/METRICAS-FACEBOOK.md) | revisión al crear cada campaña y su enlace final |
+
 | C-IMAGEN-1 | Solo corre el modelo de imagen permitido (~$0.03) y nada por encima de $0.05, ni como respaldo | `compartido/modelos.ts` (`asegurarModeloImagen`) + `estacion/src/imagenes.ts` | `pruebas/modelos.test.ts` |
 
 ## Fallos encontrados y cómo se arreglaron

@@ -86,6 +86,31 @@ publicado y lo programado, marcar si hay un día en blanco y avisar si Meta Ads 
   205 impresiones.** Es una métrica de página que cuenta otra cosa. No se usa para presumir resultados; para
   eso están las impresiones y el alcance por publicación.
 
+## Lo que se hizo el 4 dic 2026 por orden de Richard
+
+**Kipuu quedó apagada.** La campaña «Kipuu · Prueba de mercado · Registro» seguía **encendida** a nivel de
+campaña (sus conjuntos estaban desactivados, por eso no entregaba). Se apagó desde Ads Manager y se comprobó
+en el mismo panel: las cuatro de Divoox siguen en «Activa» y las dos de Kipuu quedaron en «false». En el
+corte del día (4 dic) no aparece ningún gasto de Kipuu. Total histórico de esa campaña: $142,20 por 5 registros.
+
+**La campaña apagada de Puerto Ordaz no se borró** (está desactivada y no gasta). El motivo por el que se
+abandonó, contado por Richard: el anuncio mandaba a una página web donde había que elegir entre tres
+aplicaciones, así que hacían falta dos o tres clics para llegar a Google Play; la campaña ya estaba activa y
+Google no deja cambiar el enlace de un anuncio en circulación, así que se apagó y se creó otra. Queda como
+**C-CAMPANA-1** en docs/CANDADOS.md: el enlace final tiene que ir directo a la ficha de Google Play.
+
+## El corte del 4 de diciembre (día en curso)
+
+| Campaña                               | Resultado hoy   | Alcance hoy |
+| ------------------------------------- | --------------- | ----------- |
+| Conductores · Tucaní · Heriberto      | 243 clics       | 3.499       |
+| Conductores · Puerto Ordaz · Yuswaldo | 278 clics       | 2.544       |
+| Clientes · Tucaní                     | 2 instalaciones | 1.573       |
+| Clientes · Puerto Ordaz               | 1 instalación   | 1.114       |
+
+Lectura: los conductores siguen entrando a un centavo el clic. Las instalaciones van lentas hoy (2 y 1) porque
+el presupuesto de esas dos es de cinco dólares diarios y el día apenas empezaba a media tarde.
+
 ## Cómo se entra a Ads Manager (4 dic 2026)
 
 El permiso que hace todo esto posible está en el Chrome de Richard, se dio una vez y queda:
