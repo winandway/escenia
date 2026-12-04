@@ -26,7 +26,7 @@ cosas con Caprichoso TV y con la otra marca; a las dos marcas les sacaremos prov
 3. **Ojo:** agregar o cambiar esta configuración reinicia la app. Se hace con Richard presente, no en medio de una
    publicación.
 
-Estado al 4 dic 2026: agregado, **necesita autenticación**. El intento de permiso se cortó por el reinicio de la app.
+Estado al 4 dic 2026: **conectado** (OAuth, 9 herramientas). La publicación del 4 dic a las 11:00 se comprobó con `getScheduledPosts`: Facebook, Instagram Reel, TikTok y YouTube Short, todas en PENDING y con `autoPublish` encendido.
 
 ## Posts de YouTube (beta de Metricool)
 

@@ -11,7 +11,7 @@
 
 ## 👤 Esperando por Richard
 
-- 👤 Token de la API de Metricool (Ajustes de cuenta → API) y confirmar que el plan es Advanced o Custom: con eso el video diario de Caprichoso TV se programa solo en las cuatro redes a las 9:00 de Detroit; sin eso, la publicación sigue siendo manual (docs/AUDITORIA-CAPRICHOSO.md, sección 9).
+- ✅ MCP de Metricool conectado el 4 dic 2026 (OAuth, 9 herramientas): ya se pueden crear y programar publicaciones desde OpenCode sin entrar al navegador (docs/METRICOOL.md).
 
 - 👤 Campaña Meta de Divoox, piloto «Se acabó el regateo» (9:16 y 4:5, 21,1 s, 47 ¢): verlo en Entregas → Divoox → Videos de Divoox → «5 - Campana Meta clientes» y aprobarlo → con el mismo molde se hacen los otros tres (unos 47 ¢ cada uno; docs/CAMPANA.md).
 
