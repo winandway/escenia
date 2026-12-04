@@ -63,3 +63,19 @@ La pantalla que guardó Richard: **«Acceso anticipado: publica Posts de YouTube
 - Material: `publicidad/caprichoso/feliz-navidad/`.
 - Entrega: `~/Documents/Entregas/Motor-Escenia/Caprichoso TV/2026-12-04 Feliz Navidad/`.
 - Textos por red: `Textos-por-red.md` en la misma carpeta.
+
+## La publicación del 4 de diciembre (hecha)
+
+- La sesión se abrió en el navegador de la app (no en el Chrome de Richard). Una vez abierta, el editor de Metricool funciona igual.
+- El video se subió por la casilla de archivo del editor. La herramienta del navegador no acepta archivos de más de 5 MiB, así que se subió la copia de **720p (4,6 MB)**; el maestro de 1080p (9,1 MB) quedó en la carpeta de trabajo y no se subió.
+- Quedó **una sola publicación** con las cuatro redes: Facebook, Instagram Reel, TikTok y YouTube Short, para el **4 dic a las 11:00 de Detroit**, con «Auto publicar» encendido.
+- El 9:00 se perdió por el tiempo que tomó abrir la sesión y subir el video. La siguiente vez se hace la noche anterior.
+- YouTube: título «La canción de Navidad que se escribió casi de broma | José Feliciano», Short, audiencia «No, no es un vídeo creado para niños», categoría Música, público, notificar a suscriptores.
+- Texto usado: el de Facebook/Instagram, con los hashtags de las cuatro redes. Los textos por red quedaron en Textos-por-red.md.
+
+### Truco para subir un archivo desde la herramienta del navegador
+
+1. Abrir el editor y pulsar el botón de añadir imagen o video; elegir «Add video».
+2. Aparece un input de tipo file oculto. Ponerle un aria-label y display:block !important, sin moverlo de su sitio.
+3. Tomar la instantánea: aparece como un botón «SUBIR VIDEO…». Usar files.upload con ese ref.
+4. No hacer clic fuera de la ventana del editor: se cierra y se pierde lo armado. La fecha se cambia y se cierra con el mismo botón de la fecha, no con un clic en el fondo.

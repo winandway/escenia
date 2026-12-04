@@ -27,8 +27,8 @@ Costo esperado: unos 7 centavos de voz por video.
 
 ## Temas ya hechos (no repetir)
 
-| Fecha de salida | Tema                                                                                                                                                                  | Archivo                              |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| 2 dic 2026 9:00 | «DtMF» de Bad Bunny le quitó a «Despacito» el récord de semanas en el número uno latino                                                                               | publicidad/caprichoso/dtmf/          |
-| 3 dic 2026 9:00 | Celia Cruz: el «¡Azúcar!» nació de un mesero en Miami y terminó en la moneda de 25 centavos de EE. UU. (2024)                                                         | publicidad/caprichoso/celia-azucar/  |
-| 4 dic 2026 9:00 | «Feliz Navidad» de José Feliciano: se escribió en minutos, casi de broma y en verano; en 2026 entró al Registro Nacional de Grabaciones de la Biblioteca del Congreso | publicidad/caprichoso/feliz-navidad/ |
+| Fecha de salida  | Tema                                                                                                                                                                  | Archivo                              |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| 2 dic 2026 9:00  | «DtMF» de Bad Bunny le quitó a «Despacito» el récord de semanas en el número uno latino                                                                               | publicidad/caprichoso/dtmf/          |
+| 3 dic 2026 9:00  | Celia Cruz: el «¡Azúcar!» nació de un mesero en Miami y terminó en la moneda de 25 centavos de EE. UU. (2024)                                                         | publicidad/caprichoso/celia-azucar/  |
+| 4 dic 2026 11:00 | «Feliz Navidad» de José Feliciano: se escribió en minutos, casi de broma y en verano; en 2026 entró al Registro Nacional de Grabaciones de la Biblioteca del Congreso | publicidad/caprichoso/feliz-navidad/ |
