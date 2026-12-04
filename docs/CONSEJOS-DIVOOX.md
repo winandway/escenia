@@ -1,0 +1,153 @@
+# Consejos Divoox: un video al día
+
+Plan del 4 de diciembre de 2026, pedido por Richard. Serie diaria para la marca **Divoox** en Metricool, a las 8:00
+de Detroit (9:00 de Venezuela), en Facebook, Instagram Reel, TikTok y YouTube Short. El objetivo no es vender: es dar
+un consejo útil, entretener y hacer marca, para que la gente siga el canal y use mejor la app.
+
+## La idea
+
+- **Nombre:** Consejos Divoox.
+- **Frase de cierre:** «Consejos Divoox. Síguenos para más».
+- **Tono:** un pana que te explica, sin regaños y sin sonar a anuncio. Historias de dos personajes fijos, Juan y
+  Camila, que viven situaciones del día a día.
+- **Duración:** 35 a 45 segundos, vertical 1080x1920.
+- **Frecuencia:** un video todos los días, a las 8:00 de Detroit.
+- **Voz:** la venezolana de hombre (Daniel, caraqueño, cálida), la misma todos los días.
+- **Personajes:** Juan y Camila, los mismos de los comerciales (publicidad/divoox/juan/juan.png y
+  publicidad/divoox/camila/camila.png), con su nombre en pantalla.
+- **Marca:** negro, rojo y blanco de Divoox, el logo, y las pantallas reales de la app.
+- **Música:** la pista neutral del motor, bajita (10 %), sin tapar la voz.
+
+## La estructura de cada video
+
+| Segundo | Qué pasa                                                                        |
+| ------- | ------------------------------------------------------------------------------- |
+| 0 a 3   | El gancho: una pregunta o un error. «Juan siempre le pide la carrera a Camila…» |
+| 3 a 20  | La historia: Juan y Camila, 3 o 4 imágenes, la pantalla real de la app.         |
+| 20 a 30 | La explicación: por qué pasa, cómo funciona la app.                             |
+| 30 a 38 | El consejo: 2 o 3 recomendaciones concretas.                                    |
+| 38 a 42 | El cierre: «Consejos Divoox. Síguenos para más».                                |
+
+## Los cinco pilares
+
+1. **Seguridad** (casco, luces, lluvia, frenos, cansancio, documentos).
+2. **Trato y respeto** (al motorizado, al restaurante, al cliente, a la persona que atiende).
+3. **Cómo funciona la app** (el más cercano, el preferido, el mapa, el código, el soporte).
+4. **Dinero y cuidado de la cuenta** (cancelar y el saldo deudor, las cuentas claras, no prestar la cuenta).
+5. **Trabajo flexible** (desde la casa o la comunidad, el descanso, la familia).
+
+## 30 ideas concretas
+
+| #   | Pilar     | Gancho                                                                     | Consejo                                                                                              |
+| --- | --------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| 1   | App       | Juan siempre le pide la carrera a Camila, pero un día ella estaba ocupada. | La app busca al más cercano; no es un rechazo, es eficiencia. Si tu moto de siempre no toma, espera. |
+| 2   | Dinero    | Cancelaste después de que el motorizado aceptó. ¿Qué pasa?                 | Se te puede convertir en saldo deudor en la app. Cancela solo si es necesario.                       |
+| 3   | Seguridad | Juan va a la tienda a tres cuadras y no se pone el casco.                  | El accidente no pregunta la distancia. Casco siempre.                                                |
+| 4   | Trato     | Juan llegó al restaurante gritando por la comida.                          | El restaurante no es tu enemigo: te prepara el pedido. Trátalo bien.                                 |
+| 5   | Trabajo   | Camila está en su casa con la familia y suena el teléfono.                 | Puedes trabajar desde tu comunidad: cuando pite, sales; si no, sigues con tu vida.                   |
+| 6   | App       | Juan marca a Camila como su motorizada preferida.                          | Si ella está libre, le llega primero; si está ocupada, la app busca otra.                            |
+| 7   | App       | La dirección que pusiste no era la exacta.                                 | Marca el punto exacto en el mapa; una dirección mal puesta cuesta tiempo y enfría la comida.         |
+| 8   | Seguridad | Camila sale de noche y su luz trasera no prende.                           | Revisa luces y lleva chaleco reflectante. Que te vean es parte de tu seguridad.                      |
+| 9   | Trato     | El cliente apuró a Juan por WhatsApp.                                      | El motorizado no es un robot: tiene tráfico, descansos y familia. Un mensaje amable ayuda.           |
+| 10  | Seguridad | En Guayana llueve y la calle se pone lisa.                                 | Baja la velocidad, frena antes y evita las calles inundadas.                                         |
+| 11  | App       | La app te dio un tiempo de espera y llegó distinto.                        | El tiempo es una estimación; el tráfico cambia. Mira el mapa y no canceles por unos minutos.         |
+| 12  | Trato     | Camila recibió una estrella por el tráfico.                                | Califica el servicio, no el tráfico. Una estrella injusta afecta a una persona.                      |
+| 13  | Seguridad | El pasajero de Camila no traía casco.                                      | Lleva un casco de repuesto; protege al pasajero y a ti.                                              |
+| 14  | App       | Un cliente le pidió a Juan ir por una calle que no era la ruta.            | El mapa no miente: la ruta está calculada por distancia y seguridad.                                 |
+| 15  | Trato     | Camila pidió comida a las 11:59 de la noche.                               | Pide con tiempo: la comida llega caliente y el motorizado no va con prisa.                           |
+| 16  | Dinero    | Juan prestó su cuenta a un amigo.                                          | No compartas tu cuenta: tus ganancias y tu historial son tuyos.                                      |
+| 17  | Seguridad | La moto de Juan chillaba y él seguía.                                      | Mantenimiento cada semana: frenos, llantas, cadena.                                                  |
+| 18  | App       | El cliente no encontraba al motorizado.                                    | Comparte el código de seguridad y revisa la placa; el viaje es tuyo.                                 |
+| 19  | Trato     | El cliente canceló cuando Juan ya iba en camino.                           | Cancelar a última hora afecta al motorizado y al restaurante. Si puedes, espera.                     |
+| 20  | Trabajo   | Camila trabajó doce horas seguidas.                                        | El cansancio también causa accidentes. Descansa.                                                     |
+| 21  | App       | Un cliente nuevo no sabía cómo pedir una moto.                             | Desliza, elige el punto y confirma. La app te dice el precio antes de pedir.                         |
+| 22  | Trato     | Un cliente mayor necesitaba ayuda para subir.                              | Ayudarlo es parte del servicio; trata a cada pasajero como te gustaría que trataran a tu familia.    |
+| 23  | Seguridad | A Juan lo paró la policía y no tenía los papeles.                          | Licencia, seguro y registro al día.                                                                  |
+| 24  | App       | La app le ofreció la carrera a otro y Juan se molestó.                     | La oferta va al que está más cerca y libre. La próxima puede ser tuya.                               |
+| 25  | Dinero    | El motorizado no aparta para el mantenimiento.                             | Aparta una parte de cada día: las llantas y el aceite se pagan solos.                                |
+| 26  | Trato     | El restaurante se equivocó con el pedido.                                  | Habla con el restaurante y con soporte, no con el cliente. Resolver es mejor que culpar.             |
+| 27  | App       | El cliente puso mal el número de teléfono.                                 | Revisa tus datos: el motorizado necesita contactarte.                                                |
+| 28  | Trabajo   | Juan quería trabajar y estar con su familia.                               | La app te deja elegir cuándo conectarte; no tienes que estar todo el día.                            |
+| 29  | Seguridad | Camila contestó un mensaje mientras manejaba.                              | El teléfono va en el soporte y se contesta estacionado.                                              |
+| 30  | Dinero    | El cliente no sabía que cancelar tiene consecuencias.                      | Si cancelas después de aceptar, puede quedar saldo deudor. Úsalo solo cuando de verdad no puedas.    |
+
+## Los primeros siete días
+
+| Día    | Tema                                                    | Por qué primero                                         |
+| ------ | ------------------------------------------------------- | ------------------------------------------------------- |
+| 5 dic  | ¿Por qué no te toca tu moto de siempre? (Juan y Camila) | Presenta a los personajes y explica la app sin regañar. |
+| 6 dic  | Cancelar y el saldo deudor                              | Es el consejo que Richard marcó como más importante.    |
+| 7 dic  | El casco, hasta para la vuelta de la esquina            | Seguridad, el pilar más compartido.                     |
+| 8 dic  | El restaurante no es tu enemigo                         | Trato, cambia la relación con los aliados.              |
+| 9 dic  | Trabaja desde tu comunidad                              | Enseña la flexibilidad de la app.                       |
+| 10 dic | El motorizado preferido                                 | Función que mucha gente no conoce.                      |
+| 11 dic | La dirección exacta                                     | Problema diario y fácil de corregir.                    |
+
+## Títulos distintos por red (SEO)
+
+Hoy la publicación salió con el mismo texto en las cuatro redes. Desde esta serie van **cuatro publicaciones
+separadas**, una por red, a la misma hora, cada una con su título y su texto. La idea:
+
+| Red           | Cómo se escribe el título                                           | Ejemplo para el video 1                                                  |
+| ------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| YouTube Short | Pregunta que la gente busca, con «Consejos Divoox»                  | ¿Por qué a veces no te toca tu moto de siempre? — Consejos Divoox        |
+| TikTok        | Gancho de curiosidad, en primera persona, sin palabras clave de más | No es que te rechacen 🛵 esto es lo que hace la app                      |
+| Instagram     | Lista o beneficio que se guarda                                     | 3 cosas que pasan cuando pides una moto y no te toca la de siempre       |
+| Facebook      | Pregunta a la comunidad                                             | ¿Te ha pasado que tu motorizado de siempre no llega? Esto es lo que pasa |
+
+Para el video 2 (saldo deudor):
+
+- YouTube: «Qué pasa si cancelas un viaje en Divoox — Consejos Divoox».
+- TikTok: «No canceles después de que acepta 🛵».
+- Instagram: «Cancelar tiene consecuencias: el saldo deudor explicado».
+- Facebook: «¿Sabías que cancelar puede dejarte saldo deudor en la app?».
+
+## Cómo se produce
+
+- **Formato:** Explicador (voz + fotos + pantallas reales + títulos), el mismo que los videos diarios de Caprichoso.
+- **Voz:** venezolana de hombre (Daniel), 5 a 8 centavos por video.
+- **Fotos:** Juan y Camila recortados, pantallas reales de la app (publicidad/divoox/*/pantallas: oferta, mapa,
+  viaje, saldo, soporte, restaurantes, calificación) y fotos de la ciudad.
+- **Música:** la neutral del motor.
+- **Costo:** menos de 10 centavos por video.
+- **Tiempo:** 15 minutos de guion y 10 de máquina.
+- **Salida:** 1080x1920, menos de 10 MB para Metricool.
+
+## La publicación
+
+- **Hora:** 8:00 de Detroit (9:00 de Venezuela), todos los días.
+- **Redes:** Facebook, Instagram Reel, TikTok y YouTube Short.
+- **Títulos distintos:** cuatro publicaciones, una por red, con su texto y sus hashtags.
+- **Quién lo hace:** el MCP de Metricool, que ya está conectado. El video se sube una vez y las cuatro publicaciones
+  usan el mismo archivo.
+- **Lo único manual:** subir el video a Metricool la primera vez. Después se monta una URL temporal para que el MCP
+  lo tome solo.
+
+## El primer video
+
+**Tema:** «¿Por qué a veces no te toca tu moto de siempre?».
+
+**Guion (unos 38 segundos):**
+
+1. Juan siempre le pide la carrera a Camila. Camila es su motorizada de confianza.
+2. Pero un día Camila estaba ocupada y no pudo tomar el viaje.
+3. Juan pensó que se había quedado sin carrera. Pero la app ya estaba buscando.
+4. En menos de un minuto, otro motorizado que estaba más cerca llegó por él.
+5. Eso no es que Camila te rechace. Es la app funcionando: el viaje se le asigna al que esté más cerca.
+6. Así llegas más rápido y el motorizado no tiene que cruzar media ciudad.
+7. Consejo: si tu moto de siempre no toma la carrera, no canceles. Espera: la app ya está buscando.
+8. Consejos Divoox. Síguenos para más.
+
+**Momentos:** Juan y Camila juntos (presentación), Camila ocupada, la oferta en la app, el mapa con la moto en
+camino, el título «No es un rechazo», la explicación «el más cercano», el consejo «no canceles» y el cierre.
+
+## Los Posts de YouTube (beta)
+
+Además del video diario, dos veces por semana se puede publicar un **Post de YouTube** (texto con 3 a 5 imágenes o
+carrusel) con el mismo consejo, para que aparezca en el feed de Shorts y lleve al canal. Se arma con los cuadros del
+video y una pregunta. Se programa desde el planificador de Metricool, que ya tiene la beta.
+
+## Para arrancar
+
+No hace falta nada de Richard. El primer video se puede armar hoy y sale mañana 5 de diciembre a las 8:00. El plan
+completo queda en este documento y la cola de temas ya está lista.
