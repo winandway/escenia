@@ -15,6 +15,7 @@
 - Temas propuestos y sus fuentes: [docs/TEMAS-PROPUESTOS.md](docs/TEMAS-PROPUESTOS.md).
 - Estrategia de temas (dónde el clic es más caro): [docs/ESTRATEGIA-TEMAS.md](docs/ESTRATEGIA-TEMAS.md).
 - Noticias de Losupe para los videos cortos (el prompt para la sesión de Losupe): [docs/NOTICIAS-LOSUPE.md](docs/NOTICIAS-LOSUPE.md).
+- **Lanzamiento Divoox con 22 motorizados** (roadmap de hoy, campaña gradual y la pantalla del dashboard): [docs/LANZAMIENTO-DIVOOX.md](docs/LANZAMIENTO-DIVOOX.md).
 - **Consejos Divoox** (serie diaria de consejos para la marca Divoox, a las 8:00 de Detroit, cuatro redes con títulos distintos): [docs/CONSEJOS-DIVOOX.md](docs/CONSEJOS-DIVOOX.md).
 - **Metricool** (plan, MCP oficial, API y los Posts de YouTube en beta para las dos marcas): [docs/METRICOOL.md](docs/METRICOOL.md).
 - **Métricas de Facebook de Divoox** (qué se lee, qué falta y el repaso diario de las 9:00): [docs/METRICAS-FACEBOOK.md](docs/METRICAS-FACEBOOK.md).
