@@ -1,5 +1,9 @@
 # Avatar parlante de Richard — plan
 
+> **5 dic 2026:** FlashTalk ya no existe (fal.ai lo retiró el 4 dic) y el paso de presentadores del
+> Explicador quedó apuntando a **OmniHuman 1.5** (mueve boca, manos y cuerpo; 0,16 $/s). Ver C-AVATAR-CUERPO
+> en docs/CANDADOS.md.
+
 > **Estado: EN PAUSA desde el 29 sep 2026.** Richard pidió guardarlo y hacer
 > otras cosas antes. No se genera ni se gasta nada hasta que él diga que se
 > retoma. Al retomarlo, volver a leer los precios en fal.ai.

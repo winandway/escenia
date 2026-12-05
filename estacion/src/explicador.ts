@@ -185,9 +185,9 @@ async function vozConversacion(
 }
 
 /**
- * Los presentadores hablando: cada línea con su clip (FlashTalk sobre verde, 2 ¢/s), mejorado a 1080p
- * (0,72 ¢/s) y sin fondo. Se paga una sola vez por línea: si el clip ya está, se salta. Quien escucha usa su
- * primer cuadro quieto, así no cambia de tamaño al pasar de hablar a escuchar.
+ * Los presentadores hablando: cada línea con su clip (OmniHuman 1.5 sobre verde, 16 ¢/s, mueve boca y manos),
+ * mejorado a 1080p (0,72 ¢/s) y sin fondo. Se paga una sola vez por línea: si el clip ya está, se salta. Quien
+ * escucha usa su primer cuadro quieto, así no cambia de tamaño al pasar de hablar a escuchar.
  */
 async function pasoPresentadores(plan: PlanExplicador, carpetaPlan: string, trabajo: string): Promise<void> {
   const sharp = (await import("sharp")).default;
@@ -237,7 +237,9 @@ async function pasoPresentadores(plan: PlanExplicador, carpetaPlan: string, trab
       const r = await generarAvatar({
         imagen: verdes[quien] as string,
         audio,
-        modelo: "fal-ai/flashtalk",
+        // OmniHuman 1.5: boca, manos y cuerpo (C-AVATAR-CUERPO). FlashTalk, que era el de antes, lo
+        // retiró fal.ai el 4 dic 2026 y devolvía «endpoint deprecated».
+        modelo: "fal-ai/bytedance/omnihuman/v1.5",
         salida: crudo,
       });
       costo += r.costoUsd;
