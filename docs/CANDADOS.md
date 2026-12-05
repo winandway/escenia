@@ -2631,3 +2631,16 @@ pruebas/podcast-estudio.test.tsx pruebas/podcast-avatares.test.ts`. Comprobado e
 - **Cómo comprobar:** en `plan-*.json` los momentos `foto` apuntan solo a `fotos/puerto-ordaz-*.jpg` (o al material
   del cliente); ninguna ruta de Pexels ni de banco de imágenes.
 - **Qué NO tocar:** no reemplazar las fotos del cliente por bancos de imágenes «parecidas».
+
+## C-AVATAR-CUERPO — El avatar se genera con OmniHuman y mueve boca, manos y cuerpo (5 dic 2026)
+
+- **Qué se rompía:** el paso de presentadores del Explicador pedía los clips a `fal-ai/flashtalk`, que fal.ai
+  retiró el 4 dic 2026; la generación moría con «This endpoint is deprecated» y los avatares se quedaban quietos.
+- **Causa real:** el modelo estaba escrito a mano en `estacion/src/explicador.ts` y nadie lo revisó cuando el
+  proveedor lo dio de baja.
+- **Qué se hizo:** el paso pide OmniHuman 1.5 (`fal-ai/bytedance/omnihuman/v1.5`, 0,16 $/s), que es el modelo de
+  cuerpo entero de la casa: mueve boca, manos y cuerpo. Sigue pasando por los candados de
+  `compartido/modelos.ts` (`asegurarModeloAvatar`) y por el tope de 40 segundos.
+- **Cómo comprobar:** al correr `--paso presentadores`, el registro dice `avatar con fal-ai/bytedance/omnihuman/v1.5`
+  y cada línea deja su `linea-N.webm` con la figura moviéndose.
+- **Qué NO tocar:** no volver a poner FlashTalk (ya no existe) ni un modelo fuera de `AVATARES_PERMITIDOS`.
