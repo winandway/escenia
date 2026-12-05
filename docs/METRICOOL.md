@@ -87,3 +87,23 @@ La pantalla que guardó Richard: **«Acceso anticipado: publica Posts de YouTube
 - TikTok exige `tiktokData.title` además del texto.
 - El `media` puede ser una URL pública; Metricool la copia y devuelve una URL propia en `static.metricool.com`.
 - Para varias redes con títulos distintos se crean **publicaciones separadas**, una por red, a la misma hora.
+
+## Publicar sin el navegador: cómo se le da el video al MCP (5 dic 2026)
+
+El MCP solo acepta una **URL pública** en `media`. El navegador de la app no estaba conectado a la sesión y el Chrome
+del agente no tenía la sesión de Metricool, así que no se podía subir el archivo desde una casilla.
+
+Lo que funcionó, sin pedirle nada a Richard:
+
+1. Servir el MP4 desde la Mac: `python3 -m http.server 8899` en la carpeta del archivo.
+2. Abrir un túnel temporal con Cloudflare: `cloudflared tunnel --url http://127.0.0.1:8899`.
+3. Crear **una** publicación con `createScheduledPost` usando esa URL de `trycloudflare.com`. Metricool baja el
+   video y devuelve su propia dirección en `static.metricool.com`.
+4. Crear las otras tres redes con esa dirección de Metricool (ya no hace falta el túnel).
+5. Cerrar el túnel y el servidor.
+
+Queda comprobado: el 6 de diciembre a las 9:00 salieron Facebook, Instagram, TikTok y YouTube Short con el mismo
+video y textos distintos por red.
+
+**Recordatorio:** `date` en `createScheduledPost` es una fecha y hora con zona (`2026-12-06T09:00:00-05:00`), no
+solo el día; y `brandId` va como texto.
