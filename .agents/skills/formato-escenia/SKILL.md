@@ -15,6 +15,28 @@ cada corte. Esto es lo que hay que cumplir en cada video. El detalle técnico
 está en `docs/RITMO.md` y los candados en `docs/CANDADOS.md` (C-RITMO-1,
 C-VOZ-6, C-SONIDOS-1, C-IMAGEN-6, C-ENTREGA-2).
 
+## Antes de empezar: ¿qué formato?
+
+Los formatos tienen nombre (`docs/FORMATOS.md`): **Documental**, **Cómic**,
+**Neón**, y a cualquiera se le suma **Presentador** (Richard grabado, encima de
+los gráficos; `docs/PRESENTADOR.md`). Si Richard no dijo cuál quiere, se le
+pregunta por el nombre antes de hacer el video.
+
+## Tres estilos, las mismas reglas
+
+Desde el 5 de octubre de 2026 cada temática tiene su estilo (`docs/ESTILOS.md`):
+
+- **Clásico** (biografías): fotos y clips a pantalla llena. Es el de Prince Royce.
+- **Ilustrado** (tecnología y noticias de IA): las personas salen dibujadas,
+  recortadas, sobre fondo de cómic, y los «dato» les caen encima como titulares.
+  El guion se escribe igual; después de mostrar a alguien van uno o dos «dato».
+- **Neón** (temática «Así funciona»): sin fotos ni clips; cada escena es un
+  `diagrama` cuyos objetos se encienden cuando la voz los nombra.
+
+Las reglas de abajo valen para los tres. En neón, «imagen nueva» quiere decir
+un objeto que se enciende. Al revisar un ilustrado, se compara cada dibujo con
+su foto; al revisar uno de neón, que cada objeto se encienda con su frase.
+
 ## Las diez reglas del formato
 
 1. **Ninguna imagen dura más de 5 segundos.** Meta: un cambio cada 3 o 4.
@@ -34,6 +56,15 @@ C-VOZ-6, C-SONIDOS-1, C-IMAGEN-6, C-ENTREGA-2).
    Sin pista del género, va el bombo y bajo. Nada de electrónica con melodía.
 9. **La foto con rótulo es de quien dice el rótulo**, comprobado por su fuente.
 10. **El final no queda en negro**: cierra con el canal y «SUSCRÍBETE».
+11. **La foto entra entera: nunca se le corta la cabeza a nadie** (C-FOTO-COMPLETA,
+    5 dic 2026). La foto se muestra completa (`objectFit: contain`) dentro de un
+    recuadro con su misma forma y el fondo es esa misma foto desenfocada; las
+    letras van arriba o debajo, nunca encima de una cara. Prohibido `cover` en
+    una foto con gente.
+12. **El lugar se muestra con las fotos reales del lugar** (C-FOTO-LUGAR): las
+    que entrega Richard, comprobadas. Nunca una foto de banco de imágenes que
+    «se parezca» a la ciudad o al negocio; si hace falta variedad, se repiten
+    las entregadas.
 
 ## Cómo se hace un video en este formato
 
@@ -115,7 +146,21 @@ Desde `estacion/`:
 `reintentar-remoto.ts`, el del **guion**. Armar un video de 6 minutos tarda
 unos 12; el comando se lanza en segundo plano.
 
-### 6. Entregar y contarlo
+### 6. Las miniaturas llamativas (una por pieza)
+
+Cada video sale con su **portada de impacto**: una horizontal para el largo y
+una vertical por cada Short (cara recortada, una cifra o palabra enorme y un
+remate en caja roja). La Estación las arma sola al terminar, con el texto que
+escribe el panel, y las sube; en el panel quedan al lado de cada título.
+
+Antes de avisar se miran todas: que la persona sea la del nombre, que el
+recorte no traiga letras ni logos, y que las tres líneas digan algo que esa
+pieza cuenta. Para corregir una: se edita `out/t<trabajo>/portadas.json` y se
+corre `npx tsx src/portadas.ts <trabajo> --guion <guion> --solo short-2`
+(desde `estacion/`); o se arma a mano con `src/portada.ts`. Receta, opciones y
+lo que dice YouTube en `docs/PORTADA.md`.
+
+### 7. Entregar y contarlo
 
 - El video queda en el panel, en la página del guion, para que Richard lo
   descargue. Él lo sube y lo programa.

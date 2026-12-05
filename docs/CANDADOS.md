@@ -31,6 +31,9 @@ pieza, la prueba se pone en rojo antes de que llegue a producción.
 
 | C-CAMPANA-1 | Los anuncios de Divoox apuntan **directo a Google Play**; nunca a una página web con varias opciones (se necesitaban 2 o 3 clics y el enlace ya no se puede cambiar con la campaña andando) | proceso de campañas (docs/METRICAS-FACEBOOK.md) | revisión al crear cada campaña y su enlace final |
 
+| C-FOTO-COMPLETA | La foto entra entera (nunca se corta la cabeza de nadie) y su recuadro tiene la forma real del archivo | `estacion/src/explicador.ts` + `Explicador.tsx` (`completa`, `aspecto`) | `pruebas/explicador.test.ts` |
+| C-FOTO-LUGAR | El lugar del video se muestra solo con las fotos reales que entrega Richard, nunca con bancos de imágenes | planes de video (`plan-*.json`) | revisión del plan antes de armar |
+
 | C-IMAGEN-1 | Solo corre el modelo de imagen permitido (~$0.03) y nada por encima de $0.05, ni como respaldo | `compartido/modelos.ts` (`asegurarModeloImagen`) + `estacion/src/imagenes.ts` | `pruebas/modelos.test.ts` |
 
 ## Fallos encontrados y cómo se arreglaron
@@ -2596,3 +2599,35 @@ pruebas/podcast-estudio.test.tsx pruebas/podcast-avatares.test.ts`. Comprobado e
   `explicador.ts` anterior.
 - **Cómo comprobar:** después de armar, la duración del MP4 (ffprobe) es la que imprime el paso.
 - **Qué NO tocar:** no volver a comparar contra `props-*.json` para decidir el reuso.
+
+## C-FOTO-COMPLETA — La foto entra ENTERA y nunca se corta la cabeza de nadie (5 dic 2026)
+
+- **Qué se rompía:** en los videos con presentadores, las fotos se metían en un recuadro con `objectFit: cover`,
+  así que se recortaban por los lados y la gente salía descabezada. Richard lo volvió a ver en el lanzamiento de
+  Divoox: «siempre les mocho la cabeza, eso no lo hagas más».
+- **Causa real:** el momento `foto` llenaba el cuadro con la imagen estirada a la zona libre (`cover`), sin mirar
+  la forma real del archivo; y el recuadro tenía una altura fija, así que una foto vertical quedaba recortada.
+- **Qué se hizo:** nuevo modo `completa: true` en el momento `foto` (C-FOTO-COMPLETA). La foto se dibuja con
+  `objectFit: contain` (entera), el fondo del recuadro es la MISMA foto desenfocada, y el recuadro toma la forma
+  real del archivo (`aspecto`, leído con sharp al armar las propiedades), con un tope de alto para no invadir a los
+  presentadores. El título va debajo del recuadro y el rótulo del lugar dentro, con su letra encogida si el recuadro
+  es angosto. Campos nuevos del plan: `completa`, `presentadores_alto` y `subtitulos_abajo`.
+- **Prueba:** `pruebas/explicador.test.ts`, bloque «foto completa (C-FOTO-COMPLETA)»: un momento `foto` con
+  `completa` guarda `aspecto` y las propiedades no traen recorte; sin `completa` no cambia nada. Comprobada en
+  ROJO cambiando `m.completa)` por `m.completaRoto)` en la plantilla: 1 de 18 falla y con el archivo bueno
+  vuelven a pasar las 18 (5 dic 2026).
+- **Cómo comprobar:** en los cuadros del video, toda foto con gente se ve entera (cabeza, pies y manos dentro) y su
+  recuadro tiene la misma proporción que el archivo.
+- **Qué NO tocar:** no volver a `cover` en un momento con `completa`; no quitar el `aspecto`.
+
+## C-FOTO-LUGAR — Solo fotos reales del lugar que Richard entrega (5 dic 2026)
+
+- **Qué se rompía:** para ambientar un video se buscaban fotos genéricas de internet (una ciudad cualquiera, una
+  moto de banco de imágenes) y el video quedaba con un lugar que no era el del negocio.
+- **Causa real:** el material de ambiente se tomaba de bancos de fotos en vez del material comprobado del cliente.
+- **Qué se hizo:** el material de lugar es SIEMPRE el que Richard entrega (en Divoox, las tres fotos reales de
+  Puerto Ordaz / Ciudad Guayana: `puerto-ordaz-1/2/3.jpg`). No se pone ninguna foto de internet para representar el
+  lugar, y si el video necesita más variedad se repiten las entregadas antes que inventar un lugar.
+- **Cómo comprobar:** en `plan-*.json` los momentos `foto` apuntan solo a `fotos/puerto-ordaz-*.jpg` (o al material
+  del cliente); ninguna ruta de Pexels ni de banco de imágenes.
+- **Qué NO tocar:** no reemplazar las fotos del cliente por bancos de imágenes «parecidas».

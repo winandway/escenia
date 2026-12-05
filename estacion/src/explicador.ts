@@ -12,6 +12,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import sharp from "sharp";
 import { generarVoz } from "./voz";
 import {
   crudoAlDia,
@@ -306,6 +307,11 @@ async function propsDe(
   const momentos = momentosConHora(plan, voz.palabras, duracionMs);
   for (const [i, m] of plan.momentos.entries()) {
     const destino = momentos[i];
+    if (destino && m.tipo === "foto" && m.imagen && m.completa) {
+      // La forma real de la foto: así el recuadro la abraza y no deja franjas desenfocadas de más.
+      const meta = await sharp(path.join(carpetaPlan, m.imagen)).metadata();
+      if (meta.width && meta.height) destino.aspecto = meta.width / meta.height;
+    }
     if (m.mapa && destino)
       destino.mapa = JSON.parse(
         await readFile(path.join(carpetaPlan, "mapa", `${m.mapa}.json`), "utf8"),
@@ -341,6 +347,8 @@ async function propsDe(
     palabras: voz.palabras,
     momentos,
     efectos,
+    presentadores_alto: plan.presentadores_alto,
+    subtitulos_abajo: plan.subtitulos_abajo,
     presentadores: plan.presentadores?.map((p, q) => ({
       imagen: existsSync(path.join(trabajo, "hablando", `quieto-${q}.png`))
         ? rel(path.join(trabajo, "hablando", `quieto-${q}.png`))

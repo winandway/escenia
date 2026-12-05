@@ -56,6 +56,15 @@ su foto; al revisar uno de neón, que cada objeto se encienda con su frase.
    Sin pista del género, va el bombo y bajo. Nada de electrónica con melodía.
 9. **La foto con rótulo es de quien dice el rótulo**, comprobado por su fuente.
 10. **El final no queda en negro**: cierra con el canal y «SUSCRÍBETE».
+11. **La foto entra entera: nunca se le corta la cabeza a nadie** (C-FOTO-COMPLETA,
+    5 dic 2026). La foto se muestra completa (`objectFit: contain`) dentro de un
+    recuadro con su misma forma y el fondo es esa misma foto desenfocada; las
+    letras van arriba o debajo, nunca encima de una cara. Prohibido `cover` en
+    una foto con gente.
+12. **El lugar se muestra con las fotos reales del lugar** (C-FOTO-LUGAR): las
+    que entrega Richard, comprobadas. Nunca una foto de banco de imágenes que
+    «se parezca» a la ciudad o al negocio; si hace falta variedad, se repiten
+    las entregadas.
 
 ## Cómo se hace un video en este formato
 

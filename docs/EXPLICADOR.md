@@ -24,19 +24,19 @@ npx tsx src/explicador.ts <plan.json> --paso armar      # los dos formatos, −1
 `cola_ms`, `formatos`, `partes` (la voz por partes) y `momentos`. Cada momento lleva su `frase` literal (como
 la dice la voz: las cifras en letras) y un `tipo`:
 
-| tipo                     | Qué se ve                                                                                                                                                                                   |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `foto`                   | Foto a pantalla llena que se mueve, con `titulo`, `rotulo` (pin rojo) y `credito`; `imagen2` la parte en dos.                                                                               |
-| `cifra`                  | Número que sube (`valor`, `decimales`, `sufijo`), `etiqueta` roja y `fuente` en chico.                                                                                                      |
-| `titulo`                 | Una idea en letras grandes (`*palabra*` en rojo), con imagen opcional en una tarjeta.                                                                                                       |
-| `suma`                   | Tarjetas que entran con su frase y un «+» entre ellas; `resultado` al final.                                                                                                                |
-| `telefono` / `telefonos` | Una o varias pantallas reales de la app en teléfonos, cada una con su etiqueta.                                                                                                             |
-| `mapa`                   | Mapa real (Natural Earth, dominio público) que se dibuja (`dibujar`), con país resaltado, punto con nombre, cifra o un signo que cambia («?» → «1.ª»). Los trazos salen de `mapa/hacer.py`. |
-| `proporcion`             | Diez íconos; los de moto se encienden («4 de cada 10»).                                                                                                                                     |
-| `pasos`                  | Círculo de pasos que se encienden con su frase.                                                                                                                                             |
-| `linea`                  | Línea de tiempo por etapas.                                                                                                                                                                 |
-| `barras`                 | Barras que suben con su frase (supuestos, con su aviso).                                                                                                                                    |
-| `cierre`                 | Logo, foto del producto, frase final y créditos de las fotos en `pie`.                                                                                                                      |
+| tipo                     | Qué se ve                                                                                                                                                                                                                                                            |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `foto`                   | Foto a pantalla llena que se mueve, con `titulo`, `rotulo` (pin rojo) y `credito`; `imagen2` la parte en dos. Con `completa: true` la foto entra ENTERA (C-FOTO-COMPLETA), en un recuadro con su forma real, sobre la misma foto desenfocada, y el título va debajo. |
+| `cifra`                  | Número que sube (`valor`, `decimales`, `sufijo`), `etiqueta` roja y `fuente` en chico.                                                                                                                                                                               |
+| `titulo`                 | Una idea en letras grandes (`*palabra*` en rojo), con imagen opcional en una tarjeta.                                                                                                                                                                                |
+| `suma`                   | Tarjetas que entran con su frase y un «+» entre ellas; `resultado` al final.                                                                                                                                                                                         |
+| `telefono` / `telefonos` | Una o varias pantallas reales de la app en teléfonos, cada una con su etiqueta.                                                                                                                                                                                      |
+| `mapa`                   | Mapa real (Natural Earth, dominio público) que se dibuja (`dibujar`), con país resaltado, punto con nombre, cifra o un signo que cambia («?» → «1.ª»). Los trazos salen de `mapa/hacer.py`.                                                                          |
+| `proporcion`             | Diez íconos; los de moto se encienden («4 de cada 10»).                                                                                                                                                                                                              |
+| `pasos`                  | Círculo de pasos que se encienden con su frase.                                                                                                                                                                                                                      |
+| `linea`                  | Línea de tiempo por etapas.                                                                                                                                                                                                                                          |
+| `barras`                 | Barras que suben con su frase (supuestos, con su aviso).                                                                                                                                                                                                             |
+| `cierre`                 | Logo, foto del producto, frase final y créditos de las fotos en `pie`.                                                                                                                                                                                               |
 
 Reglas: fotos reales con su crédito en pantalla (Wikimedia Commons con autor y licencia, o el material del propio
 cliente), mapas reales, cifras solo de la investigación con su fuente, y las pantallas de la app sin montos que
@@ -65,6 +65,13 @@ marcas de color (yuv420p, rango tv, BT.709).
   quien habla se ve un poco más cerca y quien escucha un poco atrás y más oscuro; respiran aunque estén quietos; su
   nombre aparece la primera vez que hablan. Lo presentado va al centro (horizontal) o arriba (vertical).
 - El clip hablando de cada uno (`video`, FlashTalk sobre verde y croma) se agrega cuando se aprueba el guion.
+- `presentadores_alto`: alto de los presentadores en el vertical (px sobre 1920; por defecto 900). `subtitulos_abajo`:
+  los subtítulos van al pie, sobre las piernas, y dejan libre la foto de arriba. La zona de lo presentado se calcula
+  entre los dos (C-EXPLICADOR-ZONA): las fotos y las pantallas del teléfono caben enteras y el presentador «medio»
+  asoma la cabeza justo debajo, sin taparlas.
+- **Fotos del lugar (C-FOTO-LUGAR):** el lugar del video se muestra solo con las fotos reales que entrega Richard;
+  nunca con bancos de imágenes que «se parezcan». En el lanzamiento de Divoox, las tres de Puerto Ordaz / Ciudad
+  Guayana.
 
 ### Planos, clips y subtítulos (2 dic 2026, v2 aprobada por Gerencia)
 

@@ -80,11 +80,14 @@ function Rotulo({
   acento,
   u,
   estilo,
+  escala = 1,
 }: {
   texto: string;
   acento: string;
   u: number;
   estilo?: React.CSSProperties;
+  /** Para que quepa en un recuadro angosto sin salirse (C-FOTO-COMPLETA). */
+  escala?: number;
 }) {
   return (
     <div
@@ -92,20 +95,20 @@ function Rotulo({
         position: "absolute",
         display: "flex",
         alignItems: "center",
-        gap: 12 * u,
+        gap: 12 * u * escala,
         background: acento,
         color: "#fff",
         fontWeight: 900,
-        fontSize: 40 * u,
+        fontSize: 40 * u * escala,
         letterSpacing: 1,
-        padding: `${12 * u}px ${30 * u}px ${12 * u}px ${22 * u}px`,
+        padding: `${12 * u * escala}px ${30 * u * escala}px ${12 * u * escala}px ${22 * u * escala}px`,
         borderRadius: 60 * u,
         boxShadow: "0 6px 18px rgba(0,0,0,.35)",
         whiteSpace: "nowrap",
         ...estilo,
       }}
     >
-      <svg viewBox="0 0 24 24" style={{ width: 36 * u, height: 36 * u }}>
+      <svg viewBox="0 0 24 24" style={{ width: 36 * u * escala, height: 36 * u * escala }}>
         <path
           fill="#fff"
           d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"
@@ -186,9 +189,10 @@ function Momento({ m, indice, props }: { m: MomentoExplicador; indice: number; p
   // Zona libre para el contenido: en vertical, arriba de los subtítulos; en horizontal, todo menos la franja de abajo.
   // Con presentadores, lo presentado va en el centro (horizontal) o arriba (vertical), detrás de ellos.
   const conGente = Boolean(props.presentadores?.length);
+  const altoGente = (props.presentadores_alto ?? 900) * u;
   const zona = vertical
     ? conGente
-      ? { top: 230 * u, bottom: height - 880 * u, lados: 50 * u }
+      ? { top: 190 * u, bottom: altoGente + 30 * u, lados: 44 * u }
       : { top: 230 * u, bottom: height - 1380 * u, lados: 60 * u }
     : conGente
       ? { top: 120 * u, bottom: 200 * u, lados: 470 * u }
@@ -209,6 +213,94 @@ function Momento({ m, indice, props }: { m: MomentoExplicador; indice: number; p
         <ConResalte texto={m.titulo} acento={acento} />
       </div>
     ) : null;
+
+  if (m.tipo === "foto" && m.imagen && m.completa) {
+    // C-FOTO-COMPLETA: la foto entra ENTERA (nunca se recorta a nadie); el fondo del recuadro es la misma foto
+    // desenfocada, y el título va arriba con sombra. El recuadro vive en la zona libre de los presentadores.
+    const p = interpolate(f, [0, Math.max(1, total)], [0, 1], { extrapolateRight: "clamp" });
+    // El recuadro tiene la misma forma que la foto y cabe entero arriba de los presentadores.
+    const anchoLibre = width - 2 * zona.lados;
+    const altoLibre = height - zona.top - zona.bottom - (m.titulo ? 230 * u : 30 * u);
+    const forma = m.aspecto ?? 1;
+    const altoTarjeta = Math.min(altoLibre, anchoLibre / forma);
+    const anchoTarjeta = altoTarjeta * forma;
+    return (
+      <AbsoluteFill
+        style={{
+          ...entrada(indice, f, width, height),
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 26 * u,
+          padding: `${zona.top}px ${zona.lados}px ${zona.bottom}px`,
+        }}
+      >
+        <div
+          style={{
+            position: "relative",
+            width: anchoTarjeta,
+            height: altoTarjeta,
+            flexShrink: 0,
+            overflow: "hidden",
+            borderRadius: 30 * u,
+            border: `${5 * u}px solid ${acento}`,
+            boxShadow: "0 20px 70px rgba(0,0,0,.6)",
+            background: "#120203",
+          }}
+        >
+          <AbsoluteFill style={{ filter: "blur(34px)", transform: "scale(1.25)", opacity: 0.5 }}>
+            <Img src={staticFile(m.imagen)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          </AbsoluteFill>
+          <AbsoluteFill style={{ background: "rgba(10,0,0,.35)" }} />
+          <AbsoluteFill
+            style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: 10 * u }}
+          >
+            <Img
+              src={staticFile(m.imagen)}
+              style={{
+                maxWidth: "100%",
+                maxHeight: "100%",
+                objectFit: "contain",
+                transform: `scale(${1 + 0.03 * p})`,
+              }}
+            />
+          </AbsoluteFill>
+          <AbsoluteFill
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.15) 34%, rgba(0,0,0,0) 55%, rgba(0,0,0,.35) 100%)",
+            }}
+          />
+          {m.rotulo ? (
+            <Rotulo
+              texto={m.rotulo}
+              acento={acento}
+              u={u}
+              escala={Math.min(1, (anchoTarjeta - 44 * u) / (450 * u))}
+              estilo={{ left: 22 * u, bottom: 22 * u }}
+            />
+          ) : null}
+        </div>
+        {m.titulo ? (
+          <div
+            style={{
+              flexShrink: 0,
+              width: "100%",
+              transform: `translateY(${interpolate(f, [3, 14], [26 * u, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}px)`,
+              opacity: interpolate(f, [3, 12], [0, 1], {
+                extrapolateLeft: "clamp",
+                extrapolateRight: "clamp",
+              }),
+            }}
+          >
+            {titulo({ fontSize: (vertical ? 70 : 64) * u, maxWidth: "100%" })}
+          </div>
+        ) : null}
+        {m.credito ? <Credito texto={m.credito} u={u} /> : null}
+      </AbsoluteFill>
+    );
+  }
 
   if (m.tipo === "foto" && m.imagen) {
     const dos = Boolean(m.imagen2);
@@ -475,7 +567,9 @@ function Momento({ m, indice, props }: { m: MomentoExplicador; indice: number; p
   }
 
   if (m.tipo === "telefono" && m.imagen) {
-    const altoTel = vertical ? 1060 * u : 820 * u;
+    // El teléfono nunca se sale de la zona libre (C-EXPLICADOR-ZONA): antes se cortaba arriba y abajo.
+    const libre = height - zona.top - zona.bottom;
+    const altoTel = Math.min(vertical ? 1060 : 820, (libre - (m.titulo ? 240 : 60)) / u) * u;
     const anchoTel = altoTel * 0.49;
     const s = spring({ frame: f, fps: FPS, config: { damping: 16 } });
     return (
@@ -624,6 +718,7 @@ function Momento({ m, indice, props }: { m: MomentoExplicador; indice: number; p
               fontWeight: 600,
               textAlign: "center",
               lineHeight: 1.35,
+              whiteSpace: "normal",
             }}
           >
             {m.pie}
@@ -1318,10 +1413,12 @@ function Subtitulos({
   palabras,
   desdeMs,
   conGente = false,
+  abajo = false,
 }: {
   palabras: PropsExplicador["palabras"];
   desdeMs: number;
   conGente?: boolean;
+  abajo?: boolean;
 }) {
   const f = useCurrentFrame();
   const { vertical, u, height } = useMedidas();
@@ -1339,7 +1436,7 @@ function Subtitulos({
         position: "absolute",
         left: (conGente && !vertical ? 470 : 40) * u,
         right: (conGente && !vertical ? 470 : 40) * u,
-        top: vertical ? (conGente ? 900 : 1440) * u : height - 160 * u,
+        top: vertical ? (abajo ? height - 320 * u : (conGente ? 900 : 1440) * u) : height - 160 * u,
         display: "flex",
         justifyContent: "center",
         flexWrap: "wrap",
@@ -1353,7 +1450,7 @@ function Subtitulos({
             style={{
               fontFamily,
               fontWeight: 900,
-              fontSize: (vertical ? 78 : 66) * u,
+              fontSize: (abajo ? 62 : vertical ? 78 : 66) * u,
               textTransform: "uppercase",
               color: dicha ? AMARILLO : "#fff",
               WebkitTextStroke: `${(vertical ? 9 : 8) * u}px #000`,
@@ -1387,6 +1484,7 @@ function estadoDe(
   width: number,
   height: number,
   alto: number,
+  cabezaY: number,
 ): Estado {
   const signo = lado === "izquierda" ? -1 : 1;
   const haciaElOtro = lado === "izquierda" ? 14 : -14;
@@ -1403,10 +1501,11 @@ function estadoDe(
   // «medio»: de la cintura para arriba. Se agranda desde los pies y se baja hasta que la cabeza queda arriba,
   // sin correrlo hacia el borde (así quedaba cortado).
   const escala = vertical ? 1.5 : 1.32;
-  const arriba = vertical ? 1000 : 30; // dónde queda su cabeza (en puntos del cuadro)
+  const arriba = vertical ? cabezaY : 30; // dónde queda su cabeza: debajo de lo presentado, sin taparlo
   const y = arriba - (height - alto * escala);
   // Al agrandarse desde los pies crece hacia los dos lados: se mete hacia adentro lo que crece hacia su borde.
-  return { escala, x: -signo * (escala - 1) * alto * 0.22, y: Math.max(0, y), giro: 0, luz: 1 };
+  // Al agrandarse desde los pies crece hacia los dos lados; se lleva al centro para que no quede cortado.
+  return { escala, x: -signo * width * (vertical ? 0.3 : 0.22), y: Math.max(0, y), giro: 0, luz: 1 };
 }
 
 function Presentadores({
@@ -1414,11 +1513,15 @@ function Presentadores({
   turnos,
   acento,
   hastaMs,
+  altoPx,
+  nombresArriba = false,
 }: {
   lista: NonNullable<PropsExplicador["presentadores"]>;
   turnos: NonNullable<PropsExplicador["turnos"]>;
   acento: string;
   hastaMs: number;
+  altoPx?: number;
+  nombresArriba?: boolean;
 }) {
   const f = useCurrentFrame();
   const { u, vertical, width, height } = useMedidas();
@@ -1436,12 +1539,13 @@ function Presentadores({
     config: { damping: 22, stiffness: 180 },
     durationInFrames: 10,
   });
-  const alto = vertical ? 900 * u : 1010 * u;
+  const alto = vertical ? (altoPx ?? 900) * u : 1010 * u;
   return (
     <AbsoluteFill style={{ perspective: 1800 * u }}>
       {lista.map((p, i) => {
-        const a = estadoDe(i, p.lado, previo, vertical, width, height, alto);
-        const b = estadoDe(i, p.lado, turno, vertical, width, height, alto);
+        const cabezaY = height - alto - 30 * u;
+        const a = estadoDe(i, p.lado, previo, vertical, width, height, alto, cabezaY);
+        const b = estadoDe(i, p.lado, turno, vertical, width, height, alto, cabezaY);
         const e: Estado = {
           escala: a.escala + (b.escala - a.escala) * t,
           x: a.x + (b.x - a.x) * t,
@@ -1466,7 +1570,7 @@ function Presentadores({
               position: "absolute",
               bottom: 0,
               height: alto,
-              [izquierda ? "left" : "right"]: (vertical ? -40 : 10) * u,
+              [izquierda ? "left" : "right"]: (vertical ? 22 : 10) * u,
               transform: `translateX(${e.x + llega}px) translateY(${respira + e.y}px) scale(${e.escala}) rotateY(${e.giro}deg) rotate(${izquierda ? asiente : -asiente}deg)`,
               transformOrigin: "bottom center",
               filter: e.luz < 0.99 ? `brightness(${e.luz})` : "none",
@@ -1495,7 +1599,7 @@ function Presentadores({
               <div
                 style={{
                   position: "absolute",
-                  bottom: (vertical ? 80 : 140) * u,
+                  bottom: (vertical ? (nombresArriba ? 400 : 80) : 140) * u,
                   [izquierda ? "left" : "right"]: (vertical ? 70 : 40) * u,
                   background: "rgba(16,16,16,.9)",
                   borderLeft: `${8 * u}px solid ${acento}`,
@@ -1504,7 +1608,11 @@ function Presentadores({
                   color: "#fff",
                   transform: `scale(${1 / e.escala})`,
                   transformOrigin: izquierda ? "bottom left" : "bottom right",
-                  opacity: interpolate(ms - (primera?.inicioMs ?? 0), [0, 250, 3200, 3500], [0, 1, 1, 0]),
+                  // Con tope: sin «clamp» el valor se iba a negativo y el navegador lo tomaba por 1
+                  // (el cartelito del nombre seguía encima de los presentadores en el cierre).
+                  opacity: interpolate(ms - (primera?.inicioMs ?? 0), [0, 250, 3200, 3500], [0, 1, 1, 0], {
+                    extrapolateRight: "clamp",
+                  }),
                 }}
               >
                 <div style={{ fontWeight: 900, fontSize: 40 * u, lineHeight: 1 }}>{p.nombre}</div>
@@ -1556,6 +1664,8 @@ export function Explicador(props: PropsExplicador) {
       </Sequence>
       {props.presentadores?.length ? (
         <Presentadores
+          altoPx={props.presentadores_alto}
+          nombresArriba={Boolean(props.subtitulos_abajo)}
           lista={props.presentadores}
           turnos={props.turnos ?? []}
           acento={props.acento}
@@ -1566,6 +1676,7 @@ export function Explicador(props: PropsExplicador) {
         palabras={props.palabras}
         desdeMs={cierre?.inicioMs ?? props.duracionMs}
         conGente={Boolean(props.presentadores?.length)}
+        abajo={Boolean(props.subtitulos_abajo)}
       />
       <Audio src={staticFile(props.audio)} />
       {props.musica ? (

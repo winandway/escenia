@@ -40,6 +40,7 @@ const esquemaMomento = z.object({
   imagenCierre: z.string().optional(),
   imagen: z.string().optional(),
   imagen2: z.string().optional(),
+  completa: z.boolean().optional(),
   rotulo: z.string().optional(),
   rotulo2: z.string().optional(),
   credito: z.string().optional(),
@@ -111,6 +112,10 @@ export const esquemaPlanExplicador = z.object({
       }),
     )
     .optional(),
+  /** Alto de los presentadores en el vertical (px sobre 1920). */
+  presentadores_alto: z.number().min(400).max(1200).optional(),
+  /** Subtítulos abajo, sobre las piernas, para dejar libre la foto de arriba. */
+  subtitulos_abajo: z.boolean().default(false),
   /** Silencio entre una línea y la siguiente en una conversación. */
   pausa_turno_ms: z.number().min(0).max(50).default(40),
   momentos: z.array(esquemaMomento).min(1),

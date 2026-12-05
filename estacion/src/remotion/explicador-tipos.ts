@@ -22,6 +22,10 @@ export type MomentoExplicador = {
   imagen?: string;
   /** Una segunda foto que se ve en mosaico con la primera (dos motos lado a lado). */
   imagen2?: string;
+  /** La foto se ve entera, con fondo desenfocado, sin recortar a nadie (C-FOTO-COMPLETA). */
+  completa?: boolean;
+  /** Ancho/alto real de la foto, para que su recuadro tenga la misma forma y no queden franjas vacías. */
+  aspecto?: number;
   rotulo?: string;
   rotulo2?: string;
   credito?: string;
@@ -87,6 +91,10 @@ export type PropsExplicador = {
     nombre: string;
     rol: string;
   }[];
+  /** Alto de los presentadores de cuerpo entero, en px sobre 1920 (C-EXPLICADOR-ZONA). */
+  presentadores_alto?: number;
+  /** Los subtítulos van abajo, sobre las piernas de los presentadores (C-EXPLICADOR-ZONA). */
+  subtitulos_abajo?: boolean;
   /** Quién habla y cuándo (índice en `presentadores`). */
   turnos?: {
     quien: number;

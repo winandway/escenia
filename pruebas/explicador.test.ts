@@ -185,3 +185,62 @@ describe("armado fresco (C-ARMADO-FRESCO)", () => {
     expect(pasos).not.toMatch(/const igual = existsSync\(rutaProps\)/);
   });
 });
+
+// C-FOTO-COMPLETA (5 dic 2026): las fotos se metían con «cover» y la gente salía descabezada.
+describe("foto completa (C-FOTO-COMPLETA)", () => {
+  const planBase = {
+    archivo: "prueba",
+    voz: "venezolana",
+    letras_por_segundo: 12,
+    acento: "#E30613",
+    oscuro: "#0B0B0B",
+    logo: "logo.png",
+    partes: ["Una frase para la voz."],
+    momentos: [{ frase: "Una frase", tipo: "foto", imagen: "foto.jpg", completa: true }],
+  };
+
+  it("el plan acepta la foto completa y el alto de los presentadores", () => {
+    const r = esquemaPlanExplicador.safeParse({
+      ...planBase,
+      presentadores_alto: 700,
+      subtitulos_abajo: true,
+      presentadores: [
+        { imagen: "camila.png", lado: "izquierda", nombre: "Camila", rol: "Divoox", voz: "venezolana" },
+      ],
+    });
+    expect(r.success).toBe(true);
+    if (r.success) {
+      expect(r.data.momentos[0]?.completa).toBe(true);
+      expect(r.data.presentadores_alto).toBe(700);
+      expect(r.data.subtitulos_abajo).toBe(true);
+    }
+  });
+
+  it("sin el campo, el momento no pide foto completa (los videos viejos siguen igual)", () => {
+    const r = esquemaPlanExplicador.safeParse({
+      ...planBase,
+      momentos: [{ frase: "Una frase", tipo: "foto", imagen: "foto.jpg" }],
+    });
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data.momentos[0]?.completa).toBeUndefined();
+  });
+
+  it("la plantilla dibuja la foto completa con «contain» y no la recorta", () => {
+    const plantilla = readFileSync(
+      path.join(__dirname, "..", "estacion", "src", "remotion", "Explicador.tsx"),
+      "utf8",
+    );
+    expect(plantilla).toMatch(/C-FOTO-COMPLETA/);
+    expect(plantilla).toMatch(/m\.tipo === "foto" && m\.imagen && m\.completa\)/);
+    // La foto entera va con «contain», nunca estirada con «cover».
+    expect(plantilla).toMatch(/maxHeight: "100%",\s*objectFit: "contain"/);
+    // El recuadro de la foto completa toma la forma real del archivo.
+    expect(plantilla).toMatch(/m\.aspecto/);
+  });
+
+  it("el armado guarda la forma real de la foto (ancho / alto)", () => {
+    const armado = readFileSync(path.join(__dirname, "..", "estacion", "src", "explicador.ts"), "utf8");
+    expect(armado).toMatch(/destino\.aspecto/);
+    expect(armado).toMatch(/meta\.width \/ meta\.height/);
+  });
+});
