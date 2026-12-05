@@ -218,7 +218,8 @@ function Momento({ m, indice, props }: { m: MomentoExplicador; indice: number; p
     // C-FOTO-PANTALLA: la foto va de fondo a pantalla completa, sin recuadro ni marco. Solo para fotos sin
     // personas (ciudad, lugar): si hay gente, va con `completa` para no cortarle la cabeza a nadie.
     return (
-      <AbsoluteFill style={{ background: "#000", ...entrada(indice, f, width, height) }}>
+      // Sin entrada desde negro (C-MINIA-1): el primer cuadro del video ya trae la foto y el gancho.
+      <AbsoluteFill style={{ background: "#000" }}>
         <FotoViva src={m.imagen} f={f} total={total} indice={indice} />
         <AbsoluteFill
           style={{
@@ -613,7 +614,8 @@ function Momento({ m, indice, props }: { m: MomentoExplicador; indice: number; p
           style={{
             position: "absolute",
             top: zona.top,
-            bottom: zona.bottom,
+            // Sin presentadores en pantalla, el teléfono usa toda la altura hasta los subtítulos.
+            bottom: props.subtitulos_abajo ? 360 * u : zona.bottom,
             left: zona.lados,
             right: zona.lados,
             display: "flex",
@@ -1606,8 +1608,8 @@ function Presentadores({
         const respira = Math.sin((f + i * 23) / 22) * 4 * u;
         // Quien escucha asiente de vez en cuando.
         const asiente = habla ? 0 : Math.max(0, Math.sin((f + i * 40) / 14)) ** 6 * 2.2;
-        const entra = spring({ frame: f - i * 6, fps: FPS, config: { damping: 18 } });
-        const llega = (1 - entra) * (izquierda ? -1 : 1) * 400 * u;
+        // Sin entrada deslizándose desde el borde: el primer cuadro del video ya los muestra en su sitio
+        // (C-MINIA-1), y al cambiar de quien habla no se ve a nadie cruzando el cuadro.
         const primera = turnos.find((x) => x.quien === i);
         // Con un solo presentador en el centro el nombre no hace falta (y se montaba sobre los subtítulos).
         const nombreVisible =
@@ -1623,7 +1625,7 @@ function Presentadores({
               ...(centrado
                 ? { left: 0, right: 0, justifyContent: "center" }
                 : { [izquierda ? "left" : "right"]: (vertical ? 22 : 10) * u }),
-              transform: `translateX(${e.x + llega}px) translateY(${respira + e.y}px) scale(${e.escala}) rotateY(${e.giro}deg) rotate(${izquierda ? asiente : -asiente}deg)`,
+              transform: `translateX(${e.x}px) translateY(${respira + e.y}px) scale(${e.escala}) rotateY(${e.giro}deg) rotate(${izquierda ? asiente : -asiente}deg)`,
               transformOrigin: "bottom center",
               filter: e.luz < 0.99 ? `brightness(${e.luz})` : "none",
               zIndex: habla ? 2 : 1,
@@ -1720,7 +1722,7 @@ export function Explicador(props: PropsExplicador) {
           nombresArriba={Boolean(props.subtitulos_abajo)}
           centrado={Boolean(props.presentadores_centrados)}
           oculto={props.momentos
-            .filter((m) => m.tipo !== "foto" && m.tipo !== "cierre")
+            .filter((m) => m.tipo !== "foto")
             .map((m) => [m.inicioMs, m.finMs] as [number, number])}
           lista={props.presentadores}
           turnos={props.turnos ?? []}

@@ -280,7 +280,7 @@ describe("uno a la vez y foto a pantalla (C-UNO-A-LA-VEZ, C-FOTO-PANTALLA)", () 
     );
     expect(plantilla).toMatch(/C-UNO-A-LA-VEZ/);
     expect(plantilla).toMatch(/presentadores_centrados/);
-    expect(plantilla).toMatch(/m\.tipo !== "foto" && m\.tipo !== "cierre"/);
+    expect(plantilla).toMatch(/m\.tipo !== "foto"\)/);
     expect(plantilla).toMatch(/m\.pantalla/);
   });
 

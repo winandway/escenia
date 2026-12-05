@@ -2654,8 +2654,10 @@ pruebas/podcast-estudio.test.tsx pruebas/podcast-avatares.test.ts`. Comprobado e
   Richard lo rechazó: «no entiendo por qué estás empeñado en meterlo a los dos a la vez… las imágenes las metes en un
   cuadro pequeño horrible de feo».
 - **Qué se hizo:** plan con `presentadores_centrados: true` (habla uno, en el centro; el otro no aparece) y
-  `pantalla: true` en las fotos (fondo a pantalla completa, sin recuadro). Los momentos que no son foto ni cierre
-  (pantallas del teléfono, cifras, títulos) esconden a los presentadores con `oculto`.
+  `pantalla: true` en las fotos (fondo a pantalla completa, sin recuadro). Todos los momentos que no son foto
+  (pantallas del teléfono, cifras, títulos y el cierre) esconden a los presentadores con `oculto`, y el teléfono
+  usa toda la altura libre. Los presentadores ya no entran deslizándose desde el borde: aparecen en su sitio, para
+  que el primer cuadro del video ya se vea completo (C-MINIA-1).
 - **Prueba:** `pruebas/explicador.test.ts`, bloque «uno a la vez y foto a pantalla». En ROJO si se quita cualquiera
   de las dos cosas.
 - **Cómo comprobar:** en los cuadros, cuando habla Camila no se ve a Juan; las pantallas de la app salen solas; las
