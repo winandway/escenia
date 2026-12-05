@@ -113,6 +113,22 @@ Para el video 2 (saldo deudor):
 - **Tiempo:** 15 minutos de guion y 10 de máquina.
 - **Salida:** 1080x1920, menos de 10 MB para Metricool.
 
+## La miniatura: el primer cuadro nunca va negro (5 dic 2026)
+
+Richard lo vio al reenviar el Reel de estreno por WhatsApp: la vista previa salía **una pantalla negra** con
+«JUAN SIEMPRE LE» en amarillo. El video se veía bien al abrirlo, pero el que lo recibe por WhatsApp decide si lo
+abre por esa imagen. Una pantalla negra mata el clic.
+
+**Regla (C-MINIA-1), desde el video 2 de la serie:**
+
+- El **primer cuadro** es siempre una **imagen comercial**: cara (Juan, Camila o el presentador), logo de
+  Divoox y el gancho en pocas palabras. Nunca fondo negro, nunca solo texto, nunca el cuadro del título.
+- Ese primer cuadro **es la miniatura**: es lo que sale en WhatsApp, en el feed de Facebook, en la vista previa
+  de TikTok y en el reproductor de YouTube. Se revisa antes de entregar, como se revisa el audio.
+- Vale para **todos** los videos: Consejos, campaña, caprichoso, comerciales. Si el formato arranca con un
+  título sobre negro, se antepone un cuadro de imagen o se mueve el título a los dos primeros segundos.
+- El video 1 de Consejos ya salió y se queda como está. El 2 se hace con la imagen primero.
+
 ## La publicación
 
 - **Hora:** 8:00 de Detroit (9:00 de Venezuela), todos los días.
