@@ -244,3 +244,49 @@ describe("foto completa (C-FOTO-COMPLETA)", () => {
     expect(armado).toMatch(/meta\.width \/ meta\.height/);
   });
 });
+
+// C-UNO-A-LA-VEZ / C-FOTO-PANTALLA (5 dic 2026, orden de Richard): habla uno solo y la foto va a pantalla completa.
+describe("uno a la vez y foto a pantalla (C-UNO-A-LA-VEZ, C-FOTO-PANTALLA)", () => {
+  const base = {
+    archivo: "prueba",
+    voz: "venezolana",
+    letras_por_segundo: 0,
+    acento: "#E30613",
+    oscuro: "#0B0B0B",
+    logo: "logo.png",
+    partes: ["Una frase para la voz."],
+    momentos: [{ frase: "Una frase", tipo: "foto", imagen: "foto.jpg", pantalla: true }],
+  };
+
+  it("la voz puede ir natural (ritmo 0) y la foto a pantalla completa", () => {
+    const r = esquemaPlanExplicador.safeParse(base);
+    expect(r.success).toBe(true);
+    if (r.success) {
+      expect(r.data.letras_por_segundo).toBe(0);
+      expect(r.data.momentos[0]?.pantalla).toBe(true);
+    }
+  });
+
+  it("se puede pedir que hable uno solo, centrado", () => {
+    const r = esquemaPlanExplicador.safeParse({ ...base, presentadores_centrados: true });
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data.presentadores_centrados).toBe(true);
+  });
+
+  it("la plantilla esconde al que escucha y a los presentadores en las pantallas", () => {
+    const plantilla = readFileSync(
+      path.join(__dirname, "..", "estacion", "src", "remotion", "Explicador.tsx"),
+      "utf8",
+    );
+    expect(plantilla).toMatch(/C-UNO-A-LA-VEZ/);
+    expect(plantilla).toMatch(/presentadores_centrados/);
+    expect(plantilla).toMatch(/m\.tipo !== "foto" && m\.tipo !== "cierre"/);
+    expect(plantilla).toMatch(/m\.pantalla/);
+  });
+
+  it("la voz natural no pasa por el freno del tempo (ritmo 0)", () => {
+    const voz = readFileSync(path.join(__dirname, "..", "estacion", "src", "voz.ts"), "utf8");
+    expect(voz).toMatch(/C-VOZ-NATURAL/);
+    expect(voz).toMatch(/ritmoObjetivo > 0/);
+  });
+});

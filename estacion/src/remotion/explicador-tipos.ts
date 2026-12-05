@@ -26,6 +26,8 @@ export type MomentoExplicador = {
   completa?: boolean;
   /** Ancho/alto real de la foto, para que su recuadro tenga la misma forma y no queden franjas vacías. */
   aspecto?: number;
+  /** La foto va a pantalla completa, de fondo (solo si no hay personas: C-FOTO-PANTALLA). */
+  pantalla?: boolean;
   rotulo?: string;
   rotulo2?: string;
   credito?: string;
@@ -95,6 +97,8 @@ export type PropsExplicador = {
   presentadores_alto?: number;
   /** Los subtítulos van abajo, sobre las piernas de los presentadores (C-EXPLICADOR-ZONA). */
   subtitulos_abajo?: boolean;
+  /** Habla uno solo, en el centro: el que escucha no aparece (C-UNO-A-LA-VEZ). */
+  presentadores_centrados?: boolean;
   /** Quién habla y cuándo (índice en `presentadores`). */
   turnos?: {
     quien: number;

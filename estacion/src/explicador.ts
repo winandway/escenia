@@ -245,13 +245,17 @@ async function pasoPresentadores(plan: PlanExplicador, carpetaPlan: string, trab
       costo += r.costoUsd;
     }
     const hd = path.join(dir, `linea-${i + 1}-hd.mp4`);
-    if (!existsSync(hd)) {
+    // OmniHuman ya entrega 1440 px de lado: no se mejora (el mejorador exige un lado menor de 1080).
+    const bruto = await medidasDeVideo(crudo);
+    const yaEsGrande = Math.min(bruto.ancho, bruto.alto) >= 1080;
+    if (!yaEsGrande && !existsSync(hd)) {
       const r = await mejorarClip({ clip: crudo, salida: hd });
       costo += r.costoUsd;
     }
-    const m = await medidasDeVideo(hd);
-    const croma = await detectarCroma(hd, m.duracionSeg);
-    await quitarCroma(hd, webm, croma?.color ?? "#00b140", { alto: 1600 });
+    const final = yaEsGrande ? crudo : hd;
+    const m = await medidasDeVideo(final);
+    const croma = await detectarCroma(final, m.duracionSeg);
+    await quitarCroma(final, webm, croma?.color ?? "#00b140", { alto: 1600 });
     console.log(`  línea ${i + 1}: lista`);
   };
   // De a cuatro a la vez: cada clip tarda unos minutos en la nube.
@@ -351,6 +355,7 @@ async function propsDe(
     efectos,
     presentadores_alto: plan.presentadores_alto,
     subtitulos_abajo: plan.subtitulos_abajo,
+    presentadores_centrados: plan.presentadores_centrados,
     presentadores: plan.presentadores?.map((p, q) => ({
       imagen: existsSync(path.join(trabajo, "hablando", `quieto-${q}.png`))
         ? rel(path.join(trabajo, "hablando", `quieto-${q}.png`))

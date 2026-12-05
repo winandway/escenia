@@ -41,6 +41,7 @@ const esquemaMomento = z.object({
   imagen: z.string().optional(),
   imagen2: z.string().optional(),
   completa: z.boolean().optional(),
+  pantalla: z.boolean().optional(),
   rotulo: z.string().optional(),
   rotulo2: z.string().optional(),
   credito: z.string().optional(),
@@ -61,7 +62,8 @@ const esquemaMomento = z.object({
 export const esquemaPlanExplicador = z.object({
   archivo: z.string().regex(/^[a-z0-9-]+$/),
   voz: z.enum(VOCES).default("neutra"),
-  letras_por_segundo: z.number().min(9).max(16).default(13),
+  /** 0 = la voz tal como la entrega ElevenLabs, sin tocarle la velocidad (C-VOZ-NATURAL). */
+  letras_por_segundo: z.number().min(0).max(16).default(13),
   acento: z.string().default("#F20D20"),
   oscuro: z.string().default("#101010"),
   logo: z.string(),
@@ -116,6 +118,8 @@ export const esquemaPlanExplicador = z.object({
   presentadores_alto: z.number().min(400).max(1200).optional(),
   /** Subtítulos abajo, sobre las piernas, para dejar libre la foto de arriba. */
   subtitulos_abajo: z.boolean().default(false),
+  /** Habla uno solo en el centro y el otro no aparece. */
+  presentadores_centrados: z.boolean().default(false),
   /** Silencio entre una línea y la siguiente en una conversación. */
   pausa_turno_ms: z.number().min(0).max(50).default(40),
   momentos: z.array(esquemaMomento).min(1),

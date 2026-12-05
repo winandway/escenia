@@ -73,6 +73,15 @@ marcas de color (yuv420p, rango tv, BT.709).
   nunca con bancos de imágenes que «se parezcan». En el lanzamiento de Divoox, las tres de Puerto Ordaz / Ciudad
   Guayana.
 
+### Uno a la vez y foto a pantalla completa (5 dic 2026, orden de Richard)
+
+- `presentadores_centrados: true`: habla uno solo, en el centro y grande; el que escucha no aparece (C-UNO-A-LA-VEZ).
+- `pantalla: true` en un momento `foto`: la foto va de fondo a pantalla completa, sin recuadro ni marco
+  (C-FOTO-PANTALLA). Solo para fotos sin personas; con gente se usa `completa`.
+- En los momentos que no son foto ni cierre (pantallas del teléfono, cifras, títulos) no sale ningún presentador: se ve
+  una sola cosa a la vez.
+- `letras_por_segundo: 0`: la voz se usa tal como la entrega ElevenLabs, sin frenarla ni acelerarla (C-VOZ-NATURAL).
+
 ### Planos, clips y subtítulos (2 dic 2026, v2 aprobada por Gerencia)
 
 - Cada línea puede llevar `plano`: «dos» (los dos de cuerpo entero), «solo» (quien habla, entero y más cerca) o

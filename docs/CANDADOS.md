@@ -32,6 +32,9 @@ pieza, la prueba se pone en rojo antes de que llegue a producción.
 | C-CAMPANA-1 | Los anuncios de Divoox apuntan **directo a Google Play**; nunca a una página web con varias opciones (se necesitaban 2 o 3 clics y el enlace ya no se puede cambiar con la campaña andando) | proceso de campañas (docs/METRICAS-FACEBOOK.md) | revisión al crear cada campaña y su enlace final |
 
 | C-FOTO-COMPLETA | La foto entra entera (nunca se corta la cabeza de nadie) y su recuadro tiene la forma real del archivo | `estacion/src/explicador.ts` + `Explicador.tsx` (`completa`, `aspecto`) | `pruebas/explicador.test.ts` |
+| C-UNO-A-LA-VEZ | Habla uno solo: el que escucha no aparece, y en las pantallas del teléfono no sale nadie | `estacion/src/remotion/Explicador.tsx` (`presentadores_centrados`, `oculto`) | `pruebas/explicador.test.ts` |
+| C-FOTO-PANTALLA | La foto va de fondo a pantalla completa, sin recuadro ni marco (solo fotos sin personas) | `estacion/src/remotion/Explicador.tsx` (`pantalla`) | `pruebas/explicador.test.ts` |
+| C-VOZ-NATURAL | Con `letras_por_segundo: 0` la voz se usa tal como la entrega ElevenLabs, sin frenarla | `estacion/src/voz.ts` | `pruebas/explicador.test.ts` |
 | C-FOTO-LUGAR | El lugar del video se muestra solo con las fotos reales que entrega Richard, nunca con bancos de imágenes | planes de video (`plan-*.json`) | revisión del plan antes de armar |
 
 | C-IMAGEN-1 | Solo corre el modelo de imagen permitido (~$0.03) y nada por encima de $0.05, ni como respaldo | `compartido/modelos.ts` (`asegurarModeloImagen`) + `estacion/src/imagenes.ts` | `pruebas/modelos.test.ts` |
@@ -2644,3 +2647,33 @@ pruebas/podcast-estudio.test.tsx pruebas/podcast-avatares.test.ts`. Comprobado e
 - **Cómo comprobar:** al correr `--paso presentadores`, el registro dice `avatar con fal-ai/bytedance/omnihuman/v1.5`
   y cada línea deja su `linea-N.webm` con la figura moviéndose.
 - **Qué NO tocar:** no volver a poner FlashTalk (ya no existe) ni un modelo fuera de `AVATARES_PERMITIDOS`.
+
+## C-UNO-A-LA-VEZ — Habla uno solo y la foto va a pantalla completa (5 dic 2026)
+
+- **Qué se rompía:** salían los dos presentadores a la vez, chicos y distintos, y las fotos metidas en un recuadro con marco;
+  Richard lo rechazó: «no entiendo por qué estás empeñado en meterlo a los dos a la vez… las imágenes las metes en un
+  cuadro pequeño horrible de feo».
+- **Qué se hizo:** plan con `presentadores_centrados: true` (habla uno, en el centro; el otro no aparece) y
+  `pantalla: true` en las fotos (fondo a pantalla completa, sin recuadro). Los momentos que no son foto ni cierre
+  (pantallas del teléfono, cifras, títulos) esconden a los presentadores con `oculto`.
+- **Prueba:** `pruebas/explicador.test.ts`, bloque «uno a la vez y foto a pantalla». En ROJO si se quita cualquiera
+  de las dos cosas.
+- **Cómo comprobar:** en los cuadros, cuando habla Camila no se ve a Juan; las pantallas de la app salen solas; las
+  fotos de ciudad llenan el cuadro.
+- **Qué NO tocar:** no volver a mostrar a los dos a la vez ni a meter las fotos en una tarjeta con marco.
+
+## C-VOZ-NATURAL — La voz no se frena (5 dic 2026)
+
+- **Qué se rompía:** para «que se entendiera» se le bajaba la velocidad con ffmpeg; Richard lo oyó arrastrado:
+  «en vez de dejar la voz natural como viene de ElevenLabs, la retrasaste».
+- **Qué se hizo:** `letras_por_segundo: 0` significa «tal como sale»; `voz.ts` no aplica tempo cuando el objetivo es 0.
+  Si una frase queda larga se parte en dos, no se frena.
+- **Prueba:** `pruebas/explicador.test.ts`, bloque «uno a la vez y foto a pantalla» (revisa `ritmoObjetivo > 0`).
+- **Cómo comprobar:** el registro de `--paso voz` no imprime «ritmo escena» cuando el plan trae 0.
+
+## C-AVATAR-GRANDE — OmniHuman entrega 1440 y no se mejora (5 dic 2026)
+
+- **Qué se rompía:** el paso de presentadores intentaba mejorar el clip con el mejorador de ByteDance y fallaba:
+  «The input video must have one side of length less than 1080 pixels for 1080p upscale».
+- **Qué se hizo:** si el clip ya trae 1080 o más en su lado menor, se salta la mejora y se pasa directo al croma.
+- **Cómo comprobar:** el registro no dice «mejorando a 1080p» con OmniHuman y cada línea deja su `linea-N.webm`.

@@ -143,8 +143,12 @@ export async function generarVoz(
       // Ritmo parejo (C-VOZ-4): cada generación lee a su velocidad; se lleva
       // toda pieza al mismo ritmo (sin cambiar el tono) y se reescalan los tiempos.
       // (La medida de letras por segundo es del español: en inglés la voz se deja como sale.)
+      // Con ritmo objetivo 0 la voz se deja tal como sale de ElevenLabs (C-VOZ-NATURAL): Richard no
+      // quiere que se le baje la velocidad ni que se le suba.
       const factor =
-        idioma === "es" ? factorDeRitmo(textoVoz, (await duracionMs(rutaPieza)) / 1000, ritmoObjetivo) : 1;
+        idioma === "es" && ritmoObjetivo > 0
+          ? factorDeRitmo(textoVoz, (await duracionMs(rutaPieza)) / 1000, ritmoObjetivo)
+          : 1;
       if (Math.abs(factor - 1) > 0.03) {
         await cambiarTempo(rutaPieza, factor);
         alineacion = escalarAlineacion(alineacion, factor);
