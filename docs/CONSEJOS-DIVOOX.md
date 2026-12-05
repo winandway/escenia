@@ -129,6 +129,17 @@ abre por esa imagen. Una pantalla negra mata el clic.
   título sobre negro, se antepone un cuadro de imagen o se mueve el título a los dos primeros segundos.
 - El video 1 de Consejos ya salió y se queda como está. El 2 se hace con la imagen primero.
 
+## Nunca una sola red (5 dic 2026)
+
+Richard lo puso como regla dura después de ver que el video 1 salió **solo en Facebook**: tenemos Metricool
+pagado para publicar en las cuatro redes, así que publicar en una sola es tirar el dinero y el alcance.
+
+- **Cada video de la serie sale en las cuatro redes a la vez**: Facebook, Instagram Reel, TikTok y YouTube Short.
+- **Se programa un día antes, nunca el mismo día.** Si una red se cae, se avisa en el momento y se arregla antes
+  de que se cumpla el día.
+- Si una red rechaza el video (tamaño, formato, copyright), **se publica igual en las demás** y se dice cuál
+  quedó fuera y por qué. Nunca se deja solo en una.
+
 ## La publicación
 
 - **Hora:** 8:00 de Detroit (9:00 de Venezuela), todos los días.
