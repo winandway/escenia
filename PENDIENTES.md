@@ -17,6 +17,9 @@
 
 ## 👤 Esperando por Richard
 
+- 👤 Divoox «Ya llegamos a Puerto Ordaz y San Félix», corregido el 6 dic en la tarde (manos y moto enteras, tarjeta con el número de Yuswaldo Silva). Está en Entregas → Divoox → Videos de Divoox → «8 - Ya hay motos». Decir «publícalo» → se sube por Metricool a las cuatro redes el mismo día y se saca el video viejo que decía «12 de diciembre».
+- 👤 Confirmar si el regalo de 5 dólares sigue después del 12 de diciembre → si no, se cambia esa frase del video.
+
 - ✅ MCP de Metricool conectado el 4 dic 2026 (OAuth, 9 herramientas): ya se pueden crear y programar publicaciones desde OpenCode sin entrar al navegador (docs/METRICOOL.md).
 
 - ✅ Ads Manager ya se lee desde la sesión: el 4 dic Richard dio el permiso en su Chrome (Ver → Desarrollador → Permitir JavaScript desde eventos de Apple) y se leen gasto, CPM, CPC y resultados de la cuenta 866-078-0993 (docs/METRICAS-FACEBOOK.md). No hace falta conectar nada a Metricool ni pedir un token.
