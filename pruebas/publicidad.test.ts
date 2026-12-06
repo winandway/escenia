@@ -92,8 +92,8 @@ describe("publicidad en Short: el plan, los tiempos y el costo (prototipo, 17 oc
       tiemposDeFrases(["se te va la luz", "Mira esto", "mil doscientos vatios", "no está"], palabras),
     ).toEqual([0, 2000, 4000, null]);
   });
-  it("el costo es la voz más 2 centavos por segundo de avatar", () => {
-    expect(costoPublicidadUsd(35, true, 0.04)).toBeCloseTo(0.74, 3);
+  it("el costo es la voz más 5,62 centavos por segundo de avatar (Kling, C-AVATAR-BAJA)", () => {
+    expect(costoPublicidadUsd(35, true, 0.04)).toBeCloseTo(2.007, 3);
     expect(costoPublicidadUsd(35, false, 0.04)).toBeCloseTo(0.04, 3);
   });
 });

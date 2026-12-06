@@ -75,11 +75,11 @@ describe("Publicidad en el panel: el pedido y el plan de la IA (17 oct 2026)", (
 });
 
 describe("Publicidad en el panel: costo antes de gastar y voces del banco", () => {
-  it("el estimado incluye plan, voz y persona (2 ¢ por segundo) y sin persona queda en centavos", () => {
+  it("el estimado incluye plan, voz y persona (Kling, 5,62 ¢ por segundo: C-AVATAR-BAJA) y sin persona queda en centavos", () => {
     const cien = Array.from({ length: 96 }, () => "palabra").join(" ");
     expect(costoEstimadoPublicidadUsd(cien, false)).toBe(0.11);
-    // 96 palabras ≈ 40 s → 80 ¢ de persona + 11 ¢.
-    expect(costoEstimadoPublicidadUsd(cien, true)).toBeCloseTo(0.91, 2);
+    // 96 palabras ≈ 40 s → 2,25 $ de persona + 11 ¢.
+    expect(costoEstimadoPublicidadUsd(cien, true)).toBeCloseTo(2.36, 2);
   });
 
   it("C-VOCES-2: ninguna lista de voces escrita a mano (dejaba fuera a la venezolana)", () => {

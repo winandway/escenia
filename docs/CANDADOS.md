@@ -2704,5 +2704,33 @@ pruebas/podcast-estudio.test.tsx pruebas/podcast-avatares.test.ts`. Comprobado e
   (comprobada en rojo quitando FlashTalk de la lista).
 - **Mientras tanto, gratis:** si solo cambian algunas frases, `--paso avatar` recorta los tramos ya pagados
   («recortada del video de antes»); en las frases nuevas se pone `persona: "ninguna"` para que el tramo no las cruce.
-- **Qué NO tocar:** no agregar otro modelo sin la aprobación de Richard con su precio (HeyGen Avatar 6 Turbo, ~5 ¢/s,
-  queda propuesto).
+- **Modelo por defecto desde el 6 dic 2026 (Gerencia, opción A):** Kling Avatar v2 Standard
+  (`fal-ai/kling-video/ai-avatar/v2/standard`, 5,62 ¢/s), ya aprobado por Richard. Es el valor por defecto de
+  `modelo_avatar` en los planes de Publicidad y de Campaña. NINGUNA sesión vuelve a pedir FlashTalk ni Hunyuan.
+- **Qué NO tocar:** no agregar otro modelo sin la aprobación de Richard con su precio. HeyGen Avatar 6 Turbo (~5 ¢/s)
+  fue descartado por Gerencia el 6 dic porque no está aprobado.
+
+## C-GESTOS-1, C-SIN-VACIO y C-TONOS — Anuncios con presentadores más vivos (6 dic 2026)
+
+- **Qué se rompió y cómo se veía:** en el video de Camila y Juan de Divoox, Camila tenía siempre los brazos abiertos y
+  Juan los brazos cruzados. «¿Tienes un negocio?» era un título solo con media pantalla vacía, y todo el video iba
+  sobre el mismo fondo negro con rojo. Richard: «que sean diferentes de un video al otro. Tenga eso como regla
+  siempre».
+- **Causa real:**
+  - OmniHuman recibía solo la foto y la voz, sin indicación de gesto, y cada presentador tenía una sola pose;
+  - la plantilla no tenía otros fondos;
+  - con presentadores centrados, la zona de contenido quedaba recortada aunque la persona no saliera.
+- **Qué se hizo** (explicador-plan.ts, explicador.ts, remotion/Explicador.tsx):
+  - `gesto` por línea, que va a la indicación de OmniHuman, y `revisarGestos`, que no deja generar si falta un gesto o
+    se repite en el video o en el historial. El historial se actualiza solo;
+  - la validación C-SIN-VACIO;
+  - `fondo` por momento, con contexto de tono, y `lluvia`, `video` y el momento «descarga»;
+  - zona completa para los momentos sin persona.
+- **Prueba:** pruebas/explicador-gestos.test.ts. Se comprobó en rojo: con el freno de gestos repetidos y el de
+  título vacío quitados, fallan dos pruebas.
+- **Cómo se comprueba en cada anuncio:**
+  - `--paso presentadores` se niega a generar si los gestos no cumplen;
+  - en la hoja de cuadros, ningún momento queda con media pantalla vacía y los gestos se ven distintos.
+- **Qué NO tocar:**
+  - el historial de gestos no se borra: es la memoria entre videos;
+  - el fondo claro no va en momentos con letras blancas fijas (cifra, pasos, mapa).

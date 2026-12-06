@@ -32,8 +32,11 @@ export const esquemaPublicidadNueva = z.object({
 });
 export type PublicidadNueva = z.infer<typeof esquemaPublicidadNueva>;
 
-/** La persona que habla (FlashTalk): 2 centavos por segundo de voz. */
-export const COSTO_AVATAR_POR_SEGUNDO = 0.02;
+/**
+ * La persona que habla: Kling Avatar v2 Standard, 5,62 centavos por segundo de voz (FlashTalk, a 2 ¢, se dio de
+ * baja en fal.ai el 6 dic 2026: C-AVATAR-BAJA). Así el precio de la tarjeta del Director es el real.
+ */
+export const COSTO_AVATAR_POR_SEGUNDO = 0.0562;
 /** Lo que se calcula ANTES de gastar (tope diario): el plan, la voz y la persona, con margen. */
 export function costoEstimadoPublicidadUsd(narracion: string, conAvatar: boolean): number {
   const segundos = contarPalabras(narracion) / 2.4;

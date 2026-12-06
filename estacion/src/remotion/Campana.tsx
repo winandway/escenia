@@ -497,7 +497,12 @@ function PantallaCompleta({ p, tramo }: { p: PropsCampana; tramo: PropsCampana["
               key={i}
               texto={l.texto}
               estilo={l.estilo}
-              letra={Z.completo.letra}
+              // Una línea larga se achica sola para no salirse (16:9, «PUERTO ORDAZ Y SAN FÉLIX»): Anton mide
+              // unos 0,47 de su tamaño por letra, más el relleno del bloque.
+              letra={Math.min(
+                Z.completo.letra,
+                Math.floor((textoAncho * 0.9) / (l.texto.length * 0.47 + 0.44)),
+              )}
               acento={p.acento}
               visible={v}
             />
