@@ -27,7 +27,10 @@ const esquemaMomento = z.object({
     "barras",
     "telefonos",
     "descarga",
+    "contacto",
   ]),
+  /** «contacto»: el número para llamar, grande y legible, con el nombre y el cargo de quien atiende (rotulo, rotulo2). */
+  telefono: z.string().optional(),
   /**
    * El color de fondo de este momento (C-TONOS, Richard 6 dic 2026: «no todo el video igual»): oscuro (negro con rojo,
    * el de siempre), rojo, noche (azul) o claro (blanco; solo en «telefono», «titulo» y «descarga»).

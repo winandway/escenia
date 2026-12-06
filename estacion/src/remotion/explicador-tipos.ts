@@ -17,7 +17,10 @@ export type MomentoExplicador = {
     | "linea"
     | "barras"
     | "telefonos"
-    | "descarga";
+    | "descarga"
+    | "contacto";
+  /** «contacto»: el número para llamar. */
+  telefono?: string;
   inicioMs: number;
   /** Color de fondo de este momento (C-TONOS). */
   fondo?: "oscuro" | "rojo" | "noche" | "claro";

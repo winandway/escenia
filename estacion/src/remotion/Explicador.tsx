@@ -820,6 +820,87 @@ function MomentoInterno({
     );
   }
 
+  if (m.tipo === "contacto") {
+    // El número para llamar, grande y legible sobre su tarjeta (Richard, 6 dic 2026: «dice llama al número que está
+    // en pantalla y no sale ningún número»): antes iba en rojo encima de la espuma blanca del salto y no se leía.
+    const s = spring({ frame: f, fps: FPS, config: { damping: 14 } });
+    const late = 1 + Math.max(0, Math.sin(f / 5)) * 0.06;
+    return (
+      <AbsoluteFill>
+        <Fondo acento={acento} oscuro={props.oscuro} />
+        <div
+          style={{
+            position: "absolute",
+            top: zona.top,
+            bottom: props.subtitulos_abajo ? 360 * u : zona.bottom,
+            left: zona.lados,
+            right: zona.lados,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 40 * u,
+          }}
+        >
+          {titulo({
+            fontSize: 76 * u,
+            opacity: interpolate(f, [0, 8], [0, 1], { extrapolateRight: "clamp" }),
+          })}
+          <div
+            style={{
+              width: 190 * u,
+              height: 190 * u,
+              borderRadius: "50%",
+              background: "#21c063",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 110 * u,
+              boxShadow: `0 0 0 ${18 * u * (late - 1) * 10}px rgba(33,192,99,.25), 0 18px 40px rgba(0,0,0,.35)`,
+              transform: `scale(${s * late})`,
+            }}
+          >
+            📞
+          </div>
+          <div
+            style={{
+              background: "#0b0b0b",
+              color: "#fff",
+              fontWeight: 900,
+              fontSize: 118 * u,
+              letterSpacing: 2 * u,
+              padding: `${22 * u}px ${46 * u}px`,
+              borderRadius: 30 * u,
+              border: `${6 * u}px solid ${tono.resalte || acento}`,
+              boxShadow: "0 20px 50px rgba(0,0,0,.45)",
+              whiteSpace: "nowrap",
+              transform: `scale(${s})`,
+            }}
+          >
+            {m.telefono}
+          </div>
+          {m.rotulo ? (
+            <div
+              style={{
+                color: tono.texto,
+                textAlign: "center",
+                opacity: interpolate(f, [10, 18], [0, 1], {
+                  extrapolateLeft: "clamp",
+                  extrapolateRight: "clamp",
+                }),
+              }}
+            >
+              <div style={{ fontWeight: 900, fontSize: 56 * u }}>{m.rotulo}</div>
+              {m.rotulo2 ? (
+                <div style={{ fontWeight: 700, fontSize: 38 * u, opacity: 0.9 }}>{m.rotulo2}</div>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      </AbsoluteFill>
+    );
+  }
+
   if (m.tipo === "descarga") {
     // Invitación a descargar en medio del video: el logo grande, el botón de Google Play que late y una mano que lo
     // toca (Richard, 6 dic 2026: «utilizar en alguna parte el logo donde tú invitas a la gente a que descargue»).
@@ -1653,17 +1734,35 @@ function MomentoInterno({
           <div
             style={{
               width: (conGente ? 920 : vertical ? 860 : 820) * u,
-              height: (conGente ? 470 : 620) * u,
+              // Con `completa`, el recuadro toma la forma de la foto y la foto entra entera: nunca se le corta la
+              // cabeza a nadie (C-FOTO-COMPLETA; Richard, 6 dic 2026: «corta la cabeza en la moto de la chica»).
+              height:
+                m.completa && m.aspecto
+                  ? Math.min(900, (conGente ? 920 : vertical ? 860 : 820) / m.aspecto) * u
+                  : (conGente ? 470 : 620) * u,
               borderRadius: 34 * u,
               overflow: "hidden",
               position: "relative",
-              border: `${5 * u}px solid ${acento}`,
+              border: `${5 * u}px solid ${m.fondo === "rojo" ? "#fff" : acento}`,
               boxShadow: "0 16px 44px rgba(0,0,0,.5)",
               flexShrink: 0,
               background: "#fff",
             }}
           >
-            <FotoViva src={m.imagen} f={f} total={total} indice={indice} />
+            {m.completa ? (
+              <Img
+                src={staticFile(m.imagen)}
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "contain",
+                }}
+              />
+            ) : (
+              <FotoViva src={m.imagen} f={f} total={total} indice={indice} />
+            )}
             {m.rotulo ? (
               <Rotulo
                 texto={m.rotulo}

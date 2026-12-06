@@ -202,9 +202,12 @@ async function pasoPresentadores(plan: PlanExplicador, carpetaPlan: string, trab
   // La foto de cada uno sobre su verde, una sola vez.
   const verdes: string[] = [];
   for (const [i, p] of gente.entries()) {
-    const verde = path.join(dir, `verde-${i}.png`);
+    // Lienzo ancho (C-MANOS-ADENTRO, 6 dic 2026): con 896 de ancho, al abrir los brazos o saludar las manos se salían
+    // del cuadro y salían cortadas. Con 1200 hay espacio a los lados y la persona queda del mismo alto. El nombre
+    // cambia para no mezclar con los verdes viejos de los clips ya hechos.
+    const verde = path.join(dir, `verde-${i}-ancho.png`);
     if (!existsSync(verde)) {
-      const lienzo = { ancho: 896, alto: 1536 };
+      const lienzo = { ancho: 1200, alto: 1536 };
       const figura = await sharp(path.join(carpetaPlan, p.imagen))
         .resize({ width: lienzo.ancho - 40, height: lienzo.alto - 40, fit: "inside" })
         .png()
@@ -230,13 +233,24 @@ async function pasoPresentadores(plan: PlanExplicador, carpetaPlan: string, trab
   );
   // C-GESTOS-1: cada línea con su gesto, sin repetir en el video ni con los videos anteriores.
   const archivoHistorial = plan.historial_gestos ? path.join(carpetaPlan, plan.historial_gestos) : null;
-  const historial: Record<string, string[]> =
+  // El historial guarda, por persona, los gestos ya usados, y en «_de» de qué video y línea salió cada uno: así, al
+  // rehacer una línea de ESTE video con su mismo gesto, no cuenta como repetido.
+  const crudoHistorial =
     archivoHistorial && existsSync(archivoHistorial)
-      ? (JSON.parse(await readFile(archivoHistorial, "utf8")) as Record<string, string[]>)
+      ? (JSON.parse(await readFile(archivoHistorial, "utf8")) as Record<string, unknown>)
       : {};
+  const de = (crudoHistorial._de ?? {}) as Record<string, string>;
+  const historial: Record<string, string[]> = {};
+  for (const [nombre, lista] of Object.entries(crudoHistorial))
+    if (nombre !== "_de" && Array.isArray(lista)) historial[nombre] = lista as string[];
+  const delVideo = (i: number) => de[`${plan.archivo}#${i + 1}`];
   const pendientes = lineas.filter(({ i }) => !existsSync(path.join(dir, `linea-${i + 1}.webm`)));
   if (pendientes.length) {
-    const problemas = revisarGestos(plan, historial, new Set(pendientes.map((l) => l.i)));
+    // Para revisar, se sacan del historial los gestos que ya eran de estas mismas líneas de este video.
+    const sinPropios: Record<string, string[]> = {};
+    for (const [nombre, lista] of Object.entries(historial))
+      sinPropios[nombre] = lista.filter((g) => !pendientes.some((l) => delVideo(l.i) === g && l.gesto === g));
+    const problemas = revisarGestos(plan, sinPropios, new Set(pendientes.map((l) => l.i)));
     if (problemas.length) throw new Error(`C-GESTOS-1:\n- ${problemas.join("\n- ")}`);
   }
   let costo = 0;
@@ -279,12 +293,14 @@ async function pasoPresentadores(plan: PlanExplicador, carpetaPlan: string, trab
   for (let k = 0; k < lineas.length; k += 4) await Promise.all(lineas.slice(k, k + 4).map(unaLinea));
   // Los gestos nuevos quedan en el historial para que el próximo video no los repita (C-GESTOS-1).
   if (archivoHistorial && pendientes.length) {
-    for (const { quien, gesto } of pendientes) {
+    for (const { i, quien, gesto } of pendientes) {
       const nombre = gente[quien]?.nombre ?? `presentador ${quien}`;
-      if (gesto && !(historial[nombre] ?? []).includes(gesto))
+      if (!gesto) continue;
+      if (!(historial[nombre] ?? []).includes(gesto))
         historial[nombre] = [...(historial[nombre] ?? []), gesto];
+      de[`${plan.archivo}#${i + 1}`] = gesto;
     }
-    await writeFile(archivoHistorial, JSON.stringify(historial, null, 2));
+    await writeFile(archivoHistorial, JSON.stringify({ ...historial, _de: de }, null, 2));
   }
   // El cuadro quieto de cada uno: el primero de su primera línea, con su transparencia.
   for (const [q] of gente.entries()) {
@@ -348,7 +364,7 @@ async function propsDe(
   const momentos = momentosConHora(plan, voz.palabras, duracionMs);
   for (const [i, m] of plan.momentos.entries()) {
     const destino = momentos[i];
-    if (destino && m.tipo === "foto" && m.imagen && m.completa) {
+    if (destino && m.imagen && m.completa) {
       // La forma real de la foto: así el recuadro la abraza y no deja franjas desenfocadas de más.
       const meta = await sharp(path.join(carpetaPlan, m.imagen)).metadata();
       if (meta.width && meta.height) destino.aspecto = meta.width / meta.height;
