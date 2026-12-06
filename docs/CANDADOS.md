@@ -2694,3 +2694,15 @@ pruebas/podcast-estudio.test.tsx pruebas/podcast-avatares.test.ts`. Comprobado e
   deja un aviso con 🔴 en el chat de Gerencia antes de las 7:30.
 - **Qué NO tocar:** el vigía no hace el video de mañana (eso es de `caprichoso-video-diario`), para que nunca salgan
   dos el mismo día.
+
+## C-AVATAR-BAJA — FlashTalk y Hunyuan dados de baja en fal.ai (6 dic 2026)
+
+- **Qué pasó:** al rehacer las piezas «Ya llegamos» de Divoox, fal.ai encolaba el pedido y devolvía «This endpoint is
+  deprecated and no longer available» (sin cobrar). FlashTalk era el motor barato (2 ¢/s) de todos los presentadores.
+- **En el código:** `compartido/modelos.ts`, `AVATARES_DADOS_DE_BAJA`: `asegurarModeloAvatar` revienta antes de pedir,
+  con el nombre del reemplazo aprobado (Kling Avatar v2 Standard, 5,62 ¢/s). Prueba en `pruebas/modelos.test.ts`
+  (comprobada en rojo quitando FlashTalk de la lista).
+- **Mientras tanto, gratis:** si solo cambian algunas frases, `--paso avatar` recorta los tramos ya pagados
+  («recortada del video de antes»); en las frases nuevas se pone `persona: "ninguna"` para que el tramo no las cruce.
+- **Qué NO tocar:** no agregar otro modelo sin la aprobación de Richard con su precio (HeyGen Avatar 6 Turbo, ~5 ¢/s,
+  queda propuesto).

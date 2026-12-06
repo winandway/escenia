@@ -49,6 +49,9 @@ describe("avatar guiado por audio: candado de modelos y de segundos (C-AVATAR-1)
     );
     expect(() => asegurarModeloAvatar("fal-ai/kling-video/ai-avatar/v2/pro")).toThrow(/bloqueado/);
     expect(() => asegurarModeloAvatar("fal-ai/infinitalk")).toThrow(/bloqueado/);
+    // C-AVATAR-BAJA: FlashTalk y Hunyuan ya no existen en fal.ai (6 dic 2026): se frenan antes de pedir.
+    expect(() => asegurarModeloAvatar("fal-ai/flashtalk")).toThrow(/dio de baja/);
+    expect(() => asegurarModeloAvatar("fal-ai/hunyuan-avatar")).toThrow(/dio de baja/);
     expect(() => asegurarModeloAvatar("mirage-api/avatar-x/reference-to-video")).toThrow(/bloqueado/);
     expect(costoAvatarUsd("fal-ai/kling-video/ai-avatar/v2/standard", 15)).toBeCloseTo(0.843, 3);
     expect(costoAvatarUsd("fal-ai/bytedance/omnihuman/v1.5", 15)).toBeCloseTo(2.4, 3);

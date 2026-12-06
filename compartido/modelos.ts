@@ -121,7 +121,22 @@ export type ModeloAvatar = keyof typeof AVATARES_PERMITIDOS;
 /** Ningún clip de avatar pasa de 40 segundos: a 16 centavos por segundo son $6,40 como mucho. */
 export const TOPE_AVATAR_SEG = 40;
 
+/**
+ * Modelos que fal.ai dio de baja (C-AVATAR-BAJA, 6 dic 2026: responden «This endpoint is deprecated and no longer
+ * available» después de pasar por la fila). Se frenan antes de pedir, con un aviso claro. Siguen en la lista de
+ * precios para leer el gasto de los videos viejos. El reemplazo aprobado que sigue activo es Kling Avatar v2 Standard.
+ */
+export const AVATARES_DADOS_DE_BAJA: Partial<Record<ModeloAvatar, string>> = {
+  "fal-ai/flashtalk": "6 dic 2026",
+  "fal-ai/hunyuan-avatar": "6 dic 2026",
+};
+
 export function asegurarModeloAvatar(modelo: string): ModeloAvatar {
+  const baja = AVATARES_DADOS_DE_BAJA[modelo as ModeloAvatar];
+  if (baja)
+    throw new Error(
+      `fal.ai dio de baja «${modelo}» (${baja}): ya no hace videos. Usa fal-ai/kling-video/ai-avatar/v2/standard (aprobado) o pide aprobar otro modelo con su precio.`,
+    );
   if (!Object.prototype.hasOwnProperty.call(AVATARES_PERMITIDOS, modelo))
     throw new Error(`Modelo de avatar bloqueado: «${modelo}».`);
   return modelo as ModeloAvatar;
