@@ -26,7 +26,17 @@ const esquemaMomento = z.object({
     "linea",
     "barras",
     "telefonos",
+    "descarga",
   ]),
+  /**
+   * El color de fondo de este momento (C-TONOS, Richard 6 dic 2026: «no todo el video igual»): oscuro (negro con rojo,
+   * el de siempre), rojo, noche (azul) o claro (blanco; solo en «telefono», «titulo» y «descarga»).
+   */
+  fondo: z.enum(["oscuro", "rojo", "noche", "claro"]).optional(),
+  /** Billetes que caen sobre el momento (por ejemplo, cuando se nombran los dólares de regalo). */
+  lluvia: z.enum(["dolares"]).optional(),
+  /** Un clip de video (una foto animada) en vez de la foto quieta, de fondo a pantalla completa. */
+  video: z.string().optional(),
   /** El nombre de un mapa ya proyectado en `mapa/<nombre>.json` (junto al plan). */
   mapa: z.string().optional(),
   resaltar: z.string().optional(),
@@ -59,71 +69,98 @@ const esquemaMomento = z.object({
   sonido: z.string().optional(),
 });
 
-export const esquemaPlanExplicador = z.object({
-  archivo: z.string().regex(/^[a-z0-9-]+$/),
-  voz: z.enum(VOCES).default("neutra"),
-  /** 0 = la voz tal como la entrega ElevenLabs, sin tocarle la velocidad (C-VOZ-NATURAL). */
-  letras_por_segundo: z.number().min(0).max(16).default(13),
-  acento: z.string().default("#F20D20"),
-  oscuro: z.string().default("#101010"),
-  logo: z.string(),
-  musica: z.string().nullable().default(null),
-  musica_volumen: z.number().min(0).max(0.3).default(0.1),
-  cola_ms: z.number().min(0).max(10_000).default(4500),
-  formatos: z.array(z.enum(["9x16", "16x9"])).default(["9x16", "16x9"]),
-  /**
-   * La voz por partes: texto, o una línea de un presentador. NUNCA un hueco para pegar algo después (C-SIN-HUECO,
-   * Richard, 2 dic 2026): el recuadro negro con el nombre de la canción salía vacío y «se ve muy feo». La canción se
-   * nombra con la voz y, si se quiere, con un momento `titulo`; la narración sigue de corrido.
-   */
-  partes: z
-    .array(
-      z
-        .unknown()
-        .superRefine((v, ctx) => {
-          if (v && typeof v === "object" && ("silencio" in v || "cancion" in v))
-            ctx.addIssue({
-              code: "custom",
-              message:
-                "C-SIN-HUECO: el video no lleva huecos ni recuadros para pegar una canción. Quita la parte con «silencio»/«cancion» y nombra la canción con la voz o con un momento «titulo».",
-            });
-        })
-        .pipe(
-          z.union([
-            z.string().min(1),
-            // Una línea de un presentador (conversación): `quien` es su lugar en `presentadores`.
-            z.object({
-              quien: z.number().int().min(0).max(3),
-              texto: z.string().min(1),
-              plano: z.enum(["dos", "solo", "medio"]).optional(),
-            }),
-          ]),
-        ),
-    )
-    .min(1),
-  /** Presentadores de cuerpo completo (conversación), cada uno con su voz del banco. */
-  presentadores: z
-    .array(
-      z.object({
-        imagen: z.string(),
-        video: z.string().optional(),
-        lado: z.enum(["izquierda", "derecha"]),
-        nombre: z.string(),
-        rol: z.string(),
-        voz: z.enum(VOCES),
-      }),
-    )
-    .optional(),
-  /** Alto de los presentadores en el vertical (px sobre 1920). */
-  presentadores_alto: z.number().min(400).max(1200).optional(),
-  /** Subtítulos abajo, sobre las piernas, para dejar libre la foto de arriba. */
-  subtitulos_abajo: z.boolean().default(false),
-  /** Habla uno solo en el centro y el otro no aparece. */
-  presentadores_centrados: z.boolean().default(false),
-  /** Silencio entre una línea y la siguiente en una conversación. */
-  pausa_turno_ms: z.number().min(0).max(50).default(40),
-  momentos: z.array(esquemaMomento).min(1),
-});
+export const esquemaPlanExplicador = z
+  .object({
+    archivo: z.string().regex(/^[a-z0-9-]+$/),
+    voz: z.enum(VOCES).default("neutra"),
+    /** 0 = la voz tal como la entrega ElevenLabs, sin tocarle la velocidad (C-VOZ-NATURAL). */
+    letras_por_segundo: z.number().min(0).max(16).default(13),
+    acento: z.string().default("#F20D20"),
+    oscuro: z.string().default("#101010"),
+    logo: z.string(),
+    musica: z.string().nullable().default(null),
+    musica_volumen: z.number().min(0).max(0.3).default(0.1),
+    cola_ms: z.number().min(0).max(10_000).default(4500),
+    formatos: z.array(z.enum(["9x16", "16x9"])).default(["9x16", "16x9"]),
+    /**
+     * La voz por partes: texto, o una línea de un presentador. NUNCA un hueco para pegar algo después (C-SIN-HUECO,
+     * Richard, 2 dic 2026): el recuadro negro con el nombre de la canción salía vacío y «se ve muy feo». La canción se
+     * nombra con la voz y, si se quiere, con un momento `titulo`; la narración sigue de corrido.
+     */
+    partes: z
+      .array(
+        z
+          .unknown()
+          .superRefine((v, ctx) => {
+            if (v && typeof v === "object" && ("silencio" in v || "cancion" in v))
+              ctx.addIssue({
+                code: "custom",
+                message:
+                  "C-SIN-HUECO: el video no lleva huecos ni recuadros para pegar una canción. Quita la parte con «silencio»/«cancion» y nombra la canción con la voz o con un momento «titulo».",
+              });
+          })
+          .pipe(
+            z.union([
+              z.string().min(1),
+              // Una línea de un presentador (conversación): `quien` es su lugar en `presentadores`.
+              z.object({
+                quien: z.number().int().min(0).max(3),
+                texto: z.string().min(1),
+                plano: z.enum(["dos", "solo", "medio"]).optional(),
+                /**
+                 * Lo que hace con el cuerpo mientras habla (en inglés, para el modelo). Obligatorio y distinto en cada
+                 * línea de la misma persona, y distinto de los videos anteriores (C-GESTOS-1, Richard 6 dic 2026).
+                 */
+                gesto: z.string().min(8).optional(),
+              }),
+            ]),
+          ),
+      )
+      .min(1),
+    /** Presentadores de cuerpo completo (conversación), cada uno con su voz del banco. */
+    presentadores: z
+      .array(
+        z.object({
+          imagen: z.string(),
+          video: z.string().optional(),
+          lado: z.enum(["izquierda", "derecha"]),
+          nombre: z.string(),
+          rol: z.string(),
+          voz: z.enum(VOCES),
+        }),
+      )
+      .optional(),
+    /** Alto de los presentadores en el vertical (px sobre 1920). */
+    presentadores_alto: z.number().min(400).max(1200).optional(),
+    /** Subtítulos abajo, sobre las piernas, para dejar libre la foto de arriba. */
+    subtitulos_abajo: z.boolean().default(false),
+    /** Habla uno solo en el centro y el otro no aparece. */
+    presentadores_centrados: z.boolean().default(false),
+    /** Silencio entre una línea y la siguiente en una conversación. */
+    pausa_turno_ms: z.number().min(0).max(50).default(40),
+    /** Archivo (junto al plan) con los gestos ya usados por cada presentador en videos anteriores (C-GESTOS-1). */
+    historial_gestos: z.string().optional(),
+    momentos: z.array(esquemaMomento).min(1),
+  })
+  .superRefine((plan, ctx) => {
+    for (const [i, m] of plan.momentos.entries()) {
+      // C-SIN-VACIO (Richard, 6 dic 2026): en un anuncio con presentadores, un título solo dejaba media pantalla vacía
+      // («ese espacio allí debe de llevar algo»). Ahí todo título lleva su imagen. (Los videos narrados sin
+      // presentadores, como el diario de Caprichoso TV, siguen pudiendo nombrar una canción con un título solo.)
+      if (plan.presentadores?.length && m.tipo === "titulo" && !m.imagen && !m.logos?.length)
+        ctx.addIssue({
+          code: "custom",
+          path: ["momentos", i],
+          message: `C-SIN-VACIO: el momento «${m.frase}» es un título sin imagen y deja la pantalla vacía. Ponle «imagen» o usa otro tipo.`,
+        });
+      if (m.fondo === "claro" && !["telefono", "titulo", "descarga"].includes(m.tipo))
+        ctx.addIssue({
+          code: "custom",
+          path: ["momentos", i],
+          message: `C-TONOS: el fondo claro solo va en «telefono», «titulo» o «descarga» (las letras blancas de «${m.tipo}» no se leerían).`,
+        });
+    }
+  });
 export type PlanExplicador = z.infer<typeof esquemaPlanExplicador>;
 
 /**
@@ -224,4 +261,41 @@ export function unirLineas(lineas: LineaDeVoz[], pausaMs: number) {
  */
 export function crudoAlDia(hayCrudo: boolean, firmaDelCrudo: string | null, propsAhora: string): boolean {
   return hayCrudo && firmaDelCrudo !== null && firmaDelCrudo === propsAhora;
+}
+
+const normalGesto = (g: string) => g.trim().toLowerCase().replace(/\s+/g, " ");
+
+/**
+ * C-GESTOS-1 (Richard, 6 dic 2026): «los movimientos de Camila, que sean diferentes, que todo el tiempo no esté con los
+ * brazos abiertos… y los de Juan, que todo el tiempo está con los brazos cruzados… diferentes de un video al otro».
+ * Cada línea de un presentador lleva su gesto; la misma persona no repite gesto en el video ni repite uno de un video
+ * anterior (`historial`: nombre → gestos ya usados). Devuelve la lista de problemas (vacía si está bien).
+ */
+export function revisarGestos(
+  plan: PlanExplicador,
+  historial: Record<string, string[]> = {},
+  /** Las líneas (desde 0) que se van a generar ahora: solo esas se comparan con el historial (las ya hechas de este
+   *  mismo video ya están en él). Sin esto, se comparan todas. */
+  nuevas?: Set<number>,
+): string[] {
+  const gente = plan.presentadores ?? [];
+  if (!gente.length) return [];
+  const problemas: string[] = [];
+  const usados = new Map<string, Set<string>>();
+  for (const [i, p] of plan.partes.entries()) {
+    if (typeof p === "string" || !("quien" in p)) continue;
+    const nombre = gente[p.quien]?.nombre ?? `presentador ${p.quien}`;
+    if (!p.gesto) {
+      problemas.push(`La línea ${i + 1} (${nombre}) no tiene «gesto».`);
+      continue;
+    }
+    const g = normalGesto(p.gesto);
+    const ya = usados.get(nombre) ?? new Set<string>();
+    if (ya.has(g)) problemas.push(`${nombre} repite el gesto «${p.gesto}» en la línea ${i + 1}.`);
+    if ((!nuevas || nuevas.has(i)) && (historial[nombre] ?? []).map(normalGesto).includes(g))
+      problemas.push(`${nombre} ya hizo «${p.gesto}» en un video anterior (línea ${i + 1}).`);
+    ya.add(g);
+    usados.set(nombre, ya);
+  }
+  return problemas;
 }

@@ -15,6 +15,7 @@ import { promisify } from "node:util";
 import sharp from "sharp";
 import { generarVoz } from "./voz";
 import {
+  revisarGestos,
   crudoAlDia,
   esquemaPlanExplicador,
   MARGEN_LINEA,
@@ -225,10 +226,21 @@ async function pasoPresentadores(plan: PlanExplicador, carpetaPlan: string, trab
     verdes.push(verde);
   }
   const lineas = plan.partes.flatMap((p, i) =>
-    typeof p !== "string" && "quien" in p ? [{ i, quien: p.quien }] : [],
+    typeof p !== "string" && "quien" in p ? [{ i, quien: p.quien, gesto: p.gesto }] : [],
   );
+  // C-GESTOS-1: cada línea con su gesto, sin repetir en el video ni con los videos anteriores.
+  const archivoHistorial = plan.historial_gestos ? path.join(carpetaPlan, plan.historial_gestos) : null;
+  const historial: Record<string, string[]> =
+    archivoHistorial && existsSync(archivoHistorial)
+      ? (JSON.parse(await readFile(archivoHistorial, "utf8")) as Record<string, string[]>)
+      : {};
+  const pendientes = lineas.filter(({ i }) => !existsSync(path.join(dir, `linea-${i + 1}.webm`)));
+  if (pendientes.length) {
+    const problemas = revisarGestos(plan, historial, new Set(pendientes.map((l) => l.i)));
+    if (problemas.length) throw new Error(`C-GESTOS-1:\n- ${problemas.join("\n- ")}`);
+  }
   let costo = 0;
-  const unaLinea = async ({ i, quien }: { i: number; quien: number }) => {
+  const unaLinea = async ({ i, quien, gesto }: { i: number; quien: number; gesto?: string }) => {
     const webm = path.join(dir, `linea-${i + 1}.webm`);
     if (existsSync(webm)) return;
     const audio = path.join(trabajo, "voz", `linea-${i + 1}`, "voz.mp3");
@@ -240,6 +252,11 @@ async function pasoPresentadores(plan: PlanExplicador, carpetaPlan: string, trab
         // OmniHuman 1.5: boca, manos y cuerpo (C-AVATAR-CUERPO). FlashTalk, que era el de antes, lo
         // retiró fal.ai el 4 dic 2026 y devolvía «endpoint deprecated».
         modelo: "fal-ai/bytedance/omnihuman/v1.5",
+        // El gesto de la línea (C-GESTOS-1) y una boca bien sincronizada (Richard: «fíjate en los movimientos de
+        // la boca»). El cuerpo se queda en su sitio para que el recorte y el tamaño no salten entre líneas.
+        prompt: gesto
+          ? `${gesto} Natural, expressive talking with accurate lip sync to the speech, clear mouth movements. Full body stays in frame, feet in place, plain background, no camera movement.`
+          : undefined,
         salida: crudo,
       });
       costo += r.costoUsd;
@@ -260,6 +277,15 @@ async function pasoPresentadores(plan: PlanExplicador, carpetaPlan: string, trab
   };
   // De a cuatro a la vez: cada clip tarda unos minutos en la nube.
   for (let k = 0; k < lineas.length; k += 4) await Promise.all(lineas.slice(k, k + 4).map(unaLinea));
+  // Los gestos nuevos quedan en el historial para que el próximo video no los repita (C-GESTOS-1).
+  if (archivoHistorial && pendientes.length) {
+    for (const { quien, gesto } of pendientes) {
+      const nombre = gente[quien]?.nombre ?? `presentador ${quien}`;
+      if (gesto && !(historial[nombre] ?? []).includes(gesto))
+        historial[nombre] = [...(historial[nombre] ?? []), gesto];
+    }
+    await writeFile(archivoHistorial, JSON.stringify(historial, null, 2));
+  }
   // El cuadro quieto de cada uno: el primero de su primera línea, con su transparencia.
   for (const [q] of gente.entries()) {
     const primera = lineas.find((l) => l.quien === q);
@@ -299,6 +325,15 @@ async function pasoVoz(plan: PlanExplicador, trabajo: string): Promise<VozGuarda
   const g = await vozConversacion(plan, carpeta, trabajo, firma);
   await writeFile(json, JSON.stringify(g, null, 2));
   return g;
+}
+
+/** Huella de los archivos de la plantilla (si cambian, el video se vuelve a armar aunque el plan sea el mismo). */
+async function huellaPlantilla(): Promise<string> {
+  const { createHash } = await import("node:crypto");
+  const h = createHash("sha256");
+  for (const f of ["remotion/Explicador.tsx", "remotion/explicador-tipos.ts"])
+    h.update(await readFile(path.join(path.dirname(new URL(import.meta.url).pathname), f)));
+  return h.digest("hex").slice(0, 16);
 }
 
 async function propsDe(
@@ -365,23 +400,44 @@ async function propsDe(
       nombre: p.nombre,
       rol: p.rol,
     })),
-    turnos: plan.partes.flatMap((p, i) => {
-      const t = voz.tramos?.[i];
-      if (typeof p === "string" || !("quien" in p) || !t) return [];
-      // Su clip hablando, si ya se hizo (--paso presentadores).
-      const clip = path.join(trabajo, "hablando", `linea-${i + 1}.webm`);
-      return [
-        {
-          quien: p.quien,
-          inicioMs: t.inicioMs,
-          finMs: t.finMs,
-          plano: p.plano,
-          video: existsSync(clip) ? rel(clip) : undefined,
-          recorteMs: t.recorteMs ?? 0,
-        },
-      ];
-    }),
+    turnos: [],
   };
+  // Cada línea con su clip (si ya se hizo con --paso presentadores) y el cuadro exacto con que arranca ese clip.
+  for (const [i, p] of plan.partes.entries()) {
+    const t = voz.tramos?.[i];
+    if (typeof p === "string" || !("quien" in p) || !t) continue;
+    const clip = path.join(trabajo, "hablando", `linea-${i + 1}.webm`);
+    let imagen: string | undefined;
+    if (existsSync(clip)) {
+      const recorte = t.recorteMs ?? 0;
+      const cuadro = path.join(trabajo, "hablando", `linea-${i + 1}-inicio-${Math.round(recorte)}.png`);
+      if (!existsSync(cuadro))
+        await exec("ffmpeg", [
+          "-y",
+          "-v",
+          "error",
+          "-c:v",
+          "libvpx-vp9",
+          "-ss",
+          ((recorte + (2 * 1000) / 30) / 1000).toFixed(3),
+          "-i",
+          clip,
+          "-frames:v",
+          "1",
+          cuadro,
+        ]);
+      if (existsSync(cuadro)) imagen = rel(cuadro);
+    }
+    props.turnos?.push({
+      quien: p.quien,
+      inicioMs: t.inicioMs,
+      finMs: t.finMs,
+      plano: p.plano,
+      video: existsSync(clip) ? rel(clip) : undefined,
+      imagen,
+      recorteMs: t.recorteMs ?? 0,
+    });
+  }
   if (plan.partes.some((p) => typeof p !== "string") && !voz.tramos)
     throw new Error("La voz guardada no trae sus tramos: hay que rehacerla para ubicar a cada presentador.");
   return props;
@@ -450,6 +506,9 @@ async function principal() {
   const { empaquetar } = await import("./render");
   const { renderMedia, renderStill, selectComposition } = await import("@remotion/renderer");
   const { COLOR_REMOTION, comprobarFormatoDeVideo } = await import("./formato-video");
+  // Las propiedades escriben archivos nuevos (el cuadro con que arranca cada clip): se calculan ANTES de empaquetar,
+  // porque el empaquetador copia la carpeta pública en ese momento y lo que se escriba después no lo encuentra.
+  for (const formato of plan.formatos) await propsDe(plan, carpetaPlan, trabajo, voz, formato);
   const serveUrl = await empaquetar(carpetaPlan);
   const soloFormato = args.includes("--formato") ? args[args.indexOf("--formato") + 1] : null;
   for (const formato of plan.formatos) {
@@ -481,11 +540,14 @@ async function principal() {
     // de `props-*.json`: el paso de cuadros también escribe ese archivo, y comparar con él reusaba un crudo viejo
     // después de corregir el plan (C-ARMADO-FRESCO, 2 dic 2026).
     const firmaCrudo = `${crudo}.props.json`;
+    // La firma lleva también la huella de la plantilla: corregir solo la plantilla (sin tocar el plan) reusaba el
+    // crudo viejo y el arreglo no salía (6 dic 2026).
+    const firmaAhora = `${textoProps}\n// plantilla ${await huellaPlantilla()}`;
     if (
       !crudoAlDia(
         existsSync(crudo),
         existsSync(firmaCrudo) ? await readFile(firmaCrudo, "utf8") : null,
-        textoProps,
+        firmaAhora,
       )
     ) {
       await renderMedia({
@@ -498,7 +560,7 @@ async function principal() {
         inputProps: props,
         chromiumOptions: { gl: "angle" },
       });
-      await writeFile(firmaCrudo, textoProps);
+      await writeFile(firmaCrudo, firmaAhora);
     }
     const final = path.join(trabajo, `${plan.archivo}-${formato}.mp4`);
     await nivelarAudio(crudo, final);

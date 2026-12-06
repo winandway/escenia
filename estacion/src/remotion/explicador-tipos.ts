@@ -16,8 +16,15 @@ export type MomentoExplicador = {
     | "pasos"
     | "linea"
     | "barras"
-    | "telefonos";
+    | "telefonos"
+    | "descarga";
   inicioMs: number;
+  /** Color de fondo de este momento (C-TONOS). */
+  fondo?: "oscuro" | "rojo" | "noche" | "claro";
+  /** Billetes que caen sobre el momento. */
+  lluvia?: "dolares";
+  /** Un clip (foto animada) de fondo a pantalla completa, en lugar de la foto quieta. */
+  video?: string;
   finMs: number;
   imagen?: string;
   /** Una segunda foto que se ve en mosaico con la primera (dos motos lado a lado). */
@@ -108,6 +115,9 @@ export type PropsExplicador = {
     plano?: "dos" | "solo" | "medio";
     /** Su clip hablando en esta línea (FlashTalk sin fondo); sin él, su foto quieta. */
     video?: string;
+    /** El cuadro de su clip con que arranca esta línea (con transparencia): se ve en los dos primeros cuadros, que el
+     *  clip puede traer vacíos. Antes se usaba la foto quieta de otra línea y se veía saltar de postura y de tamaño. */
+    imagen?: string;
     /** Lo que se le recortó a la voz de esta línea al principio: el clip arranca ahí para que la boca coincida. */
     recorteMs?: number;
   }[];

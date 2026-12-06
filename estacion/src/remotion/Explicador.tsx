@@ -3,6 +3,7 @@
 // mide contra el ancho y el alto del cuadro. Cada momento entra cuando la voz dice su frase; los subtítulos van
 // como en CapCut (pocas palabras, la que se dice en color). El plan con el texto y las fotos vive fuera de git.
 import { loadFont } from "@remotion/google-fonts/Montserrat";
+import { createContext, useContext } from "react";
 import {
   AbsoluteFill,
   Audio,
@@ -35,6 +36,30 @@ const { fontFamily } = loadFont("normal", {
 const FPS = 30;
 const fr = (ms: number) => Math.round((ms / 1000) * FPS);
 const AMARILLO = "#FFD400";
+
+/**
+ * C-TONOS (Richard, 6 dic 2026: «la pantalla de otro color… no todo el video igual»): cada momento puede ir sobre su
+ * propio fondo. El texto y el resalte cambian con él para que siempre se lean.
+ */
+type Tono = { nombre: "oscuro" | "rojo" | "noche" | "claro"; texto: string; resalte: string; sombra: string };
+const TonoCtx = createContext<Tono>({
+  nombre: "oscuro",
+  texto: "#fff",
+  resalte: "",
+  sombra: "0 4px 18px rgba(0,0,0,.55)",
+});
+function tonoDe(nombre: MomentoExplicador["fondo"], acento: string): Tono {
+  switch (nombre) {
+    case "rojo":
+      return { nombre, texto: "#fff", resalte: AMARILLO, sombra: "0 4px 18px rgba(0,0,0,.35)" };
+    case "noche":
+      return { nombre, texto: "#fff", resalte: AMARILLO, sombra: "0 4px 18px rgba(0,0,0,.55)" };
+    case "claro":
+      return { nombre, texto: "#111", resalte: acento, sombra: "none" };
+    default:
+      return { nombre: "oscuro", texto: "#fff", resalte: acento, sombra: "0 4px 18px rgba(0,0,0,.55)" };
+  }
+}
 
 /** El tamaño de referencia: el lado corto (1080 en los dos formatos). */
 function useMedidas() {
@@ -160,19 +185,50 @@ function FotoViva({ src, f, total, indice }: { src: string; f: number; total: nu
   );
 }
 
+/**
+ * Una foto animada (clip de 5 s) de fondo a pantalla completa. Si el momento dura más que el clip, el clip va más
+ * despacio para no quedarse en negro; además se acerca un poco, como la foto viva.
+ */
+function VideoViva({ src, f, total, indice }: { src: string; f: number; total: number; indice: number }) {
+  const segundos = total / FPS;
+  const ritmo = Math.min(1, 4.8 / Math.max(0.1, segundos));
+  const p = interpolate(f, [0, Math.max(1, total)], [0, 1], { extrapolateRight: "clamp" });
+  const escala = indice % 2 === 0 ? 1.02 + 0.06 * p : 1.08 - 0.06 * p;
+  return (
+    <OffthreadVideo
+      src={staticFile(src)}
+      muted
+      playbackRate={ritmo}
+      style={{
+        position: "absolute",
+        inset: 0,
+        width: "100%",
+        height: "100%",
+        objectFit: "cover",
+        transform: `scale(${escala})`,
+      }}
+    />
+  );
+}
+
 function Fondo({ acento, oscuro }: { acento: string; oscuro: string }) {
   const f = useCurrentFrame();
+  const tono = useContext(TonoCtx);
   const g = 30 + Math.sin(f / 50) * 8;
+  const fondo =
+    tono.nombre === "rojo"
+      ? `radial-gradient(circle at ${g}% 25%, #ffffff22 0%, transparent 45%), linear-gradient(160deg, ${acento} 0%, #7a020c 100%)`
+      : tono.nombre === "noche"
+        ? `radial-gradient(circle at ${g}% 25%, #2f7bff40 0%, transparent 50%), linear-gradient(160deg, #071634 0%, #12336b 100%)`
+        : tono.nombre === "claro"
+          ? `radial-gradient(circle at ${g}% 20%, ${acento}14 0%, transparent 45%), linear-gradient(160deg, #ffffff 0%, #eef0f4 100%)`
+          : `radial-gradient(circle at ${g}% 25%, ${acento}33 0%, transparent 45%), linear-gradient(160deg, ${oscuro} 0%, #1c0204 100%)`;
+  const rayas = tono.nombre === "claro" ? "rgba(0,0,0,.035)" : "rgba(255,255,255,.035)";
   return (
-    <AbsoluteFill
-      style={{
-        background: `radial-gradient(circle at ${g}% 25%, ${acento}33 0%, transparent 45%), linear-gradient(160deg, ${oscuro} 0%, #1c0204 100%)`,
-      }}
-    >
+    <AbsoluteFill style={{ background: fondo }}>
       <AbsoluteFill
         style={{
-          backgroundImage:
-            "repeating-linear-gradient(135deg, rgba(255,255,255,.035) 0 2px, transparent 2px 46px)",
+          backgroundImage: `repeating-linear-gradient(135deg, ${rayas} 0 2px, transparent 2px 46px)`,
           transform: `translateX(${(f % 46) * 0.6}px)`,
         }}
       />
@@ -180,20 +236,119 @@ function Fondo({ acento, oscuro }: { acento: string; oscuro: string }) {
   );
 }
 
-function Momento({ m, indice, props }: { m: MomentoExplicador; indice: number; props: PropsExplicador }) {
+/** Pseudoazar fijo (el mismo en cada cuadro): Remotion pinta cada cuadro por separado. */
+const azar = (n: number) => {
+  const x = Math.sin(n * 12.9898) * 43758.5453;
+  return x - Math.floor(x);
+};
+
+/** Billetes de dólar que caen girando (C-TONOS · lluvia «dolares»). */
+function LluviaDolares({ total }: { total: number }) {
   const f = useCurrentFrame();
+  const { width, height, u } = useMedidas();
+  const billetes = Array.from({ length: 22 }, (_, i) => i);
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none", overflow: "hidden" }}>
+      {billetes.map((i) => {
+        const retraso = Math.floor(azar(i + 1) * Math.min(24, total * 0.4));
+        const t = f - retraso;
+        if (t < 0) return null;
+        const vel = (14 + azar(i + 7) * 12) * u;
+        const x = azar(i + 3) * width;
+        const y = -160 * u + t * vel;
+        if (y > height + 200 * u) return null;
+        const giro = Math.sin(t / (6 + azar(i) * 6) + i) * 35 + azar(i + 11) * 40 - 20;
+        const escala = 0.7 + azar(i + 5) * 0.6;
+        return (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              left: x - 80 * u,
+              top: y,
+              width: 170 * u,
+              height: 78 * u,
+              transform: `rotate(${giro}deg) scale(${escala}) rotateX(${Math.sin(t / 5 + i) * 50}deg)`,
+              borderRadius: 8 * u,
+              background: "linear-gradient(135deg, #3f8f3f 0%, #7cc576 50%, #2f7a35 100%)",
+              border: `${3 * u}px solid #1d5c24`,
+              boxShadow: "0 8px 18px rgba(0,0,0,.35)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: `0 ${12 * u}px`,
+              color: "#123d17",
+              fontWeight: 900,
+              fontSize: 30 * u,
+            }}
+          >
+            <span>$</span>
+            <div
+              style={{
+                width: 46 * u,
+                height: 46 * u,
+                borderRadius: "50%",
+                border: `${3 * u}px solid #1d5c24`,
+                background: "#a9dba3",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 26 * u,
+              }}
+            >
+              5
+            </div>
+            <span>$</span>
+          </div>
+        );
+      })}
+    </AbsoluteFill>
+  );
+}
+
+/** Cada momento con su tono de fondo y, si lo pide, la lluvia de billetes encima. */
+function Momento({ m, indice, props }: { m: MomentoExplicador; indice: number; props: PropsExplicador }) {
+  const tono = tonoDe(m.fondo, props.acento);
+  return (
+    <TonoCtx.Provider value={tono}>
+      <MomentoInterno m={m} indice={indice} props={props} />
+      {/* En la cifra los billetes caen por detrás del número (se pintan dentro); en lo demás, por encima. */}
+      {m.lluvia === "dolares" && m.tipo !== "cifra" ? (
+        <LluviaDolares total={fr(m.finMs - m.inicioMs)} />
+      ) : null}
+    </TonoCtx.Provider>
+  );
+}
+
+function MomentoInterno({
+  m,
+  indice,
+  props,
+}: {
+  m: MomentoExplicador;
+  indice: number;
+  props: PropsExplicador;
+}) {
+  const f = useCurrentFrame();
+  const tono = useContext(TonoCtx);
   const { width, height, vertical, u } = useMedidas();
   const total = fr(m.finMs - m.inicioMs);
   const { acento } = props;
   const rel = (ms?: number) => fr((ms ?? m.inicioMs) - m.inicioMs);
   // Zona libre para el contenido: en vertical, arriba de los subtítulos; en horizontal, todo menos la franja de abajo.
   // Con presentadores, lo presentado va en el centro (horizontal) o arriba (vertical), detrás de ellos.
-  const conGente = Boolean(props.presentadores?.length);
+  // Con presentadores centrados, solo se ven en las fotos y en el cierre (C-UNO-A-LA-VEZ): en lo demás la pantalla es
+  // toda del contenido, hasta los subtítulos (C-SIN-VACIO: antes quedaba media pantalla vacía debajo del título).
+  const conGente =
+    Boolean(props.presentadores?.length) &&
+    !(props.presentadores_centrados && vertical && !["foto", "cierre"].includes(m.tipo));
   const altoGente = (props.presentadores_alto ?? 900) * u;
   const zona = vertical
-    ? conGente
-      ? { top: 190 * u, bottom: altoGente + 30 * u, lados: 44 * u }
-      : { top: 230 * u, bottom: height - 1380 * u, lados: 60 * u }
+    ? !conGente && props.presentadores_centrados && props.subtitulos_abajo
+      ? { top: 190 * u, bottom: 380 * u, lados: 50 * u }
+      : conGente
+        ? { top: 190 * u, bottom: altoGente + 30 * u, lados: 44 * u }
+        : { top: 230 * u, bottom: height - 1380 * u, lados: 60 * u }
     : conGente
       ? { top: 120 * u, bottom: 200 * u, lados: 470 * u }
       : { top: 130 * u, bottom: 190 * u, lados: 120 * u };
@@ -201,16 +356,16 @@ function Momento({ m, indice, props }: { m: MomentoExplicador; indice: number; p
     m.titulo ? (
       <div
         style={{
-          color: "#fff",
+          color: tono.texto,
           fontWeight: 900,
           fontSize: (conGente ? 62 : vertical ? 78 : 76) * u,
           lineHeight: 1.05,
           textAlign: "center",
-          textShadow: "0 4px 18px rgba(0,0,0,.55)",
+          textShadow: tono.sombra,
           ...estilo,
         }}
       >
-        <ConResalte texto={m.titulo} acento={acento} />
+        <ConResalte texto={m.titulo} acento={tono.resalte || acento} />
       </div>
     ) : null;
 
@@ -220,7 +375,11 @@ function Momento({ m, indice, props }: { m: MomentoExplicador; indice: number; p
     return (
       // Sin entrada desde negro (C-MINIA-1): el primer cuadro del video ya trae la foto y el gancho.
       <AbsoluteFill style={{ background: "#000" }}>
-        <FotoViva src={m.imagen} f={f} total={total} indice={indice} />
+        {m.video ? (
+          <VideoViva src={m.video} f={f} total={total} indice={indice} />
+        ) : (
+          <FotoViva src={m.imagen} f={f} total={total} indice={indice} />
+        )}
         <AbsoluteFill
           style={{
             background:
@@ -409,6 +568,7 @@ function Momento({ m, indice, props }: { m: MomentoExplicador; indice: number; p
             <FotoViva src={m.imagen} f={f} total={total} indice={indice} />
           </AbsoluteFill>
         ) : null}
+        {m.lluvia === "dolares" ? <LluviaDolares total={total} /> : null}
         <div
           style={{
             position: "absolute",
@@ -655,6 +815,103 @@ function Momento({ m, indice, props }: { m: MomentoExplicador; indice: number; p
               }}
             />
           </div>
+        </div>
+      </AbsoluteFill>
+    );
+  }
+
+  if (m.tipo === "descarga") {
+    // Invitación a descargar en medio del video: el logo grande, el botón de Google Play que late y una mano que lo
+    // toca (Richard, 6 dic 2026: «utilizar en alguna parte el logo donde tú invitas a la gente a que descargue»).
+    const s = spring({ frame: f, fps: FPS, config: { damping: 13 } });
+    const late = 1 + Math.sin(f / 4) * 0.035;
+    const toque = interpolate(f, [18, 26, 30, 36], [140, 0, 0, 30], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    });
+    const anillo = interpolate((f - 26) % 30, [0, 30], [0, 1], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    });
+    return (
+      <AbsoluteFill>
+        <Fondo acento={acento} oscuro={props.oscuro} />
+        <div
+          style={{
+            position: "absolute",
+            top: zona.top,
+            bottom: props.subtitulos_abajo ? 360 * u : zona.bottom,
+            left: zona.lados,
+            right: zona.lados,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 48 * u,
+          }}
+        >
+          <div
+            style={{
+              background: "#0b0b0b",
+              borderRadius: 60 * u,
+              padding: `${44 * u}px ${70 * u}px`,
+              boxShadow: "0 24px 70px rgba(0,0,0,.35)",
+              transform: `scale(${s})`,
+            }}
+          >
+            <Img
+              src={staticFile(props.logo)}
+              style={{ height: 150 * u, maxWidth: 640 * u, objectFit: "contain" }}
+            />
+          </div>
+          {titulo({
+            fontSize: 74 * u,
+            opacity: interpolate(f, [6, 14], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
+          })}
+          {m.imagen ? (
+            <div style={{ position: "relative", transform: `scale(${late})` }}>
+              <div
+                style={{
+                  position: "absolute",
+                  inset: -18 * u,
+                  borderRadius: 30 * u,
+                  border: `${6 * u}px solid ${tono.resalte || acento}`,
+                  opacity: f > 26 ? 1 - anillo : 0,
+                  transform: `scale(${1 + anillo * 0.25})`,
+                }}
+              />
+              <Img
+                src={staticFile(m.imagen)}
+                style={{ height: 150 * u, borderRadius: 22 * u, boxShadow: "0 14px 40px rgba(0,0,0,.4)" }}
+              />
+              <div
+                style={{
+                  position: "absolute",
+                  right: -110 * u,
+                  bottom: -40 * u,
+                  fontSize: 120 * u,
+                  transform: `translate(${toque * 0.6 * u}px, ${toque * u}px) rotate(-18deg)`,
+                  filter: "drop-shadow(0 8px 14px rgba(0,0,0,.4))",
+                }}
+              >
+                👆
+              </div>
+            </div>
+          ) : null}
+          {m.subtitulo ? (
+            <div
+              style={{
+                color: tono.texto,
+                fontWeight: 800,
+                fontSize: 44 * u,
+                textAlign: "center",
+                opacity: 0.95,
+                marginTop: 30 * u,
+              }}
+            >
+              <ConResalte texto={m.subtitulo} acento={tono.resalte || acento} />
+            </div>
+          ) : null}
         </div>
       </AbsoluteFill>
     );
@@ -1576,7 +1833,8 @@ function Presentadores({
   const { u, vertical, width, height } = useMedidas();
   const ms = (f / FPS) * 1000;
   if (ms >= hastaMs) return null;
-  if (oculto?.some(([a, b]) => ms >= a && ms < b)) return null;
+  // Por cuadros, igual que las secuencias de los momentos: en milisegundos quedaba un cuadro de más a la vista.
+  if (oculto?.some(([a, b]) => f >= fr(a) && f < fr(b))) return null;
   // El turno vigente: el que está sonando, o el último que sonó (en las pausas no se vuelve al plano general).
   let k = -1;
   for (let j = 0; j < turnos.length; j++) if ((turnos[j]?.inicioMs ?? 0) - 120 <= ms) k = j;
@@ -1596,12 +1854,15 @@ function Presentadores({
         const cabezaY = height - alto - 30 * u;
         const a = estadoDe(i, p.lado, previo, vertical, width, height, alto, cabezaY, centrado);
         const b = estadoDe(i, p.lado, turno, vertical, width, height, alto, cabezaY, centrado);
+        // Con uno solo en el centro, quien empieza a hablar aparece de golpe en su sitio: antes entraba volando
+        // chiquito desde el borde y se veía un instante en la esquina (C-UNO-A-LA-VEZ, 6 dic 2026).
+        const tt = centrado ? 1 : t;
         const e: Estado = {
-          escala: a.escala + (b.escala - a.escala) * t,
-          x: a.x + (b.x - a.x) * t,
-          y: a.y + (b.y - a.y) * t,
-          giro: a.giro + (b.giro - a.giro) * t,
-          luz: a.luz + (b.luz - a.luz) * t,
+          escala: a.escala + (b.escala - a.escala) * tt,
+          x: a.x + (b.x - a.x) * tt,
+          y: a.y + (b.y - a.y) * tt,
+          giro: a.giro + (b.giro - a.giro) * tt,
+          luz: a.luz + (b.luz - a.luz) * tt,
         };
         const habla = turno?.quien === i && ms <= (turno?.finMs ?? 0) + 200;
         const izquierda = p.lado === "izquierda";
@@ -1636,7 +1897,11 @@ function Presentadores({
             {/* Su foto quieta cuando escucha y en los dos primeros cuadros de su clip (que pueden venir vacíos);
                 después, solo el clip. Nunca las dos a la vez: así no desaparece ni se ve doble al cambiar de línea. */}
             {!clip || !turno || f < fr(turno.inicioMs) + 2 ? (
-              <Img src={staticFile(p.imagen)} style={{ height: alto, width: "auto", display: "block" }} />
+              <Img
+                // Mientras arranca su clip, el primer cuadro de ESE clip (misma postura y tamaño).
+                src={staticFile(clip && turno?.imagen ? turno.imagen : p.imagen)}
+                style={{ height: alto, width: "auto", display: "block" }}
+              />
             ) : null}
             {clip && turno ? (
               <Sequence from={fr(turno.inicioMs) + 2} layout="none">

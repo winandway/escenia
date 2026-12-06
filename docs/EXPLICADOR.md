@@ -92,3 +92,36 @@ marcas de color (yuv420p, rango tv, BT.709).
 - La firma de cada línea de voz es quién, ritmo y texto: cambiar un plano no vuelve a pagar la voz.
 - Subtítulos: una cifra dicha en palabras no se parte; las cifras y las barras salen ya completas (nunca un número
   a medias en una hoja de cuadros).
+
+## Más vida en los anuncios con presentadores (6 dic 2026, Richard: «póngale más candela… un video más profesional»)
+
+Nació con «Ya llegamos a Puerto Ordaz y San Félix» de Divoox (publicidad/divoox/ya-llegamos, fuera de git).
+
+- **Fondos de color por momento (C-TONOS):** `fondo` en cada momento: `oscuro` (negro con rojo, el de siempre),
+  `rojo`, `noche` (azul) o `claro` (blanco). El texto y el resalte cambian solos para que se lean: en rojo y en noche
+  el resalte va en amarillo. El claro solo se acepta en «telefono», «titulo» y «descarga».
+- **Lluvia de billetes:** `"lluvia": "dolares"` en un momento (por ejemplo, la cifra del regalo). Caen girando billetes
+  verdes dibujados en la plantilla, sin costo.
+- **Fotos con movimiento:** `"video": "animadas/<clip>.mp4"` en una foto de pantalla completa. El clip sale de la foto
+  con Kling 2.5 Turbo Pro: 35 ¢ por 5 s, con `src/animar-imagen.ts --modelo kling`. Si el momento dura más que el clip,
+  el clip va más despacio para no quedar en negro. Las fotos reales vienen de Wikimedia Commons, con licencia libre y
+  su crédito en pantalla.
+- **Momento «descarga»:**
+  - va en medio del video;
+  - lleva el logo grande en una tarjeta oscura, el título y el botón de Google Play (`imagen`), que late;
+  - una mano toca el botón y el `subtitulo` va debajo.
+- **Ninguna pantalla vacía (C-SIN-VACIO):**
+  - en un plan con presentadores, un «titulo» sin `imagen` no pasa la validación;
+  - con presentadores centrados, los momentos sin persona usan toda la pantalla hasta los subtítulos.
+- **Gestos distintos (C-GESTOS-1):**
+  - cada línea de un presentador lleva `gesto`, que va en inglés en la indicación de OmniHuman 1.5, junto con un
+    pedido de buena sincronía de la boca;
+  - la misma persona no repite gesto en el video;
+  - tampoco repite uno de los videos anteriores: `historial_gestos` apunta a un archivo junto al plan, el de Divoox es
+    publicidad/divoox/gestos-usados.json, y cada video nuevo le suma los suyos;
+  - además conviene alternar poses: varias entradas en `presentadores` con el mismo nombre y otra foto (Camila con los
+    brazos abiertos o con la mano en la cintura; Juan con los brazos abajo o con el teléfono). Cada entrada se cuenta
+    como la misma persona para los gestos.
+- **Cada frase con la persona a la vista:** con presentadores centrados, el que habla solo se ve en fotos y en el
+  cierre. Para no pagar clips que no se ven, cada línea arranca sobre una foto de lugar y después corta al teléfono, la
+  cifra o la lista.
