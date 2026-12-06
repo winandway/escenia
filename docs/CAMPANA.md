@@ -56,3 +56,13 @@ avatar` (FlashTalk sobre verde, 2 ¢/s) → mejorar el verde a 1080p (`avatar-me
 - `--formatos 9x16,16x9`: el 16:9 (1920×1080) pone a la persona a la izquierda, el teléfono al centro y los
   subtítulos a la derecha; el cierre en dos columnas (logo y pasos | QR y Google Play).
 - Primer uso: «Camila presenta Divoox» (plan `publicidad/divoox/campana-meta/plan-camila.json`), 22,6 s, 51 ¢.
+
+## Fondo de lugar real «caminando» (Camila, 6 dic 2026)
+
+- Richard: «el fondo es oscuro y no se nota que se desplaza». En el plan, `escenario: { imagen, cx: 540, movimiento:
+"caminar", credito }`: la foto real (Commons, con licencia) va detrás de la presentadora; la calle se aleja despacio a
+  lo largo de TODO el video (escala 1,34 → 1,14), se desliza de lado (140 px) y se mece un poco al ritmo del paso.
+- El crédito de la foto sale chico abajo a la derecha (CC BY-SA lo pide). Licencias en
+  `publicidad/divoox/campana-meta/graficos/fondos/LICENCIAS.md`.
+- Primer uso: «01 Ya llegó Divoox» (avenida de Alta Vista Sur, Puerto Ordaz) y «08 ¿Tienes que mandar algo?» de Tucaní
+  (calle de Jají, Mérida: de Tucaní no hay fotos libres y no se dice que sea Tucaní). Costo: 0 $.

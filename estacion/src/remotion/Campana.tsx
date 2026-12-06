@@ -76,6 +76,13 @@ export type PropsCampana = {
     cx: number;
     /** Otros lugares reales que entran a lo largo del video (en `desdeMs`, con un fundido corto). */
     cambios?: { desdeMs: number; imagen: string }[];
+    /**
+     * «caminar» (Camila, 6 dic 2026: «que se vea que ella camina y avanza»): la calle se aleja despacio (como si ella
+     * viniera hacia la cámara), se desliza de lado y se mece un poco al ritmo del paso. «suave» es el de siempre.
+     */
+    movimiento?: "suave" | "caminar";
+    /** Crédito de la foto, chico abajo (CC BY-SA lo pide). */
+    credito?: string;
   };
   cierre: {
     desdeMs: number;
@@ -251,8 +258,15 @@ function Fondo({ p, desdeMs = 0 }: { p: PropsCampana; desdeMs?: number }) {
         {visibles.map((l, i) => {
           const hasta = lugares[lugares.indexOf(l) + 1]?.desdeMs ?? p.duracionMs;
           const t = Math.min(1, Math.max(0, (ahora - l.desdeMs) / Math.max(1, hasta - l.desdeMs)));
-          const escala = 1.04 + 0.1 * t;
-          const x = (lugares.indexOf(l) % 2 === 0 ? 1 : -1) * (18 - 40 * t);
+          const caminar = p.escenario?.movimiento === "caminar";
+          // Al caminar, el avance es el de TODO el video (no salta entre escenas): la calle pasa de cerca a lejos.
+          const tg = Math.min(1, Math.max(0, ahora / Math.max(1, p.duracionMs)));
+          const paso = Math.sin((ahora / 1000) * Math.PI * 2 * 0.9);
+          const escala = caminar ? 1.34 - 0.2 * tg : 1.04 + 0.1 * t;
+          const x = caminar
+            ? 70 - 140 * tg + 3 * paso
+            : (lugares.indexOf(l) % 2 === 0 ? 1 : -1) * (18 - 40 * t);
+          const y = caminar ? 5 * Math.abs(paso) : 0;
           const entra =
             l.desdeMs === 0
               ? 1
@@ -267,12 +281,28 @@ function Fondo({ p, desdeMs = 0 }: { p: PropsCampana; desdeMs?: number }) {
                 height,
                 objectFit: "cover",
                 opacity: entra,
-                transform: `translateX(${x}px) scale(${escala})`,
+                transform: `translate(${x}px, ${y}px) scale(${escala})`,
                 transformOrigin: "50% 62%",
               }}
             />
           );
         })}
+        {p.escenario.credito ? (
+          <div
+            style={{
+              position: "absolute",
+              right: 18,
+              bottom: 14,
+              zIndex: 2,
+              color: "rgba(255,255,255,0.75)",
+              fontFamily: "Helvetica, Arial, sans-serif",
+              fontSize: 15,
+              textShadow: "0 1px 3px rgba(0,0,0,0.9)",
+            }}
+          >
+            {p.escenario.credito}
+          </div>
+        ) : null}
         {/* Sombra arriba (logo y títulos) y abajo (subtítulos), para leer sobre la foto. */}
         <AbsoluteFill
           style={{

@@ -47,7 +47,15 @@ export type PlanCampana = {
   qr_texto: string[];
   cola_ms: number;
   /** Foto real detrás de la presentadora (1080×1920), con movimiento de cámara; ella en `cx` (puntos). */
-  escenario?: { imagen: string; cx: number; cambios?: { frase: string; imagen: string }[] };
+  escenario?: {
+    imagen: string;
+    cx: number;
+    cambios?: { frase: string; imagen: string }[];
+    /** «caminar»: la calle se aleja y se desliza con un vaivén de paso, para que se vea que ella avanza (6 dic 2026). */
+    movimiento?: "suave" | "caminar";
+    /** Crédito de la foto en pantalla (obligatorio con CC BY-SA). */
+    credito?: string;
+  };
   /** El cierre con presentadora: los tres pasos, la línea de arriba y si va sin la insignia de Google Play. */
   cierre_pasos?: string[];
   cierre_cabecera?: string;
@@ -261,6 +269,8 @@ async function armarProps(rutaPlan: string, formato: Formato) {
           escenario: {
             imagen: await copiar(path.resolve(carpeta, plan.escenario.imagen), "escenario.png"),
             cx: plan.escenario.cx,
+            ...(plan.escenario.movimiento ? { movimiento: plan.escenario.movimiento } : {}),
+            ...(plan.escenario.credito ? { credito: plan.escenario.credito } : {}),
             cambios: await Promise.all(
               (plan.escenario.cambios ?? []).map(async (c, k) => ({
                 desdeMs: inicioDeFrase(ps, c.frase),
