@@ -218,7 +218,7 @@ function zonas(ancho: number, alto: number, figura?: boolean) {
         qr: { y: 1060, lado: 270, cx: 900 },
         insignia: { ancho: 280 },
         // Los tres pasos van a la izquierda, debajo de su brazo; la fecha arriba, sobre su cabeza.
-        pildoras: { x: 20, y: 1040, ancho: 330, cabeceraY: 232 },
+        pildoras: { x: 16, y: 1040, ancho: 292, cabeceraY: 232 },
       },
     };
   return {
@@ -888,7 +888,7 @@ function CierreFigura({ p }: { p: PropsCampana }) {
                   boxShadow: "0 10px 24px rgba(0,0,0,0.45)",
                   fontFamily: "Helvetica, Arial, sans-serif",
                   fontWeight: 800,
-                  fontSize: 28,
+                  fontSize: 25,
                   color: "#140608",
                   whiteSpace: "nowrap",
                 }}
