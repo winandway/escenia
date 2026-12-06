@@ -26,6 +26,8 @@ export type PlanCampana = {
   archivo: string;
   /** La foto 9:16 del presentador (la MISMA en todos los videos de la campaña). */
   foto: string;
+  /** El modelo que hace hablar al presentador (C-AVATAR-BAJA): FlashTalk se dio de baja el 6 dic 2026. */
+  modelo_avatar?: string;
   /**
    * La persona de cuerpo entero SIN fondo, ya hablando (WebM con alfa, relativo al plan). Si está, sale de pie
    * (gancho, llamado y al lado del teléfono) en vez de a pantalla completa y en el círculo (Camila, 2 dic 2026).
@@ -118,7 +120,7 @@ async function pasoPresentador(rutaPlan: string) {
     const r = await generarAvatar({
       imagen: path.resolve(carpeta, plan.foto),
       audio: voz.rutaMp3,
-      modelo: "fal-ai/flashtalk",
+      modelo: plan.modelo_avatar ?? "fal-ai/flashtalk",
       salida: clip,
       avisar: (t) => console.log(`  ${t}`),
     });

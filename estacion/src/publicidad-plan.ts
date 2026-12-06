@@ -28,6 +28,11 @@ export const esquemaPlanPublicidad = z
      */
     logo: z.string().default(""),
     avatar: z.string().optional(),
+    /**
+     * El modelo que hace hablar a la persona. FlashTalk (el de siempre) se dio de baja en fal.ai el 6 dic 2026
+     * (C-AVATAR-BAJA): para gastar en otro hay que ponerlo aquí a propósito, y tiene que estar aprobado.
+     */
+    modelo_avatar: z.string().default("fal-ai/flashtalk"),
     musica: z.string().optional(),
     /** La venezolana por defecto: con la femenina de catálogo «suena a extranjera» (Richard, 17 oct 2026). */
     voz: z.enum(VOCES).default("venezolana"),

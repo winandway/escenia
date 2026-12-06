@@ -679,7 +679,7 @@ export async function pasoPersonas(
       const res = await generarAvatar({
         imagen: rutaVerde,
         audio: pedazoMp3,
-        modelo: "fal-ai/flashtalk",
+        modelo: plan.modelo_avatar,
         salida: clip,
         avisar: (t) => void avisar(t),
       });
@@ -754,7 +754,7 @@ export async function pasoAvatar(
       const r = await generarAvatar({
         imagen: vertical,
         audio: voz.rutaMp3,
-        modelo: "fal-ai/flashtalk",
+        modelo: plan.modelo_avatar,
         salida: clip,
         avisar: (t) => void avisar(t),
       });
@@ -799,7 +799,7 @@ export async function pasoAvatar(
     const r = await generarAvatar({
       imagen: verde,
       audio: voz.rutaMp3,
-      modelo: "fal-ai/flashtalk",
+      modelo: plan.modelo_avatar,
       salida: clip,
       avisar: (t) => void avisar(t),
     });
