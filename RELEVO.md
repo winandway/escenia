@@ -2,6 +2,16 @@
 
 > Lo escribe la sesión que se cierra por tamaño; lo lee primero la sesión nueva.
 
+## 6 dic 2026 — HECHO: piezas «Ya llegamos» sin fecha ni regalo (orden de Richard por Gerencia)
+
+- El 12 dic a las 00:00 de Venezuela se acaba el regalo de 5 USD: todo lo que dice 5 USD o «12 de diciembre» se apaga.
+  Las 10 piezas de reemplazo están en Entregas → Divoox → Videos de Divoox → «7 - Ya llegamos (desde el 12 dic)» →
+  «PARA PUBLICAR» (un archivo 1080x1920 por video, numerado, con LEEME.txt: texto y a qué reemplaza).
+- fal.ai dio de baja FlashTalk y Hunyuan: ahora el presentador habla con Kling Avatar v2 Standard (C-AVATAR-BAJA).
+  Yuswaldo y Tucaní 3 y 4 salieron gratis reusando tramos con `persona: "ninguna"`. Costo total: unos 3,90 USD.
+- Inventario de lo publicado con enlaces para archivar el 12: notas de Gerencia, «inventario-5usd-y-12dic-6dic.md».
+- Programar en Metricool necesita el sí de Richard en el chat de escenia-metricool; los anuncios de Meta los programa Gerencia.
+
 ## 1 dic 2026 — HECHO: campaña de lanzamiento en TUCANÍ con Heriberto Montes, 4 videos (orden de Richard por Gerencia)
 
 - Planes en publicidad/divoox/tucani/: plan-1-clientes-5-dolares, plan-2-clientes-envios, plan-3-mototaxistas-unete,
