@@ -823,7 +823,8 @@ function CierreFigura({ p }: { p: PropsCampana }) {
   const Z = zonas(width, height, p.presentador.figura).cierreFigura;
   if (!Z) return null;
   const pasosAlto = Z.pasos ? (Z.pasos.ancho * p.cierre.pasosAlto) / p.cierre.pasosAncho : 0;
-  const pasos = p.cierre.pasosTexto ?? ["Descárgala hoy", "Crea tu cuenta", "Tus 5 $ listos"];
+  // Sin pasos ni cabecera en el plan, unos que no vencen (nada de fechas ni regalos por defecto).
+  const pasos = p.cierre.pasosTexto ?? ["Descárgala hoy", "Crea tu cuenta", "Pide tu carrera"];
   return (
     <AbsoluteFill>
       <Fondo p={p} desdeMs={p.cierre.desdeMs} />
@@ -852,7 +853,7 @@ function CierreFigura({ p }: { p: PropsCampana }) {
             }}
           >
             <Bloque
-              texto={p.cierre.cabecera ?? "LANZAMIENTO 12 DIC · CIUDAD GUAYANA"}
+              texto={p.cierre.cabecera ?? "DESCARGA DIVOOX"}
               estilo="acento"
               letra={62}
               acento={p.acento}
