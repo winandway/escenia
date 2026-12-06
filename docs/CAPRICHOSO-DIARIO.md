@@ -25,6 +25,13 @@ Reel, TikTok y YouTube Short) a las 9:00 de Michigan, un día tras otro y sin hu
 
 Costo esperado: unos 7 centavos de voz por video.
 
+## Candado C-CAPRICHOSO-1: ningún día sin video (6 dic 2026)
+
+Cada día a las 7:00 (America/Detroit) se revisa el calendario de Metricool de Caprichoso TV. Si hoy no tiene las
+cuatro publicaciones, se avisa a Gerencia en ese momento y el video se hace y se publica antes del mediodía. Lo hace
+la tarea `caprichoso-vigia-7am` (prompt en `planes/caprichoso-vigia-7am.md`). El 5 dic quedó sin video (tope de
+gasto de la semana); el 6 se cubrió a las 10:00.
+
 ## Temas ya hechos (no repetir)
 
 | Fecha de salida  | Tema                                                                                                                                                                     | Archivo                              |
@@ -32,4 +39,5 @@ Costo esperado: unos 7 centavos de voz por video.
 | 2 dic 2026 9:00  | «DtMF» de Bad Bunny le quitó a «Despacito» el récord de semanas en el número uno latino                                                                                  | publicidad/caprichoso/dtmf/          |
 | 3 dic 2026 9:00  | Celia Cruz: el «¡Azúcar!» nació de un mesero en Miami y terminó en la moneda de 25 centavos de EE. UU. (2024)                                                            | publicidad/caprichoso/celia-azucar/  |
 | 4 dic 2026 11:00 | «Feliz Navidad» de José Feliciano: se escribió en minutos, casi de broma y en verano; en 2026 entró al Registro Nacional de Grabaciones de la Biblioteca del Congreso    | publicidad/caprichoso/feliz-navidad/ |
+| 6 dic 2026 10:00 | «Oye Cómo Va»: el mambo de Tito Puente (1962) que Santana llevó al rock y al número 13 del Hot 100; Salón de la Fama de los Latin Grammy y de los Grammy                 | publicidad/caprichoso/oye-como-va/   |
 | 7 dic 2026 9:00  | «La Bamba»: Ritchie Valens la grabó a los 17 años casi sin hablar español; en 1987 la de Los Lobos fue la primera canción en español en llegar al número uno del Hot 100 | publicidad/caprichoso/la-bamba/      |

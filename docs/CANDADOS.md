@@ -2679,3 +2679,18 @@ pruebas/podcast-estudio.test.tsx pruebas/podcast-avatares.test.ts`. Comprobado e
   «The input video must have one side of length less than 1080 pixels for 1080p upscale».
 - **Qué se hizo:** si el clip ya trae 1080 o más en su lado menor, se salta la mejora y se pasa directo al croma.
 - **Cómo comprobar:** el registro no dice «mejorando a 1080p» con OmniHuman y cada línea deja su `linea-N.webm`.
+
+## C-CAPRICHOSO-1 — Ningún día de Caprichoso TV queda sin video y sin aviso (6 dic 2026)
+
+- **Qué se rompió:** el 5 y el 6 de diciembre de 2026 Caprichoso TV no tuvo video. La tarea diaria no corrió por el
+  tope de gasto de la semana y nadie avisó; se notó el 6 al revisar el calendario de Metricool.
+- **Qué se hizo:** el 6 dic se hizo y se publicó ese mismo día «Oye Cómo Va» (10:00, las cuatro redes). Gerencia
+  ordenó un vigía: cada día a las 7:00 (America/Detroit) se mira el calendario de la marca Caprichoso TV; si hoy no
+  tiene las cuatro publicaciones, se avisa a Gerencia en ese momento y el video se hace y se publica antes del
+  mediodía. El prompt completo de esa tarea está en `planes/caprichoso-vigia-7am.md` (fuera de git).
+- **Pendiente:** una ejecución automática no puede crear tareas programadas (la app pide a una persona). Gerencia
+  crea la tarea `caprichoso-vigia-7am` con ese prompt.
+- **Cómo comprobar:** en la lista de tareas programadas está `caprichoso-vigia-7am` a las 7:00, y un día sin video
+  deja un aviso con 🔴 en el chat de Gerencia antes de las 7:30.
+- **Qué NO tocar:** el vigía no hace el video de mañana (eso es de `caprichoso-video-diario`), para que nunca salgan
+  dos el mismo día.
