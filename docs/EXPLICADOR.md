@@ -28,7 +28,7 @@ la dice la voz: las cifras en letras) y un `tipo`:
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `foto`                   | Foto a pantalla llena que se mueve, con `titulo`, `rotulo` (pin rojo) y `credito`; `imagen2` la parte en dos. Con `completa: true` la foto entra ENTERA (C-FOTO-COMPLETA), en un recuadro con su forma real, sobre la misma foto desenfocada, y el título va debajo. |
 | `cifra`                  | Número que sube (`valor`, `decimales`, `sufijo`), `etiqueta` roja y `fuente` en chico.                                                                                                                                                                               |
-| `titulo`                 | Una idea en letras grandes (`*palabra*` en rojo), con imagen opcional en una tarjeta.                                                                                                                                                                                |
+| `titulo`                 | Una idea en letras grandes (`*palabra*` en rojo), con imagen opcional en una tarjeta; con `completa: true` la imagen entra entera, con su forma real.                                                                                                                |
 | `suma`                   | Tarjetas que entran con su frase y un «+» entre ellas; `resultado` al final.                                                                                                                                                                                         |
 | `telefono` / `telefonos` | Una o varias pantallas reales de la app en teléfonos, cada una con su etiqueta.                                                                                                                                                                                      |
 | `mapa`                   | Mapa real (Natural Earth, dominio público) que se dibuja (`dibujar`), con país resaltado, punto con nombre, cifra o un signo que cambia («?» → «1.ª»). Los trazos salen de `mapa/hacer.py`.                                                                          |
@@ -37,6 +37,8 @@ la dice la voz: las cifras en letras) y un `tipo`:
 | `linea`                  | Línea de tiempo por etapas.                                                                                                                                                                                                                                          |
 | `barras`                 | Barras que suben con su frase (supuestos, con su aviso).                                                                                                                                                                                                             |
 | `cierre`                 | Logo, foto del producto, frase final y créditos de las fotos en `pie`.                                                                                                                                                                                               |
+| `descarga`               | Logo grande en una tarjeta oscura, título y el botón de Google Play (`imagen`) que late, con una mano que lo toca y el `subtitulo` debajo.                                                                                                                           |
+| `contacto`               | El número para llamar, enorme y legible (`telefono`), en una píldora negra con borde del color de resalte, un círculo verde con el teléfono arriba y debajo quién atiende (`rotulo`) y su cargo (`rotulo2`). C-NUMERO-EN-PANTALLA.                                   |
 
 Reglas: fotos reales con su crédito en pantalla (Wikimedia Commons con autor y licencia, o el material del propio
 cliente), mapas reales, cifras solo de la investigación con su fuente, y las pantallas de la app sin montos que
@@ -125,3 +127,15 @@ Nació con «Ya llegamos a Puerto Ordaz y San Félix» de Divoox (publicidad/div
 - **Cada frase con la persona a la vista:** con presentadores centrados, el que habla solo se ve en fotos y en el
   cierre. Para no pagar clips que no se ven, cada línea arranca sobre una foto de lugar y después corta al teléfono, la
   cifra o la lista.
+- **Manos dentro del cuadro (C-MANOS-ADENTRO):**
+  - el lienzo de cada presentador para OmniHuman mide 1200 × 1536 (antes 896 de ancho, y al abrir los brazos las
+    manos salían cortadas);
+  - la indicación de cada línea pide las manos dentro del cuadro y cerca del cuerpo. Los gestos se escriben así:
+    a la altura del pecho, codos pegados. Nada de «abre los brazos de par en par».
+- **Si la voz promete un número, el número sale (C-NUMERO-EN-PANTALLA):** si una línea dice «el número que ves en
+  pantalla» (o parecido), el plan no pasa sin un momento `contacto` con su `telefono`, o sin un momento que ya escriba
+  el número. El número va en la tarjeta de contacto, nunca en rojo sobre una foto clara.
+- **Cada línea arranca con su propio cuadro:** el primer cuadro de cada línea sale de su mismo clip
+  (`linea-N-inicio-*.png`), para que la persona no aparezca chiquita en una esquina al cambiar de turno.
+- **La firma del video armado incluye la plantilla:** si cambia la plantilla, el video se vuelve a armar aunque los
+  datos sean los mismos.

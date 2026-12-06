@@ -17,6 +17,8 @@ import { generarVoz } from "./voz";
 import {
   revisarGestos,
   crudoAlDia,
+  indicacionGesto,
+  LIENZO_PRESENTADOR,
   esquemaPlanExplicador,
   MARGEN_LINEA,
   momentosConHora,
@@ -207,7 +209,7 @@ async function pasoPresentadores(plan: PlanExplicador, carpetaPlan: string, trab
     // cambia para no mezclar con los verdes viejos de los clips ya hechos.
     const verde = path.join(dir, `verde-${i}-ancho.png`);
     if (!existsSync(verde)) {
-      const lienzo = { ancho: 1200, alto: 1536 };
+      const lienzo = LIENZO_PRESENTADOR;
       const figura = await sharp(path.join(carpetaPlan, p.imagen))
         .resize({ width: lienzo.ancho - 40, height: lienzo.alto - 40, fit: "inside" })
         .png()
@@ -268,9 +270,7 @@ async function pasoPresentadores(plan: PlanExplicador, carpetaPlan: string, trab
         modelo: "fal-ai/bytedance/omnihuman/v1.5",
         // El gesto de la línea (C-GESTOS-1) y una boca bien sincronizada (Richard: «fíjate en los movimientos de
         // la boca»). El cuerpo se queda en su sitio para que el recorte y el tamaño no salten entre líneas.
-        prompt: gesto
-          ? `${gesto} Natural, expressive talking with accurate lip sync to the speech, clear mouth movements. Full body stays in frame, feet in place, plain background, no camera movement.`
-          : undefined,
+        prompt: gesto ? indicacionGesto(gesto) : undefined,
         salida: crudo,
       });
       costo += r.costoUsd;

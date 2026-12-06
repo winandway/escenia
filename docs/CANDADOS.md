@@ -34,6 +34,8 @@ pieza, la prueba se pone en rojo antes de que llegue a producción.
 | C-FOTO-COMPLETA | La foto entra entera (nunca se corta la cabeza de nadie) y su recuadro tiene la forma real del archivo | `estacion/src/explicador.ts` + `Explicador.tsx` (`completa`, `aspecto`) | `pruebas/explicador.test.ts` |
 | C-UNO-A-LA-VEZ | Habla uno solo: el que escucha no aparece, y en las pantallas del teléfono no sale nadie | `estacion/src/remotion/Explicador.tsx` (`presentadores_centrados`, `oculto`) | `pruebas/explicador.test.ts` |
 | C-FOTO-PANTALLA | La foto va de fondo a pantalla completa, sin recuadro ni marco (solo fotos sin personas) | `estacion/src/remotion/Explicador.tsx` (`pantalla`) | `pruebas/explicador.test.ts` |
+| C-MANOS-ADENTRO | Las manos del presentador no se salen del cuadro: lienzo ancho (1200) y la indicación pide manos dentro y cerca del cuerpo | `estacion/src/explicador-plan.ts` (`LIENZO_PRESENTADOR`, `indicacionGesto`) | `pruebas/explicador-gestos.test.ts` |
+| C-NUMERO-EN-PANTALLA | Si la voz dice «el número que ves en pantalla», el plan trae el número a la vista (momento `contacto` con `telefono`) | `estacion/src/explicador-plan.ts` (`PROMETE_NUMERO`, validación del plan) | `pruebas/explicador-gestos.test.ts` |
 | C-VOZ-NATURAL | Con `letras_por_segundo: 0` la voz se usa tal como la entrega ElevenLabs, sin frenarla | `estacion/src/voz.ts` | `pruebas/explicador.test.ts` |
 | C-FOTO-LUGAR | El lugar del video se muestra solo con las fotos reales que entrega Richard, nunca con bancos de imágenes | planes de video (`plan-*.json`) | revisión del plan antes de armar |
 
@@ -2734,3 +2736,33 @@ pruebas/podcast-estudio.test.tsx pruebas/podcast-avatares.test.ts`. Comprobado e
 - **Qué NO tocar:**
   - el historial de gestos no se borra: es la memoria entre videos;
   - el fondo claro no va en momentos con letras blancas fijas (cifra, pasos, mapa).
+
+## C-MANOS-ADENTRO y C-NUMERO-EN-PANTALLA — Manos cortadas y número que no salía (6 dic 2026)
+
+- **Qué se rompió y cómo se veía:** en «Ya llegamos a Puerto Ordaz y San Félix» de Divoox, Richard vio tres cosas:
+  - a Juan se le salían las manos del cuadro al abrir los brazos;
+  - a la chica de la moto se le cortaba la cabeza;
+  - la voz decía «llámanos al número que ves en pantalla» y no se leía ningún número. Richard: «y peor aún…».
+- **Causa real:**
+  - el lienzo que recibía OmniHuman medía 896 de ancho, y los gestos con brazos abiertos se salían de él;
+  - el título de «Eso se acabó» recortaba la foto para llenar su tarjeta;
+  - el número iba en rojo dentro de un título, sobre la foto blanca del salto La Llovizna, y no se leía. Nada
+    obligaba a que un número prometido por la voz saliera grande y legible.
+- **Qué se hizo:**
+  - lienzo de 1200 × 1536 y una indicación con las manos dentro y cerca del cuerpo. Las dos líneas afectadas se
+    rehicieron con gestos a la altura del pecho;
+  - `completa: true` también en los momentos «titulo»: la imagen entra entera, con su forma real;
+  - momento nuevo `contacto`: el número enorme en una píldora negra, con el nombre y el cargo de quien atiende. En
+    este video: Yuswaldo Silva, Gerente de Zona;
+  - la validación del plan no deja pasar una voz que promete un número sin mostrarlo. Se revisaron todos los planes
+    de publicidad con la validación nueva: los del lanzamiento de Divoox escribían el número en el título y pasan.
+- **Prueba:** pruebas/explicador-gestos.test.ts, bloques C-NUMERO-EN-PANTALLA y C-MANOS-ADENTRO. Se comprobó en
+  rojo: con el freno del número apagado, sin la frase de las manos y con el lienzo de 896, fallan tres pruebas. Con el
+  archivo bueno pasan todas.
+- **Cómo se comprueba en cada anuncio:**
+  - en la hoja de cuadros, ninguna mano toca el borde;
+  - si la voz nombra un número, se lee en el cuadro de ese momento. Se puede comprobar leyendo el cuadro con OCR.
+- **Qué NO tocar:**
+  - no volver al lienzo angosto;
+  - no quitar la frase de las manos de la indicación;
+  - no escribir un número en rojo sobre una foto clara: va en la tarjeta `contacto`.

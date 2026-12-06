@@ -72,6 +72,25 @@ const esquemaMomento = z.object({
   sonido: z.string().optional(),
 });
 
+/** La voz promete un número a la vista («al número que ves en pantalla», «el número en tu pantalla»…). */
+/** Un número de teléfono escrito (siete cifras o más, con espacios, guiones o «+»). */
+export const UN_TELEFONO = /\+?\d[\d\s-]{5,}\d/;
+export const PROMETE_NUMERO = /n[uú]mero[^.?!]{0,40}\bpantalla\b|pantalla[^.?!]{0,20}\bn[uú]mero\b/i;
+
+/**
+ * C-MANOS-ADENTRO (Richard, 6 dic 2026: «corta las manos»): el lienzo de cada presentador para OmniHuman. Con 896 de
+ * ancho, al abrir los brazos las manos se salían del cuadro; con 1200 hay aire a los lados y la persona mide lo mismo.
+ */
+export const LIENZO_PRESENTADOR = { ancho: 1200, alto: 1536 } as const;
+
+/**
+ * La indicación de cada línea para OmniHuman: el gesto (C-GESTOS-1), la boca bien sincronizada («fíjate en los
+ * movimientos de la boca») y las manos siempre dentro del cuadro y cerca del cuerpo (C-MANOS-ADENTRO).
+ */
+export function indicacionGesto(gesto: string): string {
+  return `${gesto.trim()} Natural, expressive talking with accurate lip sync to the speech, clear mouth movements. Full body stays in frame, hands always stay inside the frame and close to the body (no arms stretched wide), feet in place, plain background, no camera movement.`;
+}
+
 export const esquemaPlanExplicador = z
   .object({
     archivo: z.string().regex(/^[a-z0-9-]+$/),
@@ -146,7 +165,32 @@ export const esquemaPlanExplicador = z
     momentos: z.array(esquemaMomento).min(1),
   })
   .superRefine((plan, ctx) => {
+    // C-NUMERO-EN-PANTALLA (Richard, 6 dic 2026): la voz decía «llámanos al número que ves en pantalla» y no salía
+    // ningún número («y peor aún… no sale ningún número»). Si la voz promete un número en pantalla, el plan tiene que
+    // traer un momento «contacto» con su teléfono; y todo «contacto» lleva el teléfono.
+    const textoVoz = plan.partes.map((p) => (typeof p === "string" ? p : p.texto)).join(" ");
+    // Cuenta un «contacto» con su teléfono o un momento que ya escriba el número (por ejemplo, en el título).
+    const muestraNumero = plan.momentos.some(
+      (m) =>
+        !!m.telefono?.trim() ||
+        [m.titulo, m.subtitulo, m.rotulo, m.rotulo2, m.etiqueta].some(
+          (t) => typeof t === "string" && UN_TELEFONO.test(t),
+        ),
+    );
+    if (PROMETE_NUMERO.test(textoVoz) && !muestraNumero)
+      ctx.addIssue({
+        code: "custom",
+        path: ["momentos"],
+        message:
+          "C-NUMERO-EN-PANTALLA: la voz dice que hay un número en pantalla y ningún momento lo muestra. Agrega un momento «contacto» con «telefono» (y el nombre en «rotulo»).",
+      });
     for (const [i, m] of plan.momentos.entries()) {
+      if (m.tipo === "contacto" && !m.telefono?.trim())
+        ctx.addIssue({
+          code: "custom",
+          path: ["momentos", i, "telefono"],
+          message: `C-NUMERO-EN-PANTALLA: el momento «${m.frase}» es un «contacto» sin teléfono.`,
+        });
       // C-SIN-VACIO (Richard, 6 dic 2026): en un anuncio con presentadores, un título solo dejaba media pantalla vacía
       // («ese espacio allí debe de llevar algo»). Ahí todo título lleva su imagen. (Los videos narrados sin
       // presentadores, como el diario de Caprichoso TV, siguen pudiendo nombrar una canción con un título solo.)

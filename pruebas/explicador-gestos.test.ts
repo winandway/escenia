@@ -1,7 +1,13 @@
 // C-GESTOS-1, C-SIN-VACIO y C-TONOS (Richard, 6 dic 2026): los presentadores cambian de gesto en cada línea y de un
 // video al otro; en un anuncio con presentadores ningún título queda solo; el fondo claro solo donde se lee.
 import { describe, expect, it } from "vitest";
-import { esquemaPlanExplicador, revisarGestos } from "../estacion/src/explicador-plan";
+import {
+  esquemaPlanExplicador,
+  indicacionGesto,
+  LIENZO_PRESENTADOR,
+  PROMETE_NUMERO,
+  revisarGestos,
+} from "../estacion/src/explicador-plan";
 
 const base = {
   archivo: "prueba",
@@ -113,5 +119,92 @@ describe("C-SIN-VACIO y C-TONOS", () => {
       ],
     });
     expect(bueno.success).toBe(true);
+  });
+});
+
+// C-NUMERO-EN-PANTALLA y C-MANOS-ADENTRO (Richard, 6 dic 2026): «dice llama al número que está en pantalla y no sale
+// ningún número»; «corta las manos».
+
+describe("C-NUMERO-EN-PANTALLA · si la voz promete un número, el número sale", () => {
+  const conLlamada = {
+    ...base,
+    partes: [
+      ...base.partes,
+      {
+        quien: 0,
+        texto: "¿Tienes dudas? Llámanos al número que ves en pantalla.",
+        gesto: "She brings one hand next to her ear.",
+      },
+    ],
+  };
+
+  it("la voz dice «el número que ves en pantalla» y no hay momento «contacto»: no pasa", () => {
+    const r = esquemaPlanExplicador.safeParse(conLlamada);
+    expect(r.success).toBe(false);
+    expect(JSON.stringify(r.error?.issues)).toMatch(/C-NUMERO-EN-PANTALLA/);
+  });
+
+  it("con un momento «contacto» con su teléfono, pasa", () => {
+    const r = esquemaPlanExplicador.safeParse({
+      ...conLlamada,
+      momentos: [
+        ...base.momentos,
+        {
+          frase: "al número que ves",
+          tipo: "contacto",
+          titulo: "*Llámanos*",
+          telefono: "0412 1817 669",
+          rotulo: "Yuswaldo Silva",
+        },
+      ],
+    });
+    expect(r.success).toBe(true);
+  });
+
+  it("con el número escrito en el título de un momento, también pasa", () => {
+    const r = esquemaPlanExplicador.safeParse({
+      ...conLlamada,
+      momentos: [
+        ...base.momentos,
+        {
+          frase: "al número",
+          tipo: "foto",
+          imagen: "f.jpg",
+          pantalla: true,
+          titulo: "Llama al\n*0412 1817 669*",
+        },
+      ],
+    });
+    expect(r.success).toBe(true);
+  });
+
+  it("un «contacto» sin teléfono no pasa", () => {
+    const r = esquemaPlanExplicador.safeParse({
+      ...base,
+      momentos: [...base.momentos, { frase: "Hola, soy", tipo: "contacto", titulo: "Llámanos" }],
+    });
+    expect(r.success).toBe(false);
+  });
+
+  it("reconoce las formas comunes de prometer el número", () => {
+    expect(PROMETE_NUMERO.test("Llámanos al número que ves en pantalla.")).toBe(true);
+    expect(PROMETE_NUMERO.test("Escríbenos al número en tu pantalla")).toBe(true);
+    expect(PROMETE_NUMERO.test("Mira la pantalla y marca el número")).toBe(true);
+    expect(PROMETE_NUMERO.test("Pide tu moto desde el celular.")).toBe(false);
+  });
+});
+
+describe("C-MANOS-ADENTRO · las manos no se salen del cuadro", () => {
+  it("la indicación pide las manos dentro y cerca del cuerpo, con buena boca", () => {
+    const t = indicacionGesto("He gives a thumbs up.");
+    expect(t).toMatch(/^He gives a thumbs up\. /);
+    expect(t).toMatch(/hands always stay inside the frame/);
+    expect(t).toMatch(/no arms stretched wide/);
+    expect(t).toMatch(/accurate lip sync/);
+  });
+
+  it("el lienzo del presentador tiene aire a los lados (no el angosto de 896)", () => {
+    expect(LIENZO_PRESENTADOR.ancho).toBeGreaterThanOrEqual(1200);
+    expect(LIENZO_PRESENTADOR.ancho / LIENZO_PRESENTADOR.alto).toBeGreaterThan(0.7);
   });
 });
