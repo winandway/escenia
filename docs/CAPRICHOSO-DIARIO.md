@@ -48,3 +48,12 @@ gasto de la semana); el 6 se cubrió a las 10:00.
 Las fotos de personas (artistas) ya no van en una tarjeta con borde: con `completa: true` la foto entra ENTERA y grande
 abajo (nunca se corta una cabeza), con la misma foto desenfocada de fondo a pantalla completa y el texto arriba, bajo
 el logo. Ver `docs/EXPLICADOR.md`. Los videos de La Bamba y Macarena se rehicieron así.
+
+## Portada de impacto en cada video diario (C-PORTADA-DIARIA, 7 dic 2026)
+
+Richard vio los videos publicados sin miniatura y todas iguales. Desde hoy cada video diario (Caprichoso TV y Consejos Divoox) lleva su **portada de impacto**:
+
+1. Se arma con `cd estacion && npx tsx src/portada-suelta.ts --foto <foto nítida> --salida <png> --etiqueta "…" --cifra N --linea PALABRA --remate "*GOLPE* …"` (sin panel ni base; mira la imagen antes de usarla: si la foto sale borrosa, se cambia de foto o se baja `--acercar`).
+2. **Primer cuadro del video = esa portada** (los 0,2 s iniciales, sin cambiar la duración): con ffmpeg `overlay=enable='lt(t,0.2)'`. Así TikTok e Instagram, que solo dejan elegir un cuadro del propio video, muestran la portada.
+3. En Metricool, **Facebook y YouTube**: menú «…» del video → «Subir miniatura» → el PNG. Cada red se edita aparte.
+4. Cada video lleva su propia cara y su propia cifra: nunca dos portadas iguales.
