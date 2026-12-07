@@ -336,18 +336,21 @@ function PersonajeAbajo({ src, aspecto, indice }: { src: string; aspecto: number
   );
 }
 
+/** La imagen del personaje de un momento: el campo `personaje`, una foto `completa` o la foto del cierre. */
+function personajeDe(m: MomentoExplicador): string | undefined {
+  return (
+    m.personaje ?? (m.completa ? m.imagen : undefined) ?? (m.tipo === "cierre" ? m.imagenCierre : undefined)
+  );
+}
+
 /** Cada momento con su tono de fondo y, si lo pide, la lluvia de billetes encima. */
 function Momento({ m, indice, props }: { m: MomentoExplicador; indice: number; props: PropsExplicador }) {
   const tono = tonoDe(m.fondo, props.acento);
   return (
     <TonoCtx.Provider value={tono}>
       <MomentoInterno m={m} indice={indice} props={props} />
-      {(m.personaje ?? (m.completa ? m.imagen : undefined)) ? (
-        <PersonajeAbajo
-          src={(m.personaje ?? m.imagen) as string}
-          aspecto={m.aspecto ?? 1024 / 1536}
-          indice={indice}
-        />
+      {personajeDe(m) ? (
+        <PersonajeAbajo src={personajeDe(m) as string} aspecto={m.aspecto ?? 1024 / 1536} indice={indice} />
       ) : null}
       {/* En la cifra los billetes caen por detrás del número (se pintan dentro); en lo demás, por encima. */}
       {m.lluvia === "dolares" && m.tipo !== "cifra" ? (
@@ -377,7 +380,8 @@ function MomentoInterno({
   // Con presentadores centrados, solo se ven en las fotos y en el cierre (C-UNO-A-LA-VEZ): en lo demás la pantalla es
   // toda del contenido, hasta los subtítulos (C-SIN-VACIO: antes quedaba media pantalla vacía debajo del título).
   // C-PERSONAJE-ENTERO: con un personaje en este momento, la zona del texto queda arriba y el personaje abajo.
-  const imagenPersonaje = m.personaje ?? (m.completa ? m.imagen : undefined);
+  const imagenPersonaje =
+    m.personaje ?? (m.completa ? m.imagen : undefined) ?? (m.tipo === "cierre" ? m.imagenCierre : undefined);
   const cajaP = cajaPersonaje(width, height, m.aspecto ?? 1024 / 1536);
   const conGente =
     Boolean(imagenPersonaje) ||
@@ -989,34 +993,22 @@ function MomentoInterno({
     const s = spring({ frame: f, fps: FPS, config: { damping: 18 } });
     // C-PERSONAJE-ENTERO: sin tarjeta ni marco. Una foto (JPG) es el fondo a pantalla completa; un producto
     // recortado (PNG) va entero y grande, abajo.
-    const esPng = Boolean(m.imagenCierre && /\.png$/i.test(m.imagenCierre));
+    // La foto del cierre va ENTERA abajo (como personaje); aquí, de fondo, la misma foto desenfocada y oscura.
     const foto = null as null;
-    const fondoCierre =
-      m.imagenCierre && !esPng ? (
-        <AbsoluteFill>
+    const fondoCierre = m.imagenCierre ? (
+      <AbsoluteFill>
+        <AbsoluteFill style={{ filter: `blur(${22 * u}px)`, transform: "scale(1.15)" }}>
           <Img
             src={staticFile(m.imagenCierre)}
             style={{ width: "100%", height: "100%", objectFit: "cover" }}
           />
-          <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,.78), rgba(0,0,0,.45))" }} />
         </AbsoluteFill>
-      ) : null;
+        <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,.88), rgba(0,0,0,.7))" }} />
+      </AbsoluteFill>
+    ) : null;
     return (
       <AbsoluteFill>
         {fondoCierre ?? <Fondo acento={acento} oscuro={props.oscuro} />}
-        {esPng && m.imagenCierre ? (
-          <Img
-            src={staticFile(m.imagenCierre)}
-            style={{
-              position: "absolute",
-              left: "50%",
-              bottom: 40 * u,
-              width: (vertical ? 900 : 760) * u,
-              transform: "translateX(-50%)",
-              objectFit: "contain",
-            }}
-          />
-        ) : null}
         <div
           style={{
             position: "absolute",
@@ -1788,9 +1780,7 @@ function Subtitulos({
   if (ms >= desdeMs) return null;
   // Con un personaje entero abajo (C-PERSONAJE-ENTERO), los subtítulos van justo encima de su cabeza.
   const actual = momentos.find((x) => ms >= x.inicioMs && ms < x.finMs);
-  const hayPersonaje = actual
-    ? Boolean(actual.personaje ?? (actual.completa ? actual.imagen : undefined))
-    : false;
+  const hayPersonaje = actual ? Boolean(personajeDe(actual)) : false;
   const sobreElPersonaje =
     actual && hayPersonaje
       ? cajaPersonaje(width, height, actual.aspecto ?? 1024 / 1536).arriba - 190 * u

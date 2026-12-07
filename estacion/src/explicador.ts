@@ -364,7 +364,10 @@ async function propsDe(
   const momentos = momentosConHora(plan, voz.palabras, duracionMs);
   for (const [i, m] of plan.momentos.entries()) {
     const destino = momentos[i];
-    const imagenPersonaje = m.personaje ?? (m.completa ? m.imagen : undefined);
+    const imagenPersonaje =
+      m.personaje ??
+      (m.completa ? m.imagen : undefined) ??
+      (m.tipo === "cierre" ? m.imagenCierre : undefined);
     if (destino && imagenPersonaje) {
       // La forma real del personaje: así entra entero, sin recortar (C-PERSONAJE-ENTERO).
       const meta = await sharp(path.join(carpetaPlan, imagenPersonaje)).metadata();
