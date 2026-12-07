@@ -42,3 +42,9 @@ gasto de la semana); el 6 se cubrió a las 10:00.
 | 6 dic 2026 10:00 | «Oye Cómo Va»: el mambo de Tito Puente (1962) que Santana llevó al rock y al número 13 del Hot 100; Salón de la Fama de los Latin Grammy y de los Grammy                     | publicidad/caprichoso/oye-como-va/   |
 | 7 dic 2026 9:00  | «La Bamba»: Ritchie Valens la grabó a los 17 años casi sin hablar español; en 1987 la de Los Lobos fue la primera canción en español en llegar al número uno del Hot 100     | publicidad/caprichoso/la-bamba/      |
 | 8 dic 2026 9:00  | «Macarena»: nació improvisada en una fiesta en Caracas (1992); en 1996 la mezcla de los Bayside Boys fue N.º 1 del Hot 100 catorce semanas y la canción del año en Billboard | publicidad/caprichoso/macarena/      |
+
+## Formato: foto entera, sin recuadro (C-PERSONAJE-ENTERO, 6 dic 2026)
+
+Las fotos de personas (artistas) ya no van en una tarjeta con borde: con `completa: true` la foto entra ENTERA y grande
+abajo (nunca se corta una cabeza), con la misma foto desenfocada de fondo a pantalla completa y el texto arriba, bajo
+el logo. Ver `docs/EXPLICADOR.md`. Los videos de La Bamba y Macarena se rehicieron así.

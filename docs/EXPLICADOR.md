@@ -139,3 +139,20 @@ Nació con «Ya llegamos a Puerto Ordaz y San Félix» de Divoox (publicidad/div
   (`linea-N-inicio-*.png`), para que la persona no aparezca chiquita en una esquina al cambiar de turno.
 - **La firma del video armado incluye la plantilla:** si cambia la plantilla, el video se vuelve a armar aunque los
   datos sean los mismos.
+
+## Personaje entero, sin recuadro (C-PERSONAJE-ENTERO, 6 dic 2026)
+
+Orden de Richard: queda PROHIBIDO para siempre el personaje (o quien va en la moto) metido en un recuadro con
+borde de color: el recuadro le cortaba la cabeza a la gente. Formato único:
+
+1. El personaje va COMPLETO y GRANDE, de cuerpo entero (cabeza, piernas y pies), parado en la parte de abajo del
+   cuadro. Campo `personaje` del momento: una imagen sin fondo; una foto con `completa: true` hace lo mismo y entra
+   entera (su fondo es la misma foto desenfocada a pantalla completa). Sin marco, sin borde.
+2. El logo va arriba y el texto justo debajo del logo, sin tapar al personaje. Los subtítulos van encima de su cabeza.
+3. El fondo es a pantalla completa: la `imagen` de un título es el fondo (foto real con su crédito; una pantalla de
+   la app también), nunca una tarjeta. En el cierre, una foto JPG es el fondo y un producto PNG va entero abajo.
+
+Candado: `pruebas/explicador-personaje.test.ts` falla si la plantilla vuelve a tener una tarjeta de imagen con borde
+(overflow oculto + borde de color), si la caja del personaje se sale del cuadro o si el plan trae el plano «medio»
+(de la cintura para arriba). La caja se calcula en `cajaPersonaje` (`explicador-tipos.ts`). Las pantallas de teléfono
+con marco no se usan en videos con personaje: la pantalla de la app va de fondo.

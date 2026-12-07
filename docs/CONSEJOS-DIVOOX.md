@@ -204,6 +204,7 @@ Reglas que valen siempre (todas ya dictadas por Richard):
 
 - **Cuatro redes a la vez, nunca una sola** y programado antes de la fecha. Ningún día sin video.
 - **Primer cuadro comercial** (C-MINIA-1): cara + logo + gancho en pocas palabras; nunca negro ni solo texto.
+- **Personaje entero, sin recuadro** (C-PERSONAJE-ENTERO): Juan o Camila (publicidad/divoox/juan/juan.png y camila/camila.png) o quien va en la moto (fotos/moto-pasajeros.png), enteros y grandes abajo, logo y texto arriba, foto real de fondo a pantalla completa con su crédito (docs/EXPLICADOR.md). Nunca un recuadro con borde.
 - **Pantallas llenas**: todo título lleva imagen (foto o pantalla real de la app), nada de espacios grandes vacíos.
 - **Cabezas y manos enteras**: ninguna foto con una cabeza cortada; las fotos con gente en un título llevan
   `completa: true` si hace falta.
