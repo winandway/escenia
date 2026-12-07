@@ -222,3 +222,4 @@ Reglas que valen siempre (todas ya dictadas por Richard):
 | 5 dic 2026            | 02  | Motorizado en vivo                                                                                      | Entregas → Consejos Divoox → «02 - Motorizado en vivo»      |
 | 7 dic 2026            | 03  | Cancelar y el saldo deudor (idea 2)                                                                     | publicidad/divoox/consejos/03-cancelar-saldo-deudor/        |
 | 8 dic 2026            | 04  | Sin regatear, precio fijo (video de la sesión de líneas-Yusbaldo, ya en la serie por orden de Gerencia) | lo hace esa sesión; el robot no genera otro para esta fecha |
+| 9 dic 2026            | 05  | El casco, hasta para tres cuadras (idea 3)                                                              | publicidad/divoox/consejos/05-casco-siempre/                |
