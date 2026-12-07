@@ -1710,7 +1710,7 @@ function MomentoInterno({
           <AbsoluteFill
             style={{
               background:
-                "linear-gradient(180deg, rgba(0,0,0,.8) 0%, rgba(0,0,0,.35) 45%, rgba(0,0,0,.5) 100%)",
+                "linear-gradient(180deg, rgba(0,0,0,.85) 0%, rgba(0,0,0,.55) 45%, rgba(0,0,0,.6) 100%)",
             }}
           />
         </AbsoluteFill>
