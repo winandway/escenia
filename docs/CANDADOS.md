@@ -2766,3 +2766,22 @@ pruebas/podcast-estudio.test.tsx pruebas/podcast-avatares.test.ts`. Comprobado e
   - no volver al lienzo angosto;
   - no quitar la frase de las manos de la indicación;
   - no escribir un número en rojo sobre una foto clara: va en la tarjeta `contacto`.
+
+## C-PERSONAJE-ENTERO — El personaje va entero, sin recuadro, con margen bajo los pies y la pantalla de la app borrosa (6 dic 2026)
+
+- **Qué se rompía:** los videos de «Consejos Divoox» y los de Caprichoso metían a la persona (o a quien va en la moto) en
+  un recuadro con borde rojo que le cortaba la cabeza. Con el formato nuevo, Gerencia vio además dos fallos: la pantalla de
+  la app de fondo se leía detrás del logo y del título («T[logo]uctor va en camino») y los zapatos quedaban cortados al
+  ras del borde de abajo.
+- **Causa real:** la plantilla dibujaba tarjetas de imagen con borde y overflow oculto; la caja del personaje llegaba hasta el
+  último píxel del cuadro; una captura de la app se usaba de fondo con un oscurecido suave.
+- **Qué se hizo:** `cajaPersonaje` (explicador-tipos.ts) pone al personaje entero, centrado y abajo con un margen del 4 % del
+  alto bajo los pies; el momento `personaje` o una foto con `completa: true` se dibuja sin marco; una imagen de fondo que sea
+  una pantalla de la app (nombre «pantalla-…» o carpeta capturas-app) exige `borroso: true`: se desenfoca y se oscurece (94 %
+  arriba), así la franja del logo y el título queda limpia. El plan con el plano «medio» se rechaza.
+- **Prueba:** `pruebas/explicador-personaje.test.ts`. Vista en rojo: cuatro tarjetas con borde en la plantilla vieja; los
+  márgenes bajo los pies y la pantalla sin «borroso» fallaron antes del arreglo.
+- **Cómo comprobar:** sacar la hoja de cuadros del video y mirar que ningún personaje toque el borde de abajo, que nada se
+  lea detrás del título y que no haya marcos.
+- **Qué NO tocar:** no volver a una tarjeta con borde «solo para esta foto»; no quitar el margen de abajo; no usar una
+  pantalla de la app de fondo sin `borroso`.

@@ -42,6 +42,11 @@ export type MomentoExplicador = {
    * (0,667 si es una persona de pie, 1,5 si es la moto con pasajeros). El texto va arriba, bajo el logo.
    */
   personaje?: string;
+  /**
+   * El fondo es una pantalla de la app: va desenfocada y oscura, para que nada de su texto se lea detrás del logo ni
+   * del título (Gerencia, 6 dic 2026: «arriba se lee T[logo]uctor va en camino»). Obligatorio si la imagen es una pantalla.
+   */
+  borroso?: boolean;
   /** La foto va a pantalla completa, de fondo (solo si no hay personas: C-FOTO-PANTALLA). */
   pantalla?: boolean;
   rotulo?: string;
@@ -190,10 +195,12 @@ const esDecena = (t: string) => DECENAS.has(limpiaPalabra(t));
  */
 export function cajaPersonaje(ancho: number, alto: number, aspecto: number) {
   const vertical = alto > ancho;
+  // Un margen bajo los pies: nunca tocan el borde de abajo (Gerencia, 6 dic 2026: «los zapatos quedan cortados al ras»).
+  const margen = alto * 0.04;
   // Lo más alto que puede ser: la mitad del cuadro en vertical (el resto es del texto) y casi todo en horizontal.
-  const altoMax = alto * (vertical ? 0.5 : 0.92);
+  const altoMax = alto * (vertical ? 0.5 : 0.88) - margen;
   const anchoMax = ancho * (vertical ? 0.96 : 0.62);
   const h = Math.min(altoMax, anchoMax / aspecto);
   const w = h * aspecto;
-  return { ancho: w, alto: h, izquierda: (ancho - w) / 2, arriba: alto - h };
+  return { ancho: w, alto: h, izquierda: (ancho - w) / 2, arriba: alto - h - margen, margen };
 }

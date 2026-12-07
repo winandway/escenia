@@ -56,6 +56,7 @@ const esquemaMomento = z.object({
   completa: z.boolean().optional(),
   /** C-PERSONAJE-ENTERO: imagen sin fondo del personaje, de cuerpo entero, abajo y sin marco. */
   personaje: z.string().optional(),
+  borroso: z.boolean().optional(),
   pantalla: z.boolean().optional(),
   rotulo: z.string().optional(),
   rotulo2: z.string().optional(),
@@ -202,6 +203,13 @@ export const esquemaPlanExplicador = z
           code: "custom",
           path: ["momentos", i],
           message: `C-SIN-VACIO: el momento «${m.frase}» es un título sin imagen y deja la pantalla vacía. Ponle «imagen» o usa otro tipo.`,
+        });
+      // C-PERSONAJE-ENTERO: una pantalla de la app de fondo SIEMPRE va borrosa y oscura (su texto chocaba con el logo).
+      if (m.imagen && /(^|\/)pantalla[-_]|capturas-app/i.test(m.imagen) && !m.borroso)
+        ctx.addIssue({
+          code: "custom",
+          path: ["momentos", i, "borroso"],
+          message: `C-PERSONAJE-ENTERO: «${m.imagen}» es una pantalla de la app y va de fondo: ponle «borroso: true» para que no se lea detrás del logo ni del título.`,
         });
       if (m.fondo === "claro" && !["telefono", "titulo", "descarga"].includes(m.tipo))
         ctx.addIssue({

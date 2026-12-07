@@ -37,7 +37,7 @@ describe("C-PERSONAJE-ENTERO: el personaje va entero, grande y abajo", () => {
         expect(caja.arriba).toBeGreaterThanOrEqual(0); // la cabeza no se corta arriba
         expect(caja.izquierda).toBeGreaterThanOrEqual(0);
         expect(caja.izquierda + caja.ancho).toBeLessThanOrEqual(c.ancho); // ni a los lados
-        expect(caja.arriba + caja.alto).toBeCloseTo(c.alto, 5); // los pies, parados abajo
+        expect(caja.arriba + caja.alto).toBeLessThanOrEqual(c.alto); // los pies, parados abajo (con su margen)
         expect(caja.ancho / caja.alto).toBeCloseTo(a, 5); // sin deformar ni recortar la imagen
         expect(caja.alto).toBeGreaterThanOrEqual(c.alto * 0.3); // grande
       });
@@ -52,5 +52,44 @@ describe("C-PERSONAJE-ENTERO: el personaje va entero, grande y abajo", () => {
     });
     expect(() => esquemaPlanExplicador.parse(plan("medio"))).toThrow();
     expect(() => esquemaPlanExplicador.parse(plan("solo"))).not.toThrow();
+  });
+});
+
+// Correcciones de Gerencia del 6 dic 2026 (misma orden de Richard):
+// 1) los pies del personaje nunca tocan el borde de abajo (antes los zapatos quedaban cortados al ras);
+// 2) una pantalla de la app de fondo va borrosa y oscura: nada de su texto se lee detrás del logo ni del título.
+describe("C-PERSONAJE-ENTERO: margen bajo los pies y pantallas de la app borrosas", () => {
+  for (const [nombre, ancho, alto] of [
+    ["vertical", 1080, 1920],
+    ["horizontal", 1920, 1080],
+  ] as const)
+    for (const aspecto of [1024 / 1536, 1536 / 1024])
+      it(`${nombre}, aspecto ${aspecto.toFixed(2)}: queda un margen bajo los pies (≥ 3 % del alto)`, () => {
+        const caja = cajaPersonaje(ancho, alto, aspecto);
+        expect(alto - (caja.arriba + caja.alto)).toBeGreaterThanOrEqual(alto * 0.03);
+      });
+
+  const base = (imagen: string, extra: Record<string, unknown> = {}) => ({
+    archivo: "x",
+    logo: "l.png",
+    partes: ["hola"],
+    momentos: [{ frase: "hola", tipo: "titulo", imagen, ...extra }],
+  });
+
+  it("una pantalla de la app de fondo sin «borroso» se rechaza", () => {
+    expect(() => esquemaPlanExplicador.parse(base("fotos/pantalla-precio.png"))).toThrow(/borroso/);
+    expect(() =>
+      esquemaPlanExplicador.parse(base("fotos/pantalla-precio.png", { borroso: true })),
+    ).not.toThrow();
+  });
+
+  it("una foto real de fondo no necesita «borroso»", () => {
+    expect(() => esquemaPlanExplicador.parse(base("fotos/puerto-ordaz-aire.jpg"))).not.toThrow();
+  });
+
+  it("la plantilla desenfoca y oscurece el fondo cuando es una pantalla de la app", () => {
+    const plantilla = fuente.join("\n");
+    expect(plantilla).toMatch(/m\.borroso/);
+    expect(plantilla).toMatch(/blur\(/);
   });
 });

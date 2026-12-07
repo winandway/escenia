@@ -383,7 +383,7 @@ function MomentoInterno({
     Boolean(imagenPersonaje) ||
     (Boolean(props.presentadores?.length) &&
       !(props.presentadores_centrados && vertical && !["foto", "cierre"].includes(m.tipo)));
-  const altoGente = imagenPersonaje ? cajaP.alto : (props.presentadores_alto ?? 900) * u;
+  const altoGente = imagenPersonaje ? cajaP.alto + cajaP.margen : (props.presentadores_alto ?? 900) * u;
   const zona = vertical
     ? !conGente && props.presentadores_centrados && props.subtitulos_abajo
       ? { top: 190 * u, bottom: 380 * u, lados: 50 * u }
@@ -1706,11 +1706,17 @@ function MomentoInterno({
     <AbsoluteFill>
       {m.imagen && !m.completa ? (
         <AbsoluteFill>
-          <FotoViva src={m.imagen} f={f} total={total} indice={indice} />
+          {/* Una pantalla de la app de fondo va desenfocada y muy oscura: no se lee su texto (C-PERSONAJE-ENTERO). */}
+          <AbsoluteFill
+            style={m.borroso ? { filter: `blur(${22 * u}px)`, transform: "scale(1.15)" } : undefined}
+          >
+            <FotoViva src={m.imagen} f={f} total={total} indice={indice} />
+          </AbsoluteFill>
           <AbsoluteFill
             style={{
-              background:
-                "linear-gradient(180deg, rgba(0,0,0,.85) 0%, rgba(0,0,0,.55) 45%, rgba(0,0,0,.6) 100%)",
+              background: m.borroso
+                ? "linear-gradient(180deg, rgba(0,0,0,.94) 0%, rgba(0,0,0,.82) 40%, rgba(0,0,0,.78) 100%)"
+                : "linear-gradient(180deg, rgba(0,0,0,.85) 0%, rgba(0,0,0,.55) 45%, rgba(0,0,0,.6) 100%)",
             }}
           />
         </AbsoluteFill>
@@ -1787,7 +1793,7 @@ function Subtitulos({
     : false;
   const sobreElPersonaje =
     actual && hayPersonaje
-      ? height - cajaPersonaje(width, height, actual.aspecto ?? 1024 / 1536).alto - 190 * u
+      ? cajaPersonaje(width, height, actual.aspecto ?? 1024 / 1536).arriba - 190 * u
       : undefined;
   const grupo = gruposDeSubtitulos(palabras).find((g) => {
     const a = g[0];
