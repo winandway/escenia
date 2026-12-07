@@ -191,3 +191,32 @@ completo queda en este documento y la cola de temas ya está lista.
 - Material: publicidad/divoox/consejos/01-moto-de-siempre. Entrega: Documentos → Entregas → Divoox → Consejos Divoox → «2026-12-05 01 - Moto de siempre».
 - La moto que se usa es la **moto de calle con la marca Divoox** (la de «Viaje en motocicleta Divoox»), no el scooter rojo de la app.
 - **Correcciones del 4 dic:** las fotos de Juan y Camila van sin título encima (el título tapaba la cabeza) y el tramo de solo letras se cambió por un mapa con pines que laten, con los títulos debajo.
+
+## Cómo se hace cada día (robot `consejos-divoox-diario`, desde el 6 dic 2026)
+
+Orden de Richard: un reel todos los días para Divoox con consejos, y otro para Caprichoso TV (ver
+`docs/CAPRICHOSO-DIARIO.md`). La tarea programada `consejos-divoox-diario` corre cada día a las 14:30 (hora de
+Miami/Detroit), hace el video de la primera fecha libre y se lo pasa a la sesión `escenia-metricool`
+(local_f8f9f72c-6123-4289-9538-e5a287c974df), que lo programa en la marca **Divoox** de Metricool (divooxapp) en las
+cuatro redes a las 8:00 de Detroit con su texto propio por red y lo registra en Docs de Divoox.
+
+Reglas que valen siempre (todas ya dictadas por Richard):
+
+- **Cuatro redes a la vez, nunca una sola** y programado antes de la fecha. Ningún día sin video.
+- **Primer cuadro comercial** (C-MINIA-1): cara + logo + gancho en pocas palabras; nunca negro ni solo texto.
+- **Pantallas llenas**: todo título lleva imagen (foto o pantalla real de la app), nada de espacios grandes vacíos.
+- **Cabezas y manos enteras**: ninguna foto con una cabeza cortada; las fotos con gente en un título llevan
+  `completa: true` si hace falta.
+- **Gestos y colores distintos de un video a otro** (C-GESTOS-1): variar las fotos de Juan y de Camila y los fondos;
+  no repetir la misma foto de portada dos días seguidos.
+- **Moto genérica de Divoox** (C-MARCA-1): nunca la marca de motos de la competencia ni sus modelos.
+- **Voz pegada** (C-VOZ-PEGADA) y sin huecos; cierre «Consejos Divoox. Síguenos para más».
+- Cuesta solo la voz (unos 5 a 8 ¢). Tope: 20 ¢ por video. Sin Kling ni modelos de imagen.
+
+### Videos hechos
+
+| Salida (8:00 Detroit) | N.º | Tema                                                     | Carpeta                                                |
+| --------------------- | --- | -------------------------------------------------------- | ------------------------------------------------------ |
+| 4 dic 2026            | 01  | ¿Por qué a veces no te toca tu moto de siempre? (idea 1) | publicidad/divoox/consejos/01-moto-de-siempre/         |
+| 5 dic 2026            | 02  | Motorizado en vivo                                       | Entregas → Consejos Divoox → «02 - Motorizado en vivo» |
+| 7 dic 2026            | 03  | Cancelar y el saldo deudor (idea 2)                      | publicidad/divoox/consejos/03-cancelar-saldo-deudor/   |
