@@ -1,5 +1,11 @@
 # Divoox: un reel por día
 
+> **APAGADO el 6 dic 2026 (Richard, por Gerencia):** Richard quiere UN solo reel diario de Divoox, no dos. Queda la
+> serie «Consejos Divoox» (`docs/CONSEJOS-DIVOOX.md`, robot `consejos-divoox-diario`, 8:00 Detroit). La tarea
+> `divoox-reel-diario` quedó pausada y este documento queda solo como referencia del formato «solo voz y pantallas»
+> (útil si hace falta un reel suelto). El reel «Sin regatear / precio fijo» se publica como pieza de esa serie, el
+> martes 8 dic 2026.
+
 Orden de Richard (6 dic 2026): además del video diario de Caprichoso TV (`docs/CAPRICHOSO-DIARIO.md`), Escenia
 hace TODOS los días un reel corto de Divoox. Lo hace la tarea programada `divoox-reel-diario` (14:03, hora de la Mac)
 y sale al día siguiente a las 10:00 (America/Detroit) en las cuatro redes de la marca Divoox. Lo de Divoox
@@ -36,7 +42,7 @@ quien tiene Metricool (regla «las cuatro redes el mismo día»).
 
 | Salida (10:00 Detroit) | Tema                                                       | Estado |
 | ---------------------- | ---------------------------------------------------------- | ------ |
-| 7 dic 2026             | Sin regatear: ves el precio antes de pedir y quién te busca | hecho  |
+| 8 dic 2026 (serie Consejos Divoox) | Sin regatear: ves el precio antes de pedir y quién te busca | hecho, pasado a Metricool |
 | 8 dic 2026             | El conductor decide qué carreras toma (pantalla «oferta»)  | por hacer |
 | 9 dic 2026             | Divoox Merchant: registra tu restaurante, ferretería o tienda | por hacer |
 | 10 dic 2026            | ¿Se te quedó algo? Envíos en moto con PIN de entrega       | por hacer |
