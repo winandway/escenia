@@ -54,6 +54,8 @@ const esquemaMomento = z.object({
   imagen: z.string().optional(),
   imagen2: z.string().optional(),
   completa: z.boolean().optional(),
+  /** C-PERSONAJE-ENTERO: imagen sin fondo del personaje, de cuerpo entero, abajo y sin marco. */
+  personaje: z.string().optional(),
   pantalla: z.boolean().optional(),
   rotulo: z.string().optional(),
   rotulo2: z.string().optional(),
@@ -128,7 +130,8 @@ export const esquemaPlanExplicador = z
               z.object({
                 quien: z.number().int().min(0).max(3),
                 texto: z.string().min(1),
-                plano: z.enum(["dos", "solo", "medio"]).optional(),
+                // «medio» (de la cintura para arriba) quedó prohibido: el personaje va siempre entero (C-PERSONAJE-ENTERO).
+                plano: z.enum(["dos", "solo"]).optional(),
                 /**
                  * Lo que hace con el cuerpo mientras habla (en inglés, para el modelo). Obligatorio y distinto en cada
                  * línea de la misma persona, y distinto de los videos anteriores (C-GESTOS-1, Richard 6 dic 2026).
@@ -194,7 +197,7 @@ export const esquemaPlanExplicador = z
       // C-SIN-VACIO (Richard, 6 dic 2026): en un anuncio con presentadores, un título solo dejaba media pantalla vacía
       // («ese espacio allí debe de llevar algo»). Ahí todo título lleva su imagen. (Los videos narrados sin
       // presentadores, como el diario de Caprichoso TV, siguen pudiendo nombrar una canción con un título solo.)
-      if (plan.presentadores?.length && m.tipo === "titulo" && !m.imagen && !m.logos?.length)
+      if (plan.presentadores?.length && m.tipo === "titulo" && !m.imagen && !m.personaje && !m.logos?.length)
         ctx.addIssue({
           code: "custom",
           path: ["momentos", i],

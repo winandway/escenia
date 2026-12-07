@@ -364,9 +364,10 @@ async function propsDe(
   const momentos = momentosConHora(plan, voz.palabras, duracionMs);
   for (const [i, m] of plan.momentos.entries()) {
     const destino = momentos[i];
-    if (destino && m.imagen && m.completa) {
-      // La forma real de la foto: así el recuadro la abraza y no deja franjas desenfocadas de más.
-      const meta = await sharp(path.join(carpetaPlan, m.imagen)).metadata();
+    const imagenPersonaje = m.personaje ?? (m.completa ? m.imagen : undefined);
+    if (destino && imagenPersonaje) {
+      // La forma real del personaje: así entra entero, sin recortar (C-PERSONAJE-ENTERO).
+      const meta = await sharp(path.join(carpetaPlan, imagenPersonaje)).metadata();
       if (meta.width && meta.height) destino.aspecto = meta.width / meta.height;
     }
     if (m.mapa && destino)

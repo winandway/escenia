@@ -36,6 +36,12 @@ export type MomentoExplicador = {
   completa?: boolean;
   /** Ancho/alto real de la foto, para que su recuadro tenga la misma forma y no queden franjas vacías. */
   aspecto?: number;
+  /**
+   * C-PERSONAJE-ENTERO (Richard, 6 dic 2026): el personaje (o quien va en la moto) va COMPLETO y GRANDE, de cuerpo
+   * entero, abajo del cuadro, sin recuadro ni marco. Es una imagen sin fondo; `aspecto` es su ancho/alto real
+   * (0,667 si es una persona de pie, 1,5 si es la moto con pasajeros). El texto va arriba, bajo el logo.
+   */
+  personaje?: string;
   /** La foto va a pantalla completa, de fondo (solo si no hay personas: C-FOTO-PANTALLA). */
   pantalla?: boolean;
   rotulo?: string;
@@ -115,7 +121,7 @@ export type PropsExplicador = {
     inicioMs: number;
     finMs: number;
     /** «dos»: los dos de cuerpo entero; «solo»: quien habla, entero y solo; «medio»: quien habla, de medio cuerpo. */
-    plano?: "dos" | "solo" | "medio";
+    plano?: "dos" | "solo";
     /** Su clip hablando en esta línea (FlashTalk sin fondo); sin él, su foto quieta. */
     video?: string;
     /** El cuadro de su clip con que arranca esta línea (con transparencia): se ve en los dos primeros cuadros, que el
@@ -177,3 +183,17 @@ export const esCifra = (t: string) => CIFRAS.has(limpiaPalabra(t));
 const y = (t: string) => limpiaPalabra(t) === "y";
 const DECENAS = new Set("treinta cuarenta cincuenta sesenta setenta ochenta noventa".split(" "));
 const esDecena = (t: string) => DECENAS.has(limpiaPalabra(t));
+
+/**
+ * Dónde va el personaje (C-PERSONAJE-ENTERO): centrado abajo, entero (nunca se recorta: cabeza, piernas y pies a la
+ * vista) y grande. `aspecto` es ancho/alto de la imagen; `ancho` y `alto` son los del cuadro de video.
+ */
+export function cajaPersonaje(ancho: number, alto: number, aspecto: number) {
+  const vertical = alto > ancho;
+  // Lo más alto que puede ser: la mitad del cuadro en vertical (el resto es del texto) y casi todo en horizontal.
+  const altoMax = alto * (vertical ? 0.5 : 0.92);
+  const anchoMax = ancho * (vertical ? 0.96 : 0.62);
+  const h = Math.min(altoMax, anchoMax / aspecto);
+  const w = h * aspecto;
+  return { ancho: w, alto: h, izquierda: (ancho - w) / 2, arriba: alto - h };
+}

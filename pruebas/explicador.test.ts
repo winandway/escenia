@@ -230,11 +230,12 @@ describe("foto completa (C-FOTO-COMPLETA)", () => {
       path.join(__dirname, "..", "estacion", "src", "remotion", "Explicador.tsx"),
       "utf8",
     );
-    expect(plantilla).toMatch(/C-FOTO-COMPLETA/);
+    // C-PERSONAJE-ENTERO sustituyó al recuadro de la foto completa: la foto va entera, abajo y sin marco.
+    expect(plantilla).toMatch(/C-PERSONAJE-ENTERO/);
     expect(plantilla).toMatch(/m\.tipo === "foto" && m\.imagen && m\.completa\)/);
     // La foto entera va con «contain», nunca estirada con «cover».
-    expect(plantilla).toMatch(/maxHeight: "100%",\s*objectFit: "contain"/);
-    // El recuadro de la foto completa toma la forma real del archivo.
+    expect(plantilla).toMatch(/objectFit: "contain",\s*transformOrigin: "bottom center"/);
+    // Su caja toma la forma real del archivo.
     expect(plantilla).toMatch(/m\.aspecto/);
   });
 

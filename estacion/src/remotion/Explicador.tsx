@@ -19,6 +19,7 @@ import {
 } from "remotion";
 
 import {
+  cajaPersonaje,
   cifraConPuntos,
   gruposDeSubtitulos,
   type ItemExplicador,
@@ -306,12 +307,48 @@ function LluviaDolares({ total }: { total: number }) {
   );
 }
 
+/**
+ * C-PERSONAJE-ENTERO (Richard, 6 dic 2026): el personaje (o quien va en la moto) va COMPLETO y GRANDE, de cuerpo
+ * entero, con piernas y pies, parado abajo del cuadro. Nunca un recuadro ni un marco, nunca se le corta la cabeza.
+ */
+function PersonajeAbajo({ src, aspecto, indice }: { src: string; aspecto: number; indice: number }) {
+  const f = useCurrentFrame();
+  const { width, height } = useMedidas();
+  const c = cajaPersonaje(width, height, aspecto);
+  const entra = spring({ frame: f, fps: FPS, config: { damping: 16 } });
+  // Respira sin despegar los pies del borde de abajo.
+  const respira = 1 + 0.006 * Math.sin((f + indice * 17) / 20);
+  return (
+    <Img
+      src={staticFile(src)}
+      style={{
+        position: "absolute",
+        left: c.izquierda,
+        top: c.arriba,
+        width: c.ancho,
+        height: c.alto,
+        objectFit: "contain",
+        transformOrigin: "bottom center",
+        transform: `translateY(${(1 - entra) * c.alto * 0.25}px) scale(1, ${respira})`,
+        opacity: Math.min(1, entra * 1.6),
+      }}
+    />
+  );
+}
+
 /** Cada momento con su tono de fondo y, si lo pide, la lluvia de billetes encima. */
 function Momento({ m, indice, props }: { m: MomentoExplicador; indice: number; props: PropsExplicador }) {
   const tono = tonoDe(m.fondo, props.acento);
   return (
     <TonoCtx.Provider value={tono}>
       <MomentoInterno m={m} indice={indice} props={props} />
+      {(m.personaje ?? (m.completa ? m.imagen : undefined)) ? (
+        <PersonajeAbajo
+          src={(m.personaje ?? m.imagen) as string}
+          aspecto={m.aspecto ?? 1024 / 1536}
+          indice={indice}
+        />
+      ) : null}
       {/* En la cifra los billetes caen por detrás del número (se pintan dentro); en lo demás, por encima. */}
       {m.lluvia === "dolares" && m.tipo !== "cifra" ? (
         <LluviaDolares total={fr(m.finMs - m.inicioMs)} />
@@ -339,10 +376,14 @@ function MomentoInterno({
   // Con presentadores, lo presentado va en el centro (horizontal) o arriba (vertical), detrás de ellos.
   // Con presentadores centrados, solo se ven en las fotos y en el cierre (C-UNO-A-LA-VEZ): en lo demás la pantalla es
   // toda del contenido, hasta los subtítulos (C-SIN-VACIO: antes quedaba media pantalla vacía debajo del título).
+  // C-PERSONAJE-ENTERO: con un personaje en este momento, la zona del texto queda arriba y el personaje abajo.
+  const imagenPersonaje = m.personaje ?? (m.completa ? m.imagen : undefined);
+  const cajaP = cajaPersonaje(width, height, m.aspecto ?? 1024 / 1536);
   const conGente =
-    Boolean(props.presentadores?.length) &&
-    !(props.presentadores_centrados && vertical && !["foto", "cierre"].includes(m.tipo));
-  const altoGente = (props.presentadores_alto ?? 900) * u;
+    Boolean(imagenPersonaje) ||
+    (Boolean(props.presentadores?.length) &&
+      !(props.presentadores_centrados && vertical && !["foto", "cierre"].includes(m.tipo)));
+  const altoGente = imagenPersonaje ? cajaP.alto : (props.presentadores_alto ?? 900) * u;
   const zona = vertical
     ? !conGente && props.presentadores_centrados && props.subtitulos_abajo
       ? { top: 190 * u, bottom: 380 * u, lados: 50 * u }
@@ -407,87 +448,34 @@ function MomentoInterno({
   }
 
   if (m.tipo === "foto" && m.imagen && m.completa) {
-    // C-FOTO-COMPLETA: la foto entra ENTERA (nunca se recorta a nadie); el fondo del recuadro es la misma foto
-    // desenfocada, y el título va arriba con sombra. El recuadro vive en la zona libre de los presentadores.
-    const p = interpolate(f, [0, Math.max(1, total)], [0, 1], { extrapolateRight: "clamp" });
-    // El recuadro tiene la misma forma que la foto y cabe entero arriba de los presentadores.
-    const anchoLibre = width - 2 * zona.lados;
-    const altoLibre = height - zona.top - zona.bottom - (m.titulo ? 230 * u : 30 * u);
-    const forma = m.aspecto ?? 1;
-    const altoTarjeta = Math.min(altoLibre, anchoLibre / forma);
-    const anchoTarjeta = altoTarjeta * forma;
+    // C-PERSONAJE-ENTERO: sin recuadro ni marco. El fondo es la misma foto a pantalla completa y desenfocada; la
+    // foto entera (cabezas, piernas y pies) va abajo, grande, como personaje (`PersonajeAbajo`); el título, arriba.
     return (
-      <AbsoluteFill
-        style={{
-          ...entrada(indice, f, width, height),
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 26 * u,
-          padding: `${zona.top}px ${zona.lados}px ${zona.bottom}px`,
-        }}
-      >
-        <div
+      <AbsoluteFill>
+        <AbsoluteFill style={{ filter: "blur(30px)", transform: "scale(1.2)", opacity: 0.55 }}>
+          <Img src={staticFile(m.imagen)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        </AbsoluteFill>
+        <AbsoluteFill
           style={{
-            position: "relative",
-            width: anchoTarjeta,
-            height: altoTarjeta,
-            flexShrink: 0,
-            overflow: "hidden",
-            borderRadius: 30 * u,
-            border: `${5 * u}px solid ${acento}`,
-            boxShadow: "0 20px 70px rgba(0,0,0,.6)",
-            background: "#120203",
+            background:
+              "linear-gradient(180deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.2) 42%, rgba(0,0,0,.35) 100%)",
           }}
-        >
-          <AbsoluteFill style={{ filter: "blur(34px)", transform: "scale(1.25)", opacity: 0.5 }}>
-            <Img src={staticFile(m.imagen)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-          </AbsoluteFill>
-          <AbsoluteFill style={{ background: "rgba(10,0,0,.35)" }} />
-          <AbsoluteFill
-            style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: 10 * u }}
-          >
-            <Img
-              src={staticFile(m.imagen)}
-              style={{
-                maxWidth: "100%",
-                maxHeight: "100%",
-                objectFit: "contain",
-                transform: `scale(${1 + 0.03 * p})`,
-              }}
-            />
-          </AbsoluteFill>
-          <AbsoluteFill
-            style={{
-              background:
-                "linear-gradient(180deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.15) 34%, rgba(0,0,0,0) 55%, rgba(0,0,0,.35) 100%)",
-            }}
-          />
-          {m.rotulo ? (
-            <Rotulo
-              texto={m.rotulo}
-              acento={acento}
-              u={u}
-              escala={Math.min(1, (anchoTarjeta - 44 * u) / (450 * u))}
-              estilo={{ left: 22 * u, bottom: 22 * u }}
-            />
-          ) : null}
-        </div>
+        />
         {m.titulo ? (
           <div
             style={{
-              flexShrink: 0,
-              width: "100%",
-              transform: `translateY(${interpolate(f, [3, 14], [26 * u, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}px)`,
-              opacity: interpolate(f, [3, 12], [0, 1], {
-                extrapolateLeft: "clamp",
-                extrapolateRight: "clamp",
-              }),
+              position: "absolute",
+              top: zona.top,
+              left: zona.lados,
+              right: zona.lados,
+              ...entrada(indice, f, width, height),
             }}
           >
             {titulo({ fontSize: (vertical ? 70 : 64) * u, maxWidth: "100%" })}
           </div>
+        ) : null}
+        {m.rotulo ? (
+          <Rotulo texto={m.rotulo} acento={acento} u={u} estilo={{ left: 40 * u, top: zona.top + 190 * u }} />
         ) : null}
         {m.credito ? <Credito texto={m.credito} u={u} /> : null}
       </AbsoluteFill>
@@ -703,7 +691,6 @@ function MomentoInterno({
                       overflow: "hidden",
                       width: (vertical ? 520 : 430) * u,
                       boxShadow: "0 12px 34px rgba(0,0,0,.45)",
-                      border: `${4 * u}px solid ${acento}`,
                     }}
                   >
                     {it.imagen ? (
@@ -763,7 +750,7 @@ function MomentoInterno({
     // El teléfono nunca se sale de la zona libre (C-EXPLICADOR-ZONA): antes se cortaba arriba y abajo.
     // En las pantallas del teléfono no hay presentadores (C-UNO-A-LA-VEZ): la zona libre es toda la
     // pantalla menos el título de arriba y los subtítulos de abajo.
-    const libre = height - zona.top - (props.subtitulos_abajo ? 360 * u : zona.bottom);
+    const libre = height - zona.top - (props.subtitulos_abajo && !imagenPersonaje ? 360 * u : zona.bottom);
     const altoTel = Math.min(vertical ? 1060 : 820, (libre - (m.titulo ? 240 : 60)) / u) * u;
     const anchoTel = altoTel * 0.49;
     const s = spring({ frame: f, fps: FPS, config: { damping: 16 } });
@@ -775,7 +762,7 @@ function MomentoInterno({
             position: "absolute",
             top: zona.top,
             // Sin presentadores en pantalla, el teléfono usa toda la altura hasta los subtítulos.
-            bottom: props.subtitulos_abajo ? 360 * u : zona.bottom,
+            bottom: props.subtitulos_abajo && !imagenPersonaje ? 360 * u : zona.bottom,
             left: zona.lados,
             right: zona.lados,
             display: "flex",
@@ -1000,34 +987,36 @@ function MomentoInterno({
 
   if (m.tipo === "cierre") {
     const s = spring({ frame: f, fps: FPS, config: { damping: 18 } });
-    const foto = m.imagenCierre ? (
-      <div
-        style={{
-          width: (conGente ? 760 : vertical ? 900 : 860) * u,
-          height: (conGente ? 380 : 560) * u,
-          borderRadius: 34 * u,
-          background: "#fff",
-          overflow: "hidden",
-          flexShrink: 0,
-          border: `${5 * u}px solid ${acento}`,
-          transform: `translateX(${(1 - s) * -300 * u}px)`,
-          opacity: Math.min(1, s * 1.4),
-        }}
-      >
-        <Img
-          src={staticFile(m.imagenCierre)}
-          // Un producto recortado (PNG) se ve entero; una foto (JPG) llena la tarjeta.
-          style={{
-            width: "100%",
-            height: "100%",
-            objectFit: /\.png$/i.test(m.imagenCierre) ? "contain" : "cover",
-          }}
-        />
-      </div>
-    ) : null;
+    // C-PERSONAJE-ENTERO: sin tarjeta ni marco. Una foto (JPG) es el fondo a pantalla completa; un producto
+    // recortado (PNG) va entero y grande, abajo.
+    const esPng = Boolean(m.imagenCierre && /\.png$/i.test(m.imagenCierre));
+    const foto = null as null;
+    const fondoCierre =
+      m.imagenCierre && !esPng ? (
+        <AbsoluteFill>
+          <Img
+            src={staticFile(m.imagenCierre)}
+            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+          />
+          <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,.78), rgba(0,0,0,.45))" }} />
+        </AbsoluteFill>
+      ) : null;
     return (
       <AbsoluteFill>
-        <Fondo acento={acento} oscuro={props.oscuro} />
+        {fondoCierre ?? <Fondo acento={acento} oscuro={props.oscuro} />}
+        {esPng && m.imagenCierre ? (
+          <Img
+            src={staticFile(m.imagenCierre)}
+            style={{
+              position: "absolute",
+              left: "50%",
+              bottom: 40 * u,
+              width: (vertical ? 900 : 760) * u,
+              transform: "translateX(-50%)",
+              objectFit: "contain",
+            }}
+          />
+        ) : null}
         <div
           style={{
             position: "absolute",
@@ -1086,7 +1075,7 @@ function MomentoInterno({
               position: "absolute",
               left: 40 * u,
               right: 40 * u,
-              bottom: (vertical ? 150 : 26) * u,
+              ...(conGente ? { top: 44 * u } : { bottom: (vertical ? 150 : 26) * u }),
               color: "rgba(255,255,255,.6)",
               fontSize: 19 * u,
               fontWeight: 600,
@@ -1711,10 +1700,23 @@ function MomentoInterno({
     );
   }
 
-  // «titulo»: una idea en letras grandes sobre el fondo de la marca, con una imagen opcional.
+  // «titulo»: una idea en letras grandes, bajo el logo. La imagen opcional es el FONDO a pantalla completa
+  // (C-PERSONAJE-ENTERO: nunca una tarjeta con borde); un personaje va aparte, entero, abajo.
   return (
     <AbsoluteFill>
-      <Fondo acento={acento} oscuro={props.oscuro} />
+      {m.imagen && !m.completa ? (
+        <AbsoluteFill>
+          <FotoViva src={m.imagen} f={f} total={total} indice={indice} />
+          <AbsoluteFill
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(0,0,0,.8) 0%, rgba(0,0,0,.35) 45%, rgba(0,0,0,.5) 100%)",
+            }}
+          />
+        </AbsoluteFill>
+      ) : (
+        <Fondo acento={acento} oscuro={props.oscuro} />
+      )}
       <div
         style={{
           position: "absolute",
@@ -1723,66 +1725,25 @@ function MomentoInterno({
           left: zona.lados,
           right: zona.lados,
           display: "flex",
-          flexDirection: vertical || conGente ? "column" : "row",
+          flexDirection: "column",
           alignItems: "center",
-          justifyContent: "center",
+          justifyContent: vertical || conGente ? "flex-start" : "center",
           gap: 50 * u,
           ...entrada(indice, f, width, height),
         }}
       >
-        {m.imagen ? (
-          <div
-            style={{
-              width: (conGente ? 920 : vertical ? 860 : 820) * u,
-              // Con `completa`, el recuadro toma la forma de la foto y la foto entra entera: nunca se le corta la
-              // cabeza a nadie (C-FOTO-COMPLETA; Richard, 6 dic 2026: «corta la cabeza en la moto de la chica»).
-              height:
-                m.completa && m.aspecto
-                  ? Math.min(900, (conGente ? 920 : vertical ? 860 : 820) / m.aspecto) * u
-                  : (conGente ? 470 : 620) * u,
-              borderRadius: 34 * u,
-              overflow: "hidden",
-              position: "relative",
-              border: `${5 * u}px solid ${m.fondo === "rojo" ? "#fff" : acento}`,
-              boxShadow: "0 16px 44px rgba(0,0,0,.5)",
-              flexShrink: 0,
-              background: "#fff",
-            }}
-          >
-            {m.completa ? (
-              <Img
-                src={staticFile(m.imagen)}
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "contain",
-                }}
-              />
-            ) : (
-              <FotoViva src={m.imagen} f={f} total={total} indice={indice} />
-            )}
-            {m.rotulo ? (
-              <Rotulo
-                texto={m.rotulo}
-                acento={acento}
-                u={u * 0.85}
-                estilo={{ left: 22 * u, bottom: 22 * u }}
-              />
-            ) : null}
-            {m.credito ? <Credito texto={m.credito} u={u} /> : null}
-          </div>
+        {m.rotulo ? (
+          <Rotulo texto={m.rotulo} acento={acento} u={u * 0.85} estilo={{ position: "relative" }} />
         ) : null}
         <div
           style={{
             display: "flex",
             flexDirection: "column",
             gap: 24 * u,
-            alignItems: vertical || conGente || !m.imagen ? "center" : "flex-start",
+            alignItems: "center",
           }}
         >
-          {titulo({ textAlign: vertical || conGente || !m.imagen ? "center" : "left" })}
+          {titulo({ textAlign: "center" })}
           {m.subtitulo ? (
             <div
               style={{
@@ -1797,6 +1758,7 @@ function MomentoInterno({
           ) : null}
         </div>
       </div>
+      {m.credito ? <Credito texto={m.credito} u={u} /> : null}
     </AbsoluteFill>
   );
 }
@@ -1806,16 +1768,27 @@ function Subtitulos({
   desdeMs,
   conGente = false,
   abajo = false,
+  momentos = [],
 }: {
   palabras: PropsExplicador["palabras"];
   desdeMs: number;
   conGente?: boolean;
   abajo?: boolean;
+  momentos?: MomentoExplicador[];
 }) {
   const f = useCurrentFrame();
-  const { vertical, u, height } = useMedidas();
+  const { vertical, u, height, width } = useMedidas();
   const ms = (f / FPS) * 1000;
   if (ms >= desdeMs) return null;
+  // Con un personaje entero abajo (C-PERSONAJE-ENTERO), los subtítulos van justo encima de su cabeza.
+  const actual = momentos.find((x) => ms >= x.inicioMs && ms < x.finMs);
+  const hayPersonaje = actual
+    ? Boolean(actual.personaje ?? (actual.completa ? actual.imagen : undefined))
+    : false;
+  const sobreElPersonaje =
+    actual && hayPersonaje
+      ? height - cajaPersonaje(width, height, actual.aspecto ?? 1024 / 1536).alto - 190 * u
+      : undefined;
   const grupo = gruposDeSubtitulos(palabras).find((g) => {
     const a = g[0];
     const b = g[g.length - 1];
@@ -1828,7 +1801,9 @@ function Subtitulos({
         position: "absolute",
         left: (conGente && !vertical ? 470 : 40) * u,
         right: (conGente && !vertical ? 470 : 40) * u,
-        top: vertical ? (abajo ? height - 320 * u : (conGente ? 900 : 1440) * u) : height - 160 * u,
+        top:
+          sobreElPersonaje ??
+          (vertical ? (abajo ? height - 320 * u : (conGente ? 900 : 1440) * u) : height - 160 * u),
         display: "flex",
         justifyContent: "center",
         flexWrap: "wrap",
@@ -2099,6 +2074,7 @@ export function Explicador(props: PropsExplicador) {
         desdeMs={cierre?.inicioMs ?? props.duracionMs}
         conGente={Boolean(props.presentadores?.length)}
         abajo={Boolean(props.subtitulos_abajo)}
+        momentos={props.momentos}
       />
       <Audio src={staticFile(props.audio)} />
       {props.musica ? (
