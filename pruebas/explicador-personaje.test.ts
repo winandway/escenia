@@ -93,3 +93,12 @@ describe("C-PERSONAJE-ENTERO: margen bajo los pies y pantallas de la app borrosa
     expect(plantilla).toMatch(/blur\(/);
   });
 });
+
+// C-CIERRE-CON-GENTE (7 dic 2026, comerciales de Valencia y Maracay): el cierre le guarda su lugar abajo a quien habla;
+// si la plantilla lo esconde en el cierre, queda media pantalla vacía.
+describe("C-CIERRE-CON-GENTE: en el cierre se ve quien habla", () => {
+  it("los presentadores solo se esconden fuera de las fotos y del cierre", () => {
+    const texto = fuente.join("\n");
+    expect(texto).toMatch(/\.filter\(\(m\) => m\.tipo !== "foto" && m\.tipo !== "cierre"\)/);
+  });
+});

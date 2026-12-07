@@ -156,3 +156,16 @@ Candado: `pruebas/explicador-personaje.test.ts` falla si la plantilla vuelve a t
 (overflow oculto + borde de color), si la caja del personaje se sale del cuadro o si el plan trae el plano «medio»
 (de la cintura para arriba). La caja se calcula en `cajaPersonaje` (`explicador-tipos.ts`). Las pantallas de teléfono
 con marco no se usan en videos con personaje: la pantalla de la app va de fondo.
+
+## Comerciales por ciudad (7 dic 2026, Divoox Valencia y Maracay)
+
+- Molde: `publicidad/divoox/valencia-maracay/` (fuera de git): una carpeta por ciudad con su plan, sus fotos reales de
+  Commons (créditos en `fotos/LICENCIAS.md`) y su versión con el cierre del regalo (`plan-*-regalo.json`).
+- Las líneas que se repiten entre ciudades se reusan gratis: se copian `trabajo/<archivo>/voz/linea-N` y
+  `hablando/linea-N*` de la otra ciudad antes de correr los pasos. Solo se pagan la primera y la última línea.
+- Para rehacer el clip de una línea: se aparta `hablando/linea-N*` y se vuelve a correr `--paso presentadores`; el
+  armado lo nota solo (C-CLIP-FRESCO).
+- El cierre puede ir sobre blanco con el logo para fondo claro (`fondo: "claro"`), y en el cierre se ve quien habla
+  (C-CIERRE-CON-GENTE).
+- Las pantallas de la app son capturas reales que saca la sesión de Divoox con el tabulador de esa ciudad. Una ciudad
+  sin zona abierta lleva las pantallas de otra con el precio y el destino tapados, y no se publica hasta que abra.

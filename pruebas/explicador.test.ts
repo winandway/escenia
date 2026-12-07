@@ -281,7 +281,8 @@ describe("uno a la vez y foto a pantalla (C-UNO-A-LA-VEZ, C-FOTO-PANTALLA)", () 
     );
     expect(plantilla).toMatch(/C-UNO-A-LA-VEZ/);
     expect(plantilla).toMatch(/presentadores_centrados/);
-    expect(plantilla).toMatch(/m\.tipo !== "foto"\)/);
+    // En las pantallas no salen; en las fotos y en el cierre sí (C-CIERRE-CON-GENTE).
+    expect(plantilla).toMatch(/m\.tipo !== "foto" && m\.tipo !== "cierre"\)/);
     expect(plantilla).toMatch(/m\.pantalla/);
   });
 

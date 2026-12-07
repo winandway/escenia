@@ -1046,7 +1046,8 @@ function MomentoInterno({
             {m.subtitulo ? (
               <div
                 style={{
-                  color: "rgba(255,255,255,.88)",
+                  // Cierre sobre blanco (logo de la marca sobre claro): letras oscuras.
+                  color: tono.nombre === "claro" ? "rgba(0,0,0,.8)" : "rgba(255,255,255,.88)",
                   fontWeight: 700,
                   fontSize: 40 * u,
                   textAlign: "center",
@@ -1068,7 +1069,7 @@ function MomentoInterno({
               left: 40 * u,
               right: 40 * u,
               ...(conGente ? { top: 44 * u } : { bottom: (vertical ? 150 : 26) * u }),
-              color: "rgba(255,255,255,.6)",
+              color: tono.nombre === "claro" ? "rgba(0,0,0,.55)" : "rgba(255,255,255,.6)",
               fontSize: 19 * u,
               fontWeight: 600,
               textAlign: "center",
@@ -2056,8 +2057,10 @@ export function Explicador(props: PropsExplicador) {
           altoPx={props.presentadores_alto}
           nombresArriba={Boolean(props.subtitulos_abajo)}
           centrado={Boolean(props.presentadores_centrados)}
+          // C-CIERRE-CON-GENTE: se ven en las fotos y en el cierre (el cierre les guarda su lugar abajo; antes quedaba
+          // media pantalla vacía).
           oculto={props.momentos
-            .filter((m) => m.tipo !== "foto")
+            .filter((m) => m.tipo !== "foto" && m.tipo !== "cierre")
             .map((m) => [m.inicioMs, m.finMs] as [number, number])}
           lista={props.presentadores}
           turnos={props.turnos ?? []}

@@ -33,7 +33,7 @@ const esquemaMomento = z.object({
   telefono: z.string().optional(),
   /**
    * El color de fondo de este momento (C-TONOS, Richard 6 dic 2026: «no todo el video igual»): oscuro (negro con rojo,
-   * el de siempre), rojo, noche (azul) o claro (blanco; solo en «telefono», «titulo» y «descarga»).
+   * el de siempre), rojo, noche (azul) o claro (blanco; solo en «telefono», «titulo», «descarga» y «cierre»).
    */
   fondo: z.enum(["oscuro", "rojo", "noche", "claro"]).optional(),
   /** Billetes que caen sobre el momento (por ejemplo, cuando se nombran los dólares de regalo). */
@@ -91,7 +91,7 @@ export const LIENZO_PRESENTADOR = { ancho: 1200, alto: 1536 } as const;
  * movimientos de la boca») y las manos siempre dentro del cuadro y cerca del cuerpo (C-MANOS-ADENTRO).
  */
 export function indicacionGesto(gesto: string): string {
-  return `${gesto.trim()} Natural, expressive talking with accurate lip sync to the speech, clear mouth movements. Full body stays in frame, hands always stay inside the frame and close to the body (no arms stretched wide), feet in place, plain background, no camera movement.`;
+  return `${gesto.trim()} Natural, expressive talking with accurate lip sync to the speech, clear mouth movements. Full body stays in frame, hands always stay inside the frame and close to the body (no arms stretched wide), feet in place, plain background, no camera movement: the camera stays fixed at the same distance the whole time, never zooms in or pushes toward the face, head to feet always visible.`;
 }
 
 export const esquemaPlanExplicador = z
@@ -211,11 +211,11 @@ export const esquemaPlanExplicador = z
           path: ["momentos", i, "borroso"],
           message: `C-PERSONAJE-ENTERO: «${m.imagen}» es una pantalla de la app y va de fondo: ponle «borroso: true» para que no se lea detrás del logo ni del título.`,
         });
-      if (m.fondo === "claro" && !["telefono", "titulo", "descarga"].includes(m.tipo))
+      if (m.fondo === "claro" && !["telefono", "titulo", "descarga", "cierre"].includes(m.tipo))
         ctx.addIssue({
           code: "custom",
           path: ["momentos", i],
-          message: `C-TONOS: el fondo claro solo va en «telefono», «titulo» o «descarga» (las letras blancas de «${m.tipo}» no se leerían).`,
+          message: `C-TONOS: el fondo claro solo va en «telefono», «titulo», «descarga» o «cierre» (las letras blancas de «${m.tipo}» no se leerían).`,
         });
     }
   });

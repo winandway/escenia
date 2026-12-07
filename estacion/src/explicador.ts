@@ -8,6 +8,7 @@
 // con la `frase` literal en la que entra. La voz es del banco (ElevenLabs) y se paga una sola vez: si el texto no
 // cambió, se reusa. Las rutas del plan son relativas a su carpeta, que es también la carpeta pública del video.
 import { copyFile, mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { huellaCarpeta } from "./huella";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { execFile } from "node:child_process";
@@ -562,7 +563,9 @@ async function principal() {
     const firmaCrudo = `${crudo}.props.json`;
     // La firma lleva también la huella de la plantilla: corregir solo la plantilla (sin tocar el plan) reusaba el
     // crudo viejo y el arreglo no salía (6 dic 2026).
-    const firmaAhora = `${textoProps}\n// plantilla ${await huellaPlantilla()}`;
+    // Y la huella de los clips de quien habla (C-CLIP-FRESCO, 7 dic 2026): rehacer el clip de una línea con el mismo
+    // nombre no cambia las props, y el crudo viejo salía con el clip de antes.
+    const firmaAhora = `${textoProps}\n// plantilla ${await huellaPlantilla()}\n// clips ${await huellaCarpeta(path.join(trabajo, "hablando"))}`;
     if (
       !crudoAlDia(
         existsSync(crudo),

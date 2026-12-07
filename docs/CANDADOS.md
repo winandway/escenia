@@ -2785,3 +2785,21 @@ pruebas/podcast-estudio.test.tsx pruebas/podcast-avatares.test.ts`. Comprobado e
   lea detrás del título y que no haya marcos.
 - **Qué NO tocar:** no volver a una tarjeta con borde «solo para esta foto»; no quitar el margen de abajo; no usar una
   pantalla de la app de fondo sin `borroso`.
+
+## C-CLIP-FRESCO, C-CIERRE-CON-GENTE y cámara fija — Comerciales de Valencia y Maracay (7 dic 2026)
+
+- **Qué se rompió (C-CLIP-FRESCO):** en el comercial de Maracay se rehízo el clip de la última línea de Juan (la cámara
+  del generador se le iba encima de la cara) y el video armado siguió saliendo con el clip viejo.
+- **Causa real:** la firma del armado del Explicador eran las props y la plantilla. Un clip rehecho con el mismo nombre
+  no cambia las props, así que se reusaba el crudo viejo.
+- **Qué se hizo:** la firma lleva también la huella de la carpeta `hablando` (nombre, tamaño y fecha de cada archivo,
+  `estacion/src/huella.ts`). Prueba `pruebas/explicador-clip-fresco.test.ts`, comprobada en rojo quitando la huella.
+- **C-CIERRE-CON-GENTE:** la plantilla escondía a los presentadores en el cierre aunque el cierre les guardaba su lugar
+  abajo: quedaba media pantalla vacía. Ahora se esconden solo fuera de las fotos y del cierre. Prueba en
+  `pruebas/explicador-personaje.test.ts` (comprobada en rojo) y `pruebas/explicador.test.ts`.
+- **Cierre sobre blanco:** `fondo: "claro"` se acepta también en el cierre (logo de la marca sobre blanco), con letras
+  oscuras. Prueba en `pruebas/explicador-gestos.test.ts`.
+- **Cámara fija:** la indicación de cada gesto pide además que la cámara no se acerque nunca a la cara y que la persona
+  se vea de la cabeza a los pies. Un gesto que dice «señala a la cámara» invitaba al acercamiento: evitarlo.
+- **Cómo comprobar:** `npx vitest run pruebas/explicador-clip-fresco.test.ts pruebas/explicador-personaje.test.ts`.
+- **Qué NO tocar:** no sacar `// clips …` de la firma del armado ni volver a esconder a la gente en el cierre.

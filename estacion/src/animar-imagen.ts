@@ -23,6 +23,9 @@ export async function animarImagen(entrada: {
   modelo?: string;
   /** Kling: 5 o 10 segundos. */
   segundos?: 5 | 10;
+  /** Kling: lo que NO debe salir. Por defecto, el de los monigotes (que pide «nada realista»); para una
+   * foto real se pasa otro, o Kling la vuelve dibujo. */
+  negativo?: string;
   avisar?: (t: string) => void;
 }): Promise<{ ruta: string; costoUsd: number }> {
   if (!config.FAL_KEY) throw new Error("Falta FAL_KEY en estacion/.env.");
@@ -41,6 +44,7 @@ export async function animarImagen(entrada: {
             image_url: await subirAFal(entrada.imagen, config.FAL_KEY),
             prompt: entrada.prompt,
             negative_prompt:
+              entrada.negativo ??
               "text, letters, watermark, color photo, realistic, 3d render, extra limbs, objects disappearing, blur, distort, low quality",
             duration: String(segundos),
             cfg_scale: 0.6,

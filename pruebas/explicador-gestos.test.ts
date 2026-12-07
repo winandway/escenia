@@ -120,6 +120,14 @@ describe("C-SIN-VACIO y C-TONOS", () => {
     });
     expect(bueno.success).toBe(true);
   });
+
+  it("el cierre también puede ir sobre blanco (logo de la marca sobre claro, comerciales de Valencia y Maracay)", () => {
+    const r = esquemaPlanExplicador.safeParse({
+      ...base,
+      momentos: [{ frase: "Hola, soy", tipo: "cierre", fondo: "claro", titulo: "DESCARGA" }],
+    });
+    expect(r.success).toBe(true);
+  });
 });
 
 // C-NUMERO-EN-PANTALLA y C-MANOS-ADENTRO (Richard, 6 dic 2026): «dice llama al número que está en pantalla y no sale
