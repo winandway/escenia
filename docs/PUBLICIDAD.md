@@ -549,3 +549,12 @@ explícito si vuelve a pasar).
 Cuando el presentador es la selfie de busto del cliente, la foto corta los hombros en recto. Después de
 `--paso avatar`, se pasa cada WebM de `personas.json` por `estacion/herramientas/difuminar-busto.sh` (abajo y hombros
 se desvanecen; la cabeza no se toca) y luego `--paso armar`. Guardar el original como `*-sin-difuminar.webm`.
+
+## Comerciales de Valencia con ritmo (9 dic 2026)
+
+- Armador: `publicidad/divoox/videos-realistas/scripts/comercial2.py` (fuera de git, con el material). Cada comercial va por secciones: gancho, deseo, solución con la app, la persona de 3 a 5 s y el cierre. Los cortes caen al compás de la música, la voz va pegada y los textos grandes entran con un salto.
+- El celular se dibuja de frente: la captura va dentro de la pantalla, con las esquinas redondeadas, la isla, el reflejo y la sombra. No se pega una captura inclinada sobre la foto de un teléfono; Richard la rechazó.
+- Las capturas pasan por un filtro antes de entrar: se borran los precios y los íconos de vespa se cambian por la moto roja de calle.
+- Motos rojas con el logo y conductores de uniforme: se hacen con Seedream edit a partir de las fotos de `Compartido-Macs/videos-divoox/materiales/`, y Kling las anima hacia adelante. Seedream a veces dibuja el marco de un teléfono alrededor de la foto: hay que recortarlo.
+- Música: salsa movida de la biblioteca libre. Nada de son cubano. Las llaves de ElevenLabs no tienen permiso de música.
+- Costo: unos 0,65 USD por comercial.
