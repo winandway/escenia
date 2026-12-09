@@ -2803,3 +2803,10 @@ pruebas/podcast-estudio.test.tsx pruebas/podcast-avatares.test.ts`. Comprobado e
   se vea de la cabeza a los pies. Un gesto que dice «señala a la cámara» invitaba al acercamiento: evitarlo.
 - **Cómo comprobar:** `npx vitest run pruebas/explicador-clip-fresco.test.ts pruebas/explicador-personaje.test.ts`.
 - **Qué NO tocar:** no sacar `// clips …` de la firma del armado ni volver a esconder a la gente en el cierre.
+
+## C-ACTOR-LICENCIA · actores con licencia (9 dic 2026)
+
+- **Qué:** Gerencia pidió videos con «actores con licencia de un proveedor que tenga el permiso de la persona». En fal.ai están los avatares públicos de HeyGen (`heygen/avatar-6/identity-to-video`, 0,05 $ por segundo), que son personas reales con su permiso firmado.
+- **Qué se hizo:** `ACTORES_PERMITIDOS`, `asegurarModeloActor` y `costoActorUsd` en `compartido/modelos.ts`, y `estacion/src/actor.ts` para pedirlos. Nada más corre; el tope por clip es el de los avatares (40 s).
+- **Lo que se aprendió:** muchos actores de la lista responden «This video avatar does not support Avatar 6» (Adriana, Imelda, Fina, Carlotta, Armando, Tito, Justo) y los que sí funcionan vienen grabados en horizontal, en oficinas o terrazas de otro país: en vertical salen con franjas. Para los videos de Divoox de esta noche se usó OmniHuman 1.5 con fotos de personas inventadas en calles venezolanas, y las caras de Richard y Andrea con su permiso.
+- **Cómo comprobar:** `npx vitest run pruebas/modelos.test.ts` (si se quita el freno de `asegurarModeloActor`, la prueba se pone en rojo; comprobado).

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  asegurarModeloActor,
+  costoActorUsd,
   asegurarModeloImagen,
   IMAGENES_PERMITIDAS,
   TOPE_IMAGEN_USD,
@@ -110,5 +112,16 @@ describe("animar una imagen: un solo modelo, precio por clip", () => {
     expect(() => costoAnimacionUsd("fal-ai/kling-video/v2.5-turbo/pro/image-to-video", 1, 12)).toThrow(
       /10 segundos/,
     );
+  });
+});
+
+// C-ACTOR-LICENCIA (9 dic 2026): solo corre el actor con licencia aprobado, con su precio por segundo y el tope de 40 s.
+describe("actores con licencia", () => {
+  it("frena un modelo de actor que no está en la lista", () => {
+    expect(() => asegurarModeloActor("heygen/avatar-6/turbo/identity-to-video")).toThrow(/bloqueado/);
+  });
+  it("cobra por segundo redondeando hacia arriba y frena pasando de 40 s", () => {
+    expect(costoActorUsd("heygen/avatar-6/identity-to-video", 3.3)).toBeCloseTo(0.2);
+    expect(() => costoActorUsd("heygen/avatar-6/identity-to-video", 41)).toThrow(/tope/);
   });
 });

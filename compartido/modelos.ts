@@ -158,6 +158,32 @@ export function costoAvatarUsd(modelo: ModeloAvatar, segundos: number): number {
   return Math.round(usd * 1000) / 1000;
 }
 
+// Actores con licencia (C-ACTOR-LICENCIA, 9 dic 2026, orden de Richard vía Gerencia: «personas reales
+// hablando, que no parezca IA; actores con licencia de un proveedor que tenga el permiso de la persona»).
+// Son los avatares públicos de HeyGen: personas reales que firmaron su licencia con HeyGen. No se les
+// manda ninguna foto: se elige el actor por su nombre y se le da nuestra voz. Precio de la API de precios
+// de fal.ai leído el 9 dic 2026: 0,05 $ por unidad (un segundo de video). Ningún otro corre.
+export const ACTORES_PERMITIDOS = {
+  "heygen/avatar-6/identity-to-video": { usd: 0.05, por: "segundo" },
+} as const;
+export type ModeloActor = keyof typeof ACTORES_PERMITIDOS;
+
+export function asegurarModeloActor(modelo: string): ModeloActor {
+  if (!Object.prototype.hasOwnProperty.call(ACTORES_PERMITIDOS, modelo))
+    throw new Error(`Modelo de actor bloqueado: «${modelo}».`);
+  return modelo as ModeloActor;
+}
+
+/** Costo de un clip de actor; con el mismo tope de segundos que el avatar (40 s). */
+export function costoActorUsd(modelo: ModeloActor, segundos: number): number {
+  if (!(segundos > 0)) throw new Error("El audio del actor está vacío.");
+  if (segundos > TOPE_AVATAR_SEG)
+    throw new Error(
+      `El audio dura ${Math.round(segundos)} s y el tope de un actor son ${TOPE_AVATAR_SEG} s.`,
+    );
+  return Math.round(ACTORES_PERMITIDOS[modelo].usd * Math.ceil(segundos) * 1000) / 1000;
+}
+
 // Mejorador de video (docs/AVATAR.md): FlashTalk sale a 448×768 y en el celular se ve borroso.
 // El mejorador de ByteDance en fal.ai lo lleva a 1080p con un modo para video hecho con IA.
 // Precio de la API de precios de fal.ai, 8 oct 2026: 0,0072 $ por segundo de video. Ningún otro corre.
