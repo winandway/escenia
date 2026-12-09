@@ -216,11 +216,12 @@ Reglas que valen siempre (todas ya dictadas por Richard):
 
 ### Videos hechos
 
-| Salida (8:00 Detroit) | N.º | Tema                                                                                                                                  | Carpeta                                                     |
-| --------------------- | --- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| 4 dic 2026            | 01  | ¿Por qué a veces no te toca tu moto de siempre? (idea 1)                                                                              | publicidad/divoox/consejos/01-moto-de-siempre/              |
-| 5 dic 2026            | 02  | Motorizado en vivo                                                                                                                    | Entregas → Consejos Divoox → «02 - Motorizado en vivo»      |
-| 7 dic 2026            | 03  | Cancelar y el saldo deudor (idea 2)                                                                                                   | publicidad/divoox/consejos/03-cancelar-saldo-deudor/        |
-| 8 dic 2026            | 04  | Sin regatear, precio fijo (video de la sesión de líneas-Yusbaldo, ya en la serie por orden de Gerencia)                               | lo hace esa sesión; el robot no genera otro para esta fecha |
-| 9 dic 2026            | 05  | El casco, hasta para tres cuadras (idea 3). FALTA programar en Metricool (8 dic: sigue sin programar)                                 | publicidad/divoox/consejos/05-casco-siempre/                |
-| 10 dic 2026           | 06  | Trabaja desde tu comunidad (idea 5), 36 s, Camila y Juan. FALTA programar en Metricool (8 dic: no existe la sesión escenia-metricool) | publicidad/divoox/consejos/06-trabaja-desde-tu-comunidad/   |
+| Salida (8:00 Detroit) | N.º | Tema                                                                                                                                                    | Carpeta                                                     |
+| --------------------- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| 4 dic 2026            | 01  | ¿Por qué a veces no te toca tu moto de siempre? (idea 1)                                                                                                | publicidad/divoox/consejos/01-moto-de-siempre/              |
+| 5 dic 2026            | 02  | Motorizado en vivo                                                                                                                                      | Entregas → Consejos Divoox → «02 - Motorizado en vivo»      |
+| 7 dic 2026            | 03  | Cancelar y el saldo deudor (idea 2)                                                                                                                     | publicidad/divoox/consejos/03-cancelar-saldo-deudor/        |
+| 8 dic 2026            | 04  | Sin regatear, precio fijo (video de la sesión de líneas-Yusbaldo, ya en la serie por orden de Gerencia)                                                 | lo hace esa sesión; el robot no genera otro para esta fecha |
+| 9 dic 2026            | 05  | El casco, hasta para tres cuadras (idea 3). FALTA programar en Metricool (8 dic: sigue sin programar)                                                   | publicidad/divoox/consejos/05-casco-siempre/                |
+| 10 dic 2026           | 06  | Trabaja desde tu comunidad (idea 5), 36 s, Camila y Juan. FALTA programar en Metricool (8 dic: no existe la sesión escenia-metricool)                   | publicidad/divoox/consejos/06-trabaja-desde-tu-comunidad/   |
+| 11 dic 2026           | 07  | La dirección exacta (idea 7), 36 s, Juan y Camila, pantallas reales del mapa. FALTA programar en Metricool (9 dic: escenia-metricool sigue sin existir) | publicidad/divoox/consejos/07-direccion-exacta/             |
