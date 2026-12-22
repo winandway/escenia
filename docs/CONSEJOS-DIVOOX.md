@@ -232,6 +232,7 @@ Reglas que valen siempre (todas ya dictadas por Richard):
 | 8 ene 2027            | 12  | Revisa tu moto cada semana (idea 17), 33 s, Juan y Camila. A las 6:00 pm de Detroit. Pasado a Divoox Gerencia el 20 dic para programar                                           | publicidad/divoox/consejos/12-mantenimiento-semanal/        |
 | 9 ene 2027            | 13  | Califica el servicio, no el tráfico (idea 12), 37 s, Camila y Juan. A las 6:00 pm de Detroit. Pasado a Divoox Gerencia el 20 dic para programar                                  | publicidad/divoox/consejos/13-califica-el-servicio/         |
 | 10 ene 2027           | 14  | Descansa: el cansancio también choca (idea 20), 35 s, Juan y Camila. A las 6:00 pm de Detroit. Pasado a Divoox Gerencia el 21 dic para programar                                 | publicidad/divoox/consejos/14-descansa/                     |
+| 11 ene 2027           | 15  | Tres gestos con un pasajero mayor (idea 22), 35 s, Camila y Juan. A las 6:00 pm de Detroit. Pasado a Divoox Gerencia el 22 dic para programar                                    | publicidad/divoox/consejos/15-pasajero-mayor/               |
 
 **15 dic 2026:** los videos se programaron juntos el 14 dic, uno por día y por red, a las 6:00 pm de Detroit (el calendario está en Entregas → Divoox → CALENDARIO-REDES). Antes de elegir fecha se mira ese calendario: se usa el primer día libre, nunca un segundo video el mismo día.
 
