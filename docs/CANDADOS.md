@@ -2517,6 +2517,18 @@ pruebas/podcast-estudio.test.tsx pruebas/podcast-avatares.test.ts`. Comprobado e
 - **Cómo comprobar:** transcribir la voz de un video que nombre a Windoce; no debe aparecer «Windows».
 - **Qué NO tocar:** no escribir la forma fonética a mano en los planes: el subtítulo saldría mal.
 
+## C-VOZ-GUACARA — La voz dice «gua-CA-ra» (27 dic 2026)
+
+- **Qué se rompía:** en el anuncio de Guacara la voz neutra puso la fuerza donde no era (lo oyó Richard).
+- **Causa real:** el nombre no estaba en la lista fonética y la voz no sabe cómo se dice esa ciudad.
+- **Qué se hizo:** `guacara: "Gua-cára"` en `FONETICA` de `compartido/pronunciacion.ts`. Pantalla, subtítulos, portada y
+  textos dicen «Guacara», sin tilde. Vale para todos los videos. Solo con la tilde («Guacára») una frase de cierre seguía
+  con la fuerza en «gua»; con el guion las cuatro menciones quedaron en «ca» (más aguda y más fuerte, medido).
+- **Prueba:** `pruebas/pronunciacion.test.ts` (C-VOZ-GUACARA). Comprobada en rojo quitando la entrada.
+- **Cómo comprobar:** el transcriptor escribe igual las dos formas: hay que medir en el audio qué sílaba dura más y
+  suena más fuerte, o escucharla.
+- **Qué NO tocar:** no escribir la tilde en guiones ni planes; el subtítulo saldría mal.
+
 ## C-PRESENTADORA-1 — la presentadora siempre grande, de cuerpo completo y en TODAS las escenas (2 dic 2026)
 
 - **Regla de Richard** (por Gerencia, video de Camila del 3 dic): en todo video con presentadora, ella sale EN GRANDE,

@@ -72,8 +72,9 @@ function quitarH(palabra: string): string {
  * Marcas que la voz lee mal tal como se escriben: se le manda la forma fonética y los subtítulos
  * conservan la marca (Divoox se dice «dívuks», manual de marca; C-VOZ-DIVOOX, 29 nov 2026).
  * Windoce se lee en español, «uindóse»: tal como se escribe, la voz decía «Windows» (C-VOZ-WINDOCE, 1 dic 2026).
+ * Guacara lleva la fuerza en la segunda sílaba («gua-CA-ra»): el guion y la tilde van solo para la voz (C-VOZ-GUACARA, 27 dic 2026).
  */
-const FONETICA: Record<string, string> = { divoox: "Dívuks", windoce: "Uindóse" };
+const FONETICA: Record<string, string> = { divoox: "Dívuks", windoce: "Uindóse", guacara: "Gua-cára" };
 
 /** Texto para la voz: misma cantidad de palabras que el original (los subtítulos dependen de eso). */
 export function paraLaVoz(texto: string): string {

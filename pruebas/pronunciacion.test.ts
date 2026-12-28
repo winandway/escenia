@@ -43,3 +43,12 @@ describe("«hoy» no se dice «oyi» (C-VOZ-HOY, 29 nov 2026)", () => {
     expect(paraLaVoz("Hola, hoy hay hotel")).toBe("Ola, hoy hay otel");
   });
 });
+
+describe("Guacara se dice «gua-CA-ra» (C-VOZ-GUACARA, 27 dic 2026)", () => {
+  it("a la voz va con tilde en la segunda sílaba y los subtítulos quedan sin ella", () => {
+    expect(paraLaVoz("¿Estás en Guacara? De Guacara, a Valencia.")).toBe(
+      "¿Estás en Gua-cára? De Gua-cára, a Valencia.",
+    );
+    expect(textoParaLaVoz("Muévete por Guacara.", "es", (t) => t).subtitulos).toBe("Muévete por Guacara.");
+  });
+});
