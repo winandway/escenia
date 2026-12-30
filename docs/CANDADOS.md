@@ -2791,6 +2791,9 @@ pruebas/podcast-estudio.test.tsx pruebas/podcast-avatares.test.ts`. Comprobado e
   alto bajo los pies; el momento `personaje` o una foto con `completa: true` se dibuja sin marco; una imagen de fondo que sea
   una pantalla de la app (nombre «pantalla-…» o carpeta capturas-app) exige `borroso: true`: se desenfoca y se oscurece (94 %
   arriba), así la franja del logo y el título queda limpia. El plan con el plano «medio» se rechaza.
+- **Subtítulo de dos líneas (30 dic 2026, Consejo 18):** la segunda línea caía sobre la gorra de Juan porque el subtítulo
+  se colocaba por su borde de arriba. Ahora se ancla por abajo (95 px de aire sobre la caja del personaje) y crece hacia
+  arriba. No volver a ponerle `top` cuando hay personaje. Prueba vista en rojo con la plantilla vieja.
 - **Prueba:** `pruebas/explicador-personaje.test.ts`. Vista en rojo: cuatro tarjetas con borde en la plantilla vieja; los
   márgenes bajo los pies y la pantalla sin «borroso» fallaron antes del arreglo.
 - **Cómo comprobar:** sacar la hoja de cuadros del video y mirar que ningún personaje toque el borde de abajo, que nada se

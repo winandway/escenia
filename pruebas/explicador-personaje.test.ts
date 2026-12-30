@@ -102,3 +102,12 @@ describe("C-CIERRE-CON-GENTE: en el cierre se ve quien habla", () => {
     expect(texto).toMatch(/\.filter\(\(m\) => m\.tipo !== "foto" && m\.tipo !== "cierre"\)/);
   });
 });
+
+// 30 dic 2026 (Consejo 18): «HABÍA GASTADO / TODO» ocupó dos líneas y la segunda le tapaba la gorra a Juan.
+describe("C-PERSONAJE-ENTERO: el subtítulo de dos líneas crece hacia arriba, nunca sobre la cabeza", () => {
+  it("sobre un personaje, el subtítulo se ancla por abajo", () => {
+    const texto = fuente.join("\n");
+    expect(texto).toMatch(/sobreElPersonaje !== undefined\s*\?\s*\{ bottom: height - sobreElPersonaje \}/);
+    expect(texto).not.toMatch(/top:\s*sobreElPersonaje/);
+  });
+});

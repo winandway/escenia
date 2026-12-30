@@ -1762,6 +1762,9 @@ function MomentoInterno({
   );
 }
 
+/** Aire entre el borde de abajo del subtítulo y la caja del personaje. */
+const ALTO_BAJO_SUBTITULO = 95;
+
 function Subtitulos({
   palabras,
   desdeMs,
@@ -1784,7 +1787,7 @@ function Subtitulos({
   const hayPersonaje = actual ? Boolean(personajeDe(actual)) : false;
   const sobreElPersonaje =
     actual && hayPersonaje
-      ? cajaPersonaje(width, height, actual.aspecto ?? 1024 / 1536).arriba - 190 * u
+      ? cajaPersonaje(width, height, actual.aspecto ?? 1024 / 1536).arriba - ALTO_BAJO_SUBTITULO * u
       : undefined;
   const grupo = gruposDeSubtitulos(palabras).find((g) => {
     const a = g[0];
@@ -1798,9 +1801,11 @@ function Subtitulos({
         position: "absolute",
         left: (conGente && !vertical ? 470 : 40) * u,
         right: (conGente && !vertical ? 470 : 40) * u,
-        top:
-          sobreElPersonaje ??
-          (vertical ? (abajo ? height - 320 * u : (conGente ? 900 : 1440) * u) : height - 160 * u),
+        // Sobre un personaje se ancla por ABAJO: si el subtítulo ocupa dos líneas crece hacia arriba y nunca le
+        // tapa la cabeza (C-PERSONAJE-ENTERO, 30 dic 2026).
+        ...(sobreElPersonaje !== undefined
+          ? { bottom: height - sobreElPersonaje }
+          : { top: vertical ? (abajo ? height - 320 * u : (conGente ? 900 : 1440) * u) : height - 160 * u }),
         display: "flex",
         justifyContent: "center",
         flexWrap: "wrap",
