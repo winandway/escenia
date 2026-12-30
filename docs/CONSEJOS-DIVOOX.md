@@ -235,6 +235,7 @@ Reglas que valen siempre (todas ya dictadas por Richard):
 | 11 ene 2027           | 15  | Tres gestos con un pasajero mayor (idea 22), 35 s, Camila y Juan. A las 6:00 pm de Detroit. Pasado a Divoox Gerencia el 22 dic para programar                                                               | publicidad/divoox/consejos/15-pasajero-mayor/               |
 | 12 ene 2027           | 16  | Cómo pedir tu primera moto en 3 pasos (idea 21), 36 s, Juan y Camila, pantallas reales de la app. A las 6:00 pm de Detroit. Pasado a Divoox Gerencia el 23 dic para programar                               | publicidad/divoox/consejos/16-primera-moto/                 |
 | 13 ene 2027           | 17  | El mensaje se contesta estacionado: 2 segundos = 22 metros a ciegas (idea 29), 36 s, Camila y Juan, pantallas reales de Driver. A las 6:00 pm de Detroit. Pasado a Divoox Gerencia el 29 dic para programar | publicidad/divoox/consejos/17-telefono-estacionado/         |
+| 14 ene 2027           | 18  | Aparta para la moto: de cada 10 carreras, la de una (idea 25), 35 s, Juan y Camila, pantalla real de Ganancias. A las 6:00 pm de Detroit. Pasado a Divoox Gerencia el 30 dic para programar                 | publicidad/divoox/consejos/18-aparta-para-la-moto/          |
 
 **15 dic 2026:** los videos se programaron juntos el 14 dic, uno por día y por red, a las 6:00 pm de Detroit (el calendario está en Entregas → Divoox → CALENDARIO-REDES). Antes de elegir fecha se mira ese calendario: se usa el primer día libre, nunca un segundo video el mismo día.
 
